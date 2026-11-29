@@ -6,8 +6,11 @@
 // deploy changing the build, or an operator cancelling a run says nothing
 // about the publisher, so none of them appears here.
 
-// Collection health values written by Journal.finish that pause scheduling
-// until the source is repaired, unblocked or validated.
+// Collection health values that say the source needs repair, access or
+// validation. The journal writes each one together with a ticket, and the
+// ticket is what holds the schedule; health only names the reason. A health
+// value can outlive a ticket that never described the source (see
+// WORKER_EVENT_CODES), so on its own it holds nothing.
 export const HOLDING_HEALTH = new Set([
   "repair_needed",
   "blocked_access",
@@ -43,17 +46,12 @@ export function scheduleState(
 ) {
   const intervalMs = collection.config.intervalHours * 3600000,
     enabled = !!collection.enabled,
-    holding = repairs.filter(holdsSchedule),
-    // Health is the verdict of the last attempt. Earlier builds ended a run
-    // on a worker event as partial or repair_needed, so that verdict (like
-    // its ticket) is not about the source. Real evidence always has a ticket.
-    healthHolds =
-      HOLDING_HEALTH.has(collection.health) &&
-      !WORKER_EVENT_CODES.has(lastAttempt?.code),
-    held = healthHolds || holding.length > 0;
-  const hold = held
+    holding = repairs.filter(holdsSchedule);
+  const hold = holding.length
     ? {
-        code: healthHolds ? collection.health : "open_repair",
+        code: HOLDING_HEALTH.has(collection.health)
+          ? collection.health
+          : "open_repair",
         repairs: holding.map((r) => ({
           id: r.id,
           code: r.code,

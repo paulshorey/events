@@ -306,12 +306,23 @@ test("a source earlier builds held for a worker event is scheduled again", (t) =
     [s.hold, s.action, s.lastAttempt.code],
     [null, "enqueue", "adapter_build_changed"],
   );
+  // The source is scheduled and collected; the old tickets are still there.
   assert.equal(j.schedule(options()).length, 1);
+  let r = j.claim("worker");
+  j.finish(r.id, r.token, "complete", { recordCount: 5, observedRecords: 5 });
+  // Putting such a ticket on probation writes a health value too; closing the
+  // ticket must not leave that behind as a hold.
+  const stop = openRepairs(j).find((x) => x.code === "worker_stopping");
+  j.probation(stop.id, j.claimRepair(stop.id, "engineer").token, "test-build");
+  assert.equal(j.collection(la.id).health, "probation");
   assert.equal(j.resolveRepairs("test-build").length, 2);
   assert.equal(openRepairs(j).length, 0);
+  assert.equal(state(j).hold, null);
+  advance(INTERVAL + HOUR);
+  assert.equal(j.schedule(options()).length, 1);
 
   // Evidence about the source still holds it, whatever else is on record.
-  const r = j.claim("worker");
+  r = j.claim("worker");
   j.finish(
     r.id,
     r.token,
@@ -430,10 +441,13 @@ test("due reports why each collection will or will not be collected", (t) => {
   assert.deepEqual([s.action, s.intervalsSinceComplete], ["enqueue", 3]);
   assert.equal(schedulable(s), true);
 
-  const held = scheduleState(
-    { ...j.collection(la.id), health: "blocked_access" },
-    { now: j.clock() },
-  );
+  // A ticket holds; the health value names the reason and holds nothing alone.
+  const blocked = { ...j.collection(la.id), health: "blocked_access" };
+  const held = scheduleState(blocked, {
+    now: j.clock(),
+    repairs: [{ id: "r1", code: "access_blocked", status: "open" }],
+  });
+  assert.equal(scheduleState(blocked, { now: j.clock() }).hold, null);
   assert.deepEqual(
     [held.action, held.hold.code, schedulable(held)],
     ["held", "blocked_access", false],
