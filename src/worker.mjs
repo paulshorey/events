@@ -386,6 +386,9 @@ export async function work(
       } catch (error) {
         if (error.code === "lease_lost")
           completed.push({ runId: run.id, status: "ownership_lost" });
+        // A journal failure is not a verdict on the request: the run keeps
+        // its lease and lease recovery queues it again.
+        else if (error.code === "ERR_SQLITE_ERROR") throw error;
         else {
           // The current configuration cannot seed this request again.
           const detail = {

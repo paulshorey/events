@@ -115,7 +115,8 @@ Partial runs retain their frontier. Repeating `run` after a terminal partial res
 - `run` and the per-URL scrapers are attended, so Ctrl-C ends the run as `cancelled`. Nothing stays queued with those options; `resume RUN_ID` continues it.
 - A queued run frozen under an older build is never continued or reparsed. The worker closes it as `cancelled` (error `superseded`, with a link to its replacement) and starts the same request fresh under the loaded build. A deploy that changes adapters therefore restarts in-flight collections; it does not fail them.
 - Interrupted and superseded attempts do not count against `--max-retries`.
-- A ticket closes when its own evidence run completes, for example a budget-stopped run resumed with a larger budget. Claimed and probation tickets keep the two-run gate.
+- A ticket closes when its own evidence run completes, for example a budget-stopped run resumed with a larger budget. Claimed and probation tickets keep the two-run gate, and so does a ticket that a failed probation run reopened.
+- Sources that earlier builds held for a stop or a build change (`worker_stopping`, `adapter_build_changed`) are scheduled again: neither that ticket nor the health value its run wrote counts as a hold. `due` shows the code on `lastAttempt`.
 
 The shared journal uses SQLite WAL on **one host**. Put it on a local disk, not a network filesystem shared across machines. Run `schedule` periodically under a future process supervisor and `work` under separately supervised worker processes. `tick` combines due selection and a bounded worker pass for local testing. No persistent supervisor was installed here.
 

@@ -29,7 +29,8 @@ const iso = (ms) => (ms ? new Date(ms).toISOString() : null);
 
 // Where one collection stands at `now`. `collection` is a journal row;
 // `repairs` are its tickets; `activeRun`, `lastAttempt` and `lastComplete` are
-// `{ runId, status, at, notBefore }` summaries or null.
+// `{ runId, status, at, notBefore }` summaries or null. `lastAttempt.code` is
+// that run's error code, when it ended on one.
 export function scheduleState(
   collection,
   {
@@ -43,12 +44,16 @@ export function scheduleState(
   const intervalMs = collection.config.intervalHours * 3600000,
     enabled = !!collection.enabled,
     holding = repairs.filter(holdsSchedule),
-    held = HOLDING_HEALTH.has(collection.health) || holding.length > 0;
+    // Health is the verdict of the last attempt. Earlier builds ended a run
+    // on a worker event as partial or repair_needed, so that verdict (like
+    // its ticket) is not about the source. Real evidence always has a ticket.
+    healthHolds =
+      HOLDING_HEALTH.has(collection.health) &&
+      !WORKER_EVENT_CODES.has(lastAttempt?.code),
+    held = healthHolds || holding.length > 0;
   const hold = held
     ? {
-        code: HOLDING_HEALTH.has(collection.health)
-          ? collection.health
-          : "open_repair",
+        code: healthHolds ? collection.health : "open_repair",
         repairs: holding.map((r) => ({
           id: r.id,
           code: r.code,
@@ -74,6 +79,7 @@ export function scheduleState(
     lastAttempt: lastAttempt && {
       runId: lastAttempt.runId,
       status: lastAttempt.status,
+      ...(lastAttempt.code ? { code: lastAttempt.code } : {}),
       at: iso(lastAttempt.at),
     },
     lastComplete: lastComplete && {

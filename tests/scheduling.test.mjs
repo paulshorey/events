@@ -281,27 +281,126 @@ test("a later complete run does not settle another run's ticket", (t) => {
   assert.equal(state(j).action, "held");
 });
 
-test("tickets earlier builds opened for worker events do not hold a schedule", (t) => {
+test("a source earlier builds held for a worker event is scheduled again", (t) => {
   const { j, advance } = setup(t);
-  const [job] = j.schedule(options());
-  const r = j.claim("worker");
-  j.finish(r.id, r.token, "complete", { recordCount: 5, observedRecords: 5 });
-  const legacy = (id, code) =>
-    j.db
-      .prepare(
-        "INSERT INTO repair_jobs(id,collection_id,run_id,code,status,created,updated,packet) VALUES(?,?,?,?,'open',0,0,'{}')",
-      )
-      .run(id, la.id, job.runId, code);
-  legacy("legacy-stop", "worker_stopping");
-  legacy("legacy-build", "adapter_build_changed");
+  // What those builds recorded: the run finished against the collection,
+  // which wrote a holding health value and opened a ticket.
+  const legacy = (status, code) => {
+    j.enqueue(la.id, options());
+    const r = j.claim("worker");
+    j.finish(r.id, r.token, status, { recordCount: 0 }, { code });
+  };
+  legacy("partial", "worker_stopping");
+  assert.equal(j.collection(la.id).health, "needs_validation");
   assert.equal(state(j).hold, null);
-  advance(INTERVAL + HOUR);
+  legacy("repair_needed", "adapter_build_changed");
+  assert.equal(j.collection(la.id).health, "repair_needed");
+  assert.deepEqual(
+    openRepairs(j)
+      .map((x) => x.code)
+      .sort(),
+    ["adapter_build_changed", "worker_stopping"],
+  );
+  const s = state(j);
+  assert.deepEqual(
+    [s.hold, s.action, s.lastAttempt.code],
+    [null, "enqueue", "adapter_build_changed"],
+  );
   assert.equal(j.schedule(options()).length, 1);
-  assert.deepEqual(j.resolveRepairs("test-build").sort(), [
-    "legacy-build",
-    "legacy-stop",
-  ]);
+  assert.equal(j.resolveRepairs("test-build").length, 2);
   assert.equal(openRepairs(j).length, 0);
+
+  // Evidence about the source still holds it, whatever else is on record.
+  const r = j.claim("worker");
+  j.finish(
+    r.id,
+    r.token,
+    "blocked_access",
+    { recordCount: 0 },
+    { code: "access_blocked" },
+  );
+  advance(INTERVAL + HOUR);
+  assert.equal(state(j).hold.code, "blocked_access");
+  assert.equal(j.schedule(options()).length, 0);
+});
+
+test("a repair that failed its probation is not settled by one resumed run", (t) => {
+  const { j } = setup(t);
+  j.enqueue(la.id, options());
+  let r = j.claim("worker");
+  j.finish(r.id, r.token, "partial", { recordCount: 1 });
+  const repair = j.repairs()[0],
+    claim = j.claimRepair(repair.id, "engineer");
+  j.probation(repair.id, claim.token, "test-build");
+  // The candidate's first probation run stops short and reopens the ticket.
+  const candidate = j.enqueue(la.id, options());
+  r = j.claim("worker");
+  j.finish(r.id, r.token, "partial", { recordCount: 1 });
+  assert.deepEqual(
+    [j.repairs()[0].status, j.repairs()[0].run_id],
+    ["open", candidate.runId],
+  );
+  // Resumed to completion it is one complete run, not the two the gate needs.
+  j.resume(candidate.runId, { maxPages: 500 });
+  r = j.claim("worker");
+  j.finish(r.id, r.token, "complete", { recordCount: 9, observedRecords: 9 });
+  assert.deepEqual(
+    openRepairs(j).map((x) => [x.id, x.status]),
+    [[repair.id, "open"]],
+  );
+  assert.equal(state(j).hold.code, "open_repair");
+  assert.deepEqual(j.resolveRepairs("test-build"), []);
+});
+
+test("a request the loaded configuration cannot restart leaves the journal consistent", async (t) => {
+  const { j } = setup(t),
+    dir = await scratch(t);
+  const [job] = j.schedule(options());
+  const slot = j.run(job.runId).slot;
+  const runs = () => j.db.prepare("SELECT COUNT(*) AS n FROM runs").get().n;
+  const leases = () =>
+    j.db.prepare("SELECT COUNT(*) AS n FROM source_leases").get().n;
+
+  // A journal failure is not a verdict: the run keeps its lease for recovery.
+  const enqueue = j._enqueue;
+  j._enqueue = () => {
+    throw Object.assign(new Error("database is locked"), {
+      code: "ERR_SQLITE_ERROR",
+    });
+  };
+  await assert.rejects(
+    work(j, { root: dir, build: "new-build", transportFactory: serving }),
+    /database is locked/,
+  );
+  j._enqueue = enqueue;
+  assert.deepEqual(
+    [j.run(job.runId).status, j.run(job.runId).slot, runs(), leases()],
+    ["running", slot, 1, 1],
+  );
+  assert.equal(openRepairs(j).length, 0);
+  j.release(job.runId, j.run(job.runId).token, { code: "test" });
+
+  // The registry no longer seeds this request: nothing of the attempted
+  // replacement survives and the frozen run ends with the reason.
+  j.register([{ ...la, entrypoints: ["not a url"] }]);
+  const [result] = await work(j, {
+    root: dir,
+    build: "new-build",
+    transportFactory: serving,
+  });
+  assert.deepEqual(
+    [result.status, result.error.code],
+    ["repair_needed", "restart_failed"],
+  );
+  const frozen = j.run(job.runId);
+  assert.deepEqual(
+    [frozen.status, frozen.slot, frozen.options.buildId, runs(), leases()],
+    ["repair_needed", slot, "test-build", 1, 0],
+  );
+  assert.deepEqual(
+    openRepairs(j).map((x) => x.code),
+    ["restart_failed"],
+  );
 });
 
 test("due reports why each collection will or will not be collected", (t) => {

@@ -261,8 +261,8 @@ export async function main(argv) {
       case "due": {
         const states = journal
           .due()
-          .filter((s) => (opts.all ? true : s.enabled))
-          .filter((s) => !id || s.id === id);
+          // A collection asked for by name is shown even while disabled.
+          .filter((s) => (id ? s.id === id : opts.all || s.enabled));
         print({
           at: new Date().toISOString(),
           counts: states.reduce(

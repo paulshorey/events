@@ -270,9 +270,13 @@ export class Journal {
       byCollection(
         this.db
           .prepare(
-            `SELECT c.id AS collection_id,r.id AS runId,r.status,r.updated AS at FROM collections c JOIN runs r ON r.id=c.${column}`,
+            `SELECT c.id AS collection_id,r.id AS runId,r.status,r.updated AS at,r.error FROM collections c JOIN runs r ON r.id=c.${column}`,
           )
-          .all(),
+          .all()
+          .map(({ error, ...row }) => ({
+            ...row,
+            code: error ? (JSON.parse(error).code ?? null) : null,
+          })),
       );
     const attempts = pointer("last_attempt"),
       completes = pointer("last_complete");
@@ -837,11 +841,15 @@ export class Journal {
         );
       // A ticket whose own evidence run has now completed (a partial run
       // resumed with a larger budget or an accepted count change) is settled
-      // by that run. Claimed and probation tickets keep their two-run gate.
+      // by that run. Claimed and probation tickets keep their two-run gate, and
+      // so does a ticket a failed probation run reopened: one resumed run does
+      // not validate a candidate repair.
       if (status === "complete")
         for (const repair of this.db
           .prepare(
-            "UPDATE repair_jobs SET status='closed',updated=? WHERE run_id=? AND status='open' RETURNING id",
+            `UPDATE repair_jobs SET status='closed',updated=? WHERE run_id=? AND status='open'
+             AND NOT EXISTS (SELECT 1 FROM actions a WHERE a.kind='repair_probation'
+               AND json_extract(a.payload,'$.repairId')=repair_jobs.id) RETURNING id`,
           )
           .all(now, id))
           this.action(id, "repair_closed", {
