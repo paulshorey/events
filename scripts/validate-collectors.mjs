@@ -182,6 +182,8 @@ try {
               maxJobs: 1,
               build,
               signal: controller.signal,
+              // Attended validation: a stop ends the pass instead of queueing it.
+              onStop: "cancel",
               onProgress: (e) =>
                 console.error(
                   JSON.stringify({ source: config.id, pass, ...e }),

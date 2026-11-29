@@ -5,6 +5,11 @@ import { randomUUID, createHash } from "node:crypto";
 import { eventsDcApiUrl } from "../adapters/eventsdc.mjs";
 import { laCityApiUrl } from "../adapters/lacity.mjs";
 import { algoliaRequestUrl } from "../adapters/algolia.mjs";
+import {
+  scheduleState,
+  schedulable,
+  WORKER_EVENT_CODES,
+} from "../scheduling.mjs";
 
 export const hash = (value) =>
   createHash("sha256")
@@ -238,27 +243,60 @@ export class Journal {
     this.action(runId, "enqueued", { id, options, slot });
     return { runId, created: true };
   }
+  // Every collection with the state the scheduler acts on (see scheduling.mjs).
+  _states() {
+    const now = this.clock(),
+      byCollection = (rows) => {
+        const map = new Map();
+        for (const row of rows) map.set(row.collection_id, row);
+        return map;
+      };
+    const repairs = Map.groupBy(
+      this.db
+        .prepare(
+          "SELECT id,collection_id,code,status FROM repair_jobs WHERE status<>'closed'",
+        )
+        .all(),
+      (r) => r.collection_id,
+    );
+    const active = byCollection(
+      this.db
+        .prepare(
+          "SELECT collection_id,id AS runId,status,not_before AS notBefore FROM runs WHERE status IN ('queued','running','retry_wait')",
+        )
+        .all(),
+    );
+    const pointer = (column) =>
+      byCollection(
+        this.db
+          .prepare(
+            `SELECT c.id AS collection_id,r.id AS runId,r.status,r.updated AS at FROM collections c JOIN runs r ON r.id=c.${column}`,
+          )
+          .all(),
+      );
+    const attempts = pointer("last_attempt"),
+      completes = pointer("last_complete");
+    return this.list().map((collection) => ({
+      collection,
+      state: scheduleState(collection, {
+        now,
+        repairs: repairs.get(collection.id) ?? [],
+        activeRun: active.get(collection.id) ?? null,
+        lastAttempt: attempts.get(collection.id) ?? null,
+        lastComplete: completes.get(collection.id) ?? null,
+      }),
+    }));
+  }
+  // Read-only view of the schedule: what is due, active, waiting or held, and why.
+  due() {
+    return this._states().map((s) => s.state);
+  }
   schedule(options = {}) {
     return this.tx(() => {
       const now = this.clock(),
         out = [];
-      for (const c of this.list().filter(
-        (c) =>
-          c.enabled &&
-          c.next_due <= now &&
-          ![
-            "repair_needed",
-            "blocked_access",
-            "needs_validation",
-            "probation",
-          ].includes(c.health),
-      )) {
-        if (
-          this.repairs().some(
-            (r) => r.collection_id === c.id && r.status !== "closed",
-          )
-        )
-          continue;
+      for (const { collection: c, state } of this._states()) {
+        if (!schedulable(state)) continue;
         const interval = c.config.intervalHours * 3600000,
           slot = `${c.id}:${Math.floor(now / interval)}`;
         out.push(
@@ -275,6 +313,37 @@ export class Journal {
       return out;
     });
   }
+  // Return a running run to a state another worker can claim: its attempt is
+  // closed, an in-flight page becomes pending again and the publisher lease is
+  // freed. Committed pages and the request count are untouched. Says nothing
+  // about the source, so collection health and repair tickets are left alone.
+  _handBack(run, { status, outcome, activeMs, error = null }) {
+    const now = this.clock();
+    this.db
+      .prepare(
+        "UPDATE attempts SET finished=?,outcome=?,error=COALESCE(?,error) WHERE run_id=? AND token=? AND finished IS NULL",
+      )
+      .run(
+        now,
+        outcome,
+        error ? JSON.stringify(error) : null,
+        run.id,
+        run.token,
+      );
+    this.db
+      .prepare(
+        "UPDATE pages SET state='pending' WHERE run_id=? AND state='processing'",
+      )
+      .run(run.id);
+    this.db
+      .prepare(
+        "UPDATE runs SET status=?,owner=NULL,token=NULL,lease_until=NULL,updated=?,active_ms=active_ms+? WHERE id=?",
+      )
+      .run(status, now, Math.max(0, activeMs), run.id);
+    this.db
+      .prepare("DELETE FROM source_leases WHERE run_id=? AND token=?")
+      .run(run.id, run.token);
+  }
   recover() {
     return this.tx(() => {
       const expired = this.db
@@ -285,24 +354,11 @@ export class Journal {
           this.db
             .prepare("SELECT started FROM attempts WHERE run_id=? AND token=?")
             .get(r.id, r.token)?.started ?? r.updated;
-        this.db
-          .prepare(
-            "UPDATE attempts SET finished=?,outcome='interrupted' WHERE run_id=? AND token=? AND finished IS NULL",
-          )
-          .run(this.clock(), r.id, r.token);
-        this.db
-          .prepare(
-            "UPDATE pages SET state='pending' WHERE run_id=? AND state='processing'",
-          )
-          .run(r.id);
-        this.db
-          .prepare(
-            "UPDATE runs SET status='queued',owner=NULL,token=NULL,lease_until=NULL,updated=?,active_ms=active_ms+? WHERE id=?",
-          )
-          .run(this.clock(), Math.max(0, this.clock() - started), r.id);
-        this.db
-          .prepare("DELETE FROM source_leases WHERE run_id=? AND token=?")
-          .run(r.id, r.token);
+        this._handBack(r, {
+          status: "queued",
+          outcome: "interrupted",
+          activeMs: this.clock() - started,
+        });
         this.action(r.id, "lease_recovered", {
           previousOwner: r.owner,
           previousToken: r.token,
@@ -315,6 +371,68 @@ export class Journal {
         .run(this.clock());
       return expired.map((r) => r.id);
     });
+  }
+  // A worker that is stopping gives its run back instead of failing it. With
+  // `requeue` the run waits for the next worker (what lease recovery would do
+  // after expiry, without the wait and charging only the time worked);
+  // otherwise it ends as `cancelled`, which an operator can resume.
+  release(id, token, reason, elapsed = 0, { requeue = true } = {}) {
+    return this.tx(() => {
+      this.assertLease(id, token);
+      const status = requeue ? "queued" : "cancelled";
+      this._handBack(
+        { id, token },
+        {
+          status,
+          outcome: requeue ? "interrupted" : "cancelled",
+          activeMs: elapsed,
+          error: reason,
+        },
+      );
+      this.action(id, "released", { reason, status });
+      return status;
+    });
+  }
+  // A claimed run frozen under another build cannot continue: its checkpoints
+  // were parsed by different code. Keep it as evidence and start the same
+  // request again under the loaded build, in the same schedule slot.
+  supersede(id, token, build) {
+    return this.tx(() => {
+      this.assertLease(id, token);
+      const r = this.run(id),
+        error = {
+          code: "superseded",
+          message: "Adapter build changed before this run finished",
+          previousBuild: r.options.buildId ?? null,
+          build,
+        };
+      this._handBack(r, {
+        status: "cancelled",
+        outcome: "superseded",
+        activeMs: 0,
+        error,
+      });
+      this.db.prepare("UPDATE runs SET slot=NULL WHERE id=?").run(id);
+      const fresh = this._enqueue(
+        r.collection_id,
+        { ...r.options, buildId: build },
+        r.slot,
+      ).runId;
+      this.db
+        .prepare("UPDATE runs SET error=? WHERE id=?")
+        .run(JSON.stringify({ ...error, supersededBy: fresh }), id);
+      this.action(id, "superseded", { by: fresh, ...error });
+      return fresh;
+    });
+  }
+  // Attempts of this run that ended in a transport retry. Interrupted and
+  // superseded attempts are not failures and do not use up the allowance.
+  retries(id) {
+    return this.db
+      .prepare(
+        "SELECT COUNT(*) AS n FROM attempts WHERE run_id=? AND outcome='retry_wait'",
+      )
+      .get(id).n;
   }
   claim(owner, leaseMs = 60000, runId = null) {
     return this.tx(() => {
@@ -652,7 +770,8 @@ export class Journal {
     return this.tx(() => {
       this.assertLease(id, token);
       const r = this.run(id),
-        now = this.clock();
+        now = this.clock(),
+        retryNo = this.retries(id) + 1;
       this.db
         .prepare(
           "UPDATE runs SET status=?,result=?,error=?,owner=NULL,token=NULL,lease_until=NULL,active_ms=active_ms+?,updated=?,not_before=? WHERE id=?",
@@ -666,7 +785,7 @@ export class Journal {
           status === "retry_wait"
             ? now +
                 (error?.retryAfterMs ??
-                  Math.min(3600000, 30000 * 2 ** Math.min(r.attempt_no, 6)))
+                  Math.min(3600000, 30000 * 2 ** Math.min(retryNo, 6)))
             : 0,
           id,
         );
@@ -716,6 +835,19 @@ export class Journal {
           },
           result,
         );
+      // A ticket whose own evidence run has now completed (a partial run
+      // resumed with a larger budget or an accepted count change) is settled
+      // by that run. Claimed and probation tickets keep their two-run gate.
+      if (status === "complete")
+        for (const repair of this.db
+          .prepare(
+            "UPDATE repair_jobs SET status='closed',updated=? WHERE run_id=? AND status='open' RETURNING id",
+          )
+          .all(now, id))
+          this.action(id, "repair_closed", {
+            repairId: repair.id,
+            reason: "evidence_run_completed",
+          });
       this.action(id, "finished", { status, error });
     });
   }
@@ -896,6 +1028,19 @@ export class Journal {
   resolveRepairs(build) {
     return this.tx(() => {
       const closed = [];
+      // Tickets earlier builds opened for worker events never described the source.
+      for (const r of this.db
+        .prepare(
+          `UPDATE repair_jobs SET status='closed',updated=?,owner=NULL,token=NULL,lease_until=NULL
+           WHERE status<>'closed' AND code IN (${[...WORKER_EVENT_CODES].map(() => "?").join(",")}) RETURNING id,run_id`,
+        )
+        .all(this.clock(), ...WORKER_EVENT_CODES)) {
+        this.action(r.run_id, "repair_closed", {
+          repairId: r.id,
+          reason: "not_source_evidence",
+        });
+        closed.push(r.id);
+      }
       for (const r of this.repairs().filter((r) => r.status === "probation")) {
         const v = r.packet.validation,
           c = this.collection(r.collection_id);

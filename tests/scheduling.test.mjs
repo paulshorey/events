@@ -1,0 +1,342 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, rm, readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Journal } from "../src/storage/journal.mjs";
+import { work, optionsFor } from "../src/worker.mjs";
+import { registry } from "../src/registry.mjs";
+import { snapshotRun } from "../src/storage/postgres.mjs";
+import { scheduleState, schedulable } from "../src/scheduling.mjs";
+
+const la = (await registry()).find((c) => c.id === "url-038");
+const laHtml = await readFile(
+  new URL("fixtures/la-calendar.html", import.meta.url),
+  "utf8",
+);
+const capture = { path: "/saved/example.html", hash: "fixture" };
+const HOUR = 3600000,
+  INTERVAL = la.intervalHours * HOUR;
+const options = (extra = {}, build = "test-build") =>
+  optionsFor(la, { asOf: "2026-10-16", ...extra }, build);
+function setup(t) {
+  let now = 1_800_000_000_000;
+  const j = new Journal(":memory:", () => now);
+  j.register([la]);
+  j.configure(la.id, true);
+  t.after(() => j.close());
+  return { j, advance: (ms) => (now += ms) };
+}
+async function scratch(t) {
+  const dir = await mkdtemp(join(tmpdir(), "events-scheduling-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  return dir;
+}
+const page = () => ({ body: laHtml, url: la.url, capture });
+const serving = () => ({ fetch: async () => page(), close: async () => {} });
+const state = (j) => j.due().find((s) => s.id === la.id);
+const openRepairs = (j) => j.repairs().filter((r) => r.status !== "closed");
+// One scheduled run taken to completion, leaving a healthy collection.
+async function completeScheduled(j, dir) {
+  const [job] = j.schedule(options());
+  const [result] = await work(j, {
+    root: dir,
+    build: "test-build",
+    transportFactory: serving,
+  });
+  assert.equal(result.status, "complete");
+  return job.runId;
+}
+
+test("a stopping worker hands its run back without judging the source", async (t) => {
+  const { j, advance } = setup(t),
+    dir = await scratch(t);
+  await completeScheduled(j, dir);
+  advance(INTERVAL + HOUR);
+  const [job] = j.schedule(options());
+  assert.equal(job.created, true);
+
+  // SIGTERM arrives while the page is in flight.
+  const stop = new AbortController();
+  const [stopped] = await work(j, {
+    root: dir,
+    build: "test-build",
+    signal: stop.signal,
+    transportFactory: () => ({
+      fetch: async () => (stop.abort(), page()),
+      close: async () => {},
+    }),
+  });
+  assert.equal(stopped.status, "interrupted");
+  assert.equal(stopped.requeued, true);
+  const run = j.run(job.runId);
+  assert.equal(run.status, "queued");
+  assert.equal(run.owner, null);
+  assert.deepEqual(
+    j.pages(job.runId).map((p) => p.state),
+    ["pending"],
+  );
+  assert.equal(
+    j.db.prepare("SELECT outcome FROM attempts WHERE run_id=?").get(job.runId)
+      .outcome,
+    "interrupted",
+  );
+  // The collection is exactly as the last complete run left it.
+  const c = j.collection(la.id);
+  assert.equal(c.health, "healthy");
+  assert.equal(c.failure_count, 0);
+  assert.notEqual(c.last_attempt, job.runId);
+  assert.equal(openRepairs(j).length, 0);
+  assert.equal(state(j).hold, null);
+  assert.equal(state(j).action, "active");
+
+  // The next worker continues the same run in the same schedule slot.
+  const [resumed] = await work(j, {
+    root: dir,
+    build: "test-build",
+    transportFactory: serving,
+  });
+  assert.equal(resumed.runId, job.runId);
+  assert.equal(resumed.status, "complete");
+  assert.equal(j.run(job.runId).attempt_no, 2);
+  advance(INTERVAL + HOUR);
+  assert.equal(j.schedule(options())[0].created, true);
+});
+
+test("an attended run ends as cancelled on stop and stays resumable", async (t) => {
+  const { j } = setup(t),
+    dir = await scratch(t);
+  await completeScheduled(j, dir);
+  const job = j.enqueue(la.id, options());
+  const stop = new AbortController();
+  const [stopped] = await work(j, {
+    root: dir,
+    runId: job.runId,
+    build: "test-build",
+    signal: stop.signal,
+    onStop: "cancel",
+    transportFactory: () => ({
+      fetch: async () => (stop.abort(), page()),
+      close: async () => {},
+    }),
+  });
+  assert.equal(stopped.status, "cancelled");
+  assert.equal(j.run(job.runId).status, "cancelled");
+  assert.equal(j.collection(la.id).health, "healthy");
+  assert.equal(openRepairs(j).length, 0);
+  // Nothing is left queued to surprise the next command with old options.
+  assert.equal(j.claim("next"), null);
+  assert.equal(j.resume(job.runId), job.runId);
+});
+
+test("a run frozen under an older build restarts fresh instead of failing the source", async (t) => {
+  const { j, advance } = setup(t),
+    dir = await scratch(t);
+  await completeScheduled(j, dir);
+  advance(INTERVAL + HOUR);
+  const [job] = j.schedule(options());
+  const slot = j.run(job.runId).slot;
+  assert.ok(slot);
+
+  // A deploy: the worker is stopped, then starts again with changed adapters.
+  const stop = new AbortController();
+  await work(j, {
+    root: dir,
+    build: "test-build",
+    signal: stop.signal,
+    transportFactory: () => ({
+      fetch: async () => (stop.abort(), page()),
+      close: async () => {},
+    }),
+  });
+  const results = await work(j, {
+    root: dir,
+    build: "new-build",
+    transportFactory: serving,
+  });
+  assert.deepEqual(
+    results.map((r) => r.status),
+    ["superseded", "complete"],
+  );
+  const [old, fresh] = results;
+  assert.equal(old.runId, job.runId);
+  assert.equal(old.supersededBy, fresh.runId);
+
+  const frozen = j.run(job.runId);
+  assert.equal(frozen.status, "cancelled");
+  assert.equal(frozen.error.code, "superseded");
+  assert.equal(frozen.error.supersededBy, fresh.runId);
+  assert.equal(frozen.options.buildId, "test-build");
+  assert.equal(frozen.slot, null);
+  // The old run's page was never parsed by the new build.
+  assert.deepEqual(
+    j.pages(job.runId).map((p) => [p.state, p.result]),
+    [["pending", null]],
+  );
+  const restarted = j.run(fresh.runId);
+  assert.equal(restarted.options.buildId, "new-build");
+  assert.equal(restarted.options.asOf, frozen.options.asOf);
+  assert.equal(restarted.slot, slot);
+  assert.equal(restarted.requests, 1);
+
+  assert.equal(j.collection(la.id).health, "healthy");
+  assert.equal(openRepairs(j).length, 0);
+  assert.equal(state(j).hold, null);
+  // The superseded run is an ordinary terminal run for delivery.
+  assert.equal(snapshotRun(j, job.runId).run.status, "cancelled");
+});
+
+test("a named run follows its replacement when the build changed", async (t) => {
+  const { j } = setup(t),
+    dir = await scratch(t);
+  const job = j.enqueue(la.id, options());
+  const results = await work(j, {
+    root: dir,
+    runId: job.runId,
+    build: "new-build",
+    transportFactory: serving,
+  });
+  assert.deepEqual(
+    results.map((r) => r.status),
+    ["superseded", "complete"],
+  );
+  assert.equal(results[1].runId, results[0].supersededBy);
+});
+
+test("interruptions do not use up the transport retry allowance", async (t) => {
+  const { j } = setup(t),
+    dir = await scratch(t);
+  const job = j.enqueue(la.id, options());
+  for (let i = 0; i < 3; i++) {
+    const r = j.claim("worker", 60000, job.runId);
+    j.release(r.id, r.token, { code: "worker_stopping" }, 10);
+  }
+  assert.equal(j.run(job.runId).attempt_no, 3);
+  assert.equal(j.run(job.runId).active_ms, 30);
+  const failing = () => ({
+    fetch: async () => {
+      throw Object.assign(new Error("net::ERR_CONNECTION_RESET"), {
+        code: "transport_error",
+      });
+    },
+    close: async () => {},
+  });
+  const [first] = await work(j, {
+    root: dir,
+    runId: job.runId,
+    build: "test-build",
+    transportFactory: failing,
+  });
+  assert.equal(first.status, "retry_wait");
+  assert.equal(j.retries(job.runId), 1);
+  // The first real retry still gets the first backoff step.
+  assert.equal(j.run(job.runId).not_before - j.clock(), 60000);
+});
+
+test("a ticket is settled when its own evidence run completes", (t) => {
+  const { j, advance } = setup(t);
+  const [job] = j.schedule(options());
+  let r = j.claim("worker");
+  j.finish(r.id, r.token, "partial", {
+    recordCount: 3,
+    stopReason: "request_budget",
+  });
+  assert.equal(state(j).hold.code, "needs_validation");
+  assert.deepEqual(
+    state(j).hold.repairs.map((x) => x.code),
+    ["coverage_unverified"],
+  );
+  advance(INTERVAL + HOUR);
+  assert.equal(j.schedule(options()).length, 0);
+
+  // The operator extends the budget and the same run finishes.
+  j.resume(job.runId, { maxPages: 500 });
+  r = j.claim("worker");
+  j.finish(r.id, r.token, "complete", { recordCount: 9, observedRecords: 9 });
+  assert.equal(openRepairs(j).length, 0);
+  assert.equal(state(j).hold, null);
+  advance(INTERVAL + HOUR);
+  assert.equal(j.schedule(options()).length, 1);
+});
+
+test("a later complete run does not settle another run's ticket", (t) => {
+  const { j } = setup(t);
+  j.enqueue(la.id, options());
+  let r = j.claim("worker");
+  j.finish(
+    r.id,
+    r.token,
+    "repair_needed",
+    { recordCount: 0 },
+    { code: "contract_changed" },
+  );
+  j.enqueue(la.id, options());
+  r = j.claim("worker");
+  j.finish(r.id, r.token, "complete", { recordCount: 5, observedRecords: 5 });
+  assert.deepEqual(
+    openRepairs(j).map((x) => x.code),
+    ["contract_changed"],
+  );
+  assert.equal(state(j).hold.code, "open_repair");
+  assert.equal(state(j).action, "held");
+});
+
+test("tickets earlier builds opened for worker events do not hold a schedule", (t) => {
+  const { j, advance } = setup(t);
+  const [job] = j.schedule(options());
+  const r = j.claim("worker");
+  j.finish(r.id, r.token, "complete", { recordCount: 5, observedRecords: 5 });
+  const legacy = (id, code) =>
+    j.db
+      .prepare(
+        "INSERT INTO repair_jobs(id,collection_id,run_id,code,status,created,updated,packet) VALUES(?,?,?,?,'open',0,0,'{}')",
+      )
+      .run(id, la.id, job.runId, code);
+  legacy("legacy-stop", "worker_stopping");
+  legacy("legacy-build", "adapter_build_changed");
+  assert.equal(state(j).hold, null);
+  advance(INTERVAL + HOUR);
+  assert.equal(j.schedule(options()).length, 1);
+  assert.deepEqual(j.resolveRepairs("test-build").sort(), [
+    "legacy-build",
+    "legacy-stop",
+  ]);
+  assert.equal(openRepairs(j).length, 0);
+});
+
+test("due reports why each collection will or will not be collected", (t) => {
+  const { j, advance } = setup(t);
+  j.configure(la.id, false);
+  assert.equal(state(j).action, "disabled");
+  j.configure(la.id, true);
+  // Never scheduled: due immediately, with no due time recorded yet.
+  assert.deepEqual(
+    [state(j).action, state(j).nextDueAt, state(j).lastComplete],
+    ["enqueue", null, null],
+  );
+  const [job] = j.schedule(options());
+  assert.equal(state(j).action, "active");
+  assert.equal(state(j).activeRun.runId, job.runId);
+  const r = j.claim("worker");
+  j.finish(r.id, r.token, "complete", { recordCount: 5, observedRecords: 5 });
+  let s = state(j);
+  assert.deepEqual(
+    [s.action, s.due, s.intervalsSinceComplete, s.lastComplete.runId],
+    ["waiting", false, 0, job.runId],
+  );
+  assert.equal(Date.parse(s.nextDueAt), j.clock() + INTERVAL);
+  // Three intervals without a complete run: the fact a reminder would act on.
+  advance(3 * INTERVAL + HOUR);
+  s = state(j);
+  assert.deepEqual([s.action, s.intervalsSinceComplete], ["enqueue", 3]);
+  assert.equal(schedulable(s), true);
+
+  const held = scheduleState(
+    { ...j.collection(la.id), health: "blocked_access" },
+    { now: j.clock() },
+  );
+  assert.deepEqual(
+    [held.action, held.hold.code, schedulable(held)],
+    ["held", "blocked_access", false],
+  );
+});

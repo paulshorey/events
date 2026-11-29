@@ -356,6 +356,10 @@ export async function work(
     build = null,
     onProgress = () => {},
     signal = null,
+    // What a stop signal does to the run in hand. A queue worker hands it
+    // back ("requeue") so the next worker continues from its checkpoints; an
+    // attended foreground command ends it ("cancel"), resumable on request.
+    onStop = "requeue",
   } = {},
 ) {
   const loadedBuild = build ?? (await buildId()),
@@ -365,6 +369,47 @@ export async function work(
   for (let i = 0; i < maxJobs && !signal?.aborted; i++) {
     const run = journal.claim(owner, 60000, runId);
     if (!run) break;
+    if (run.options.buildId !== loadedBuild) {
+      // Checkpoints parsed by other code are never continued or reparsed
+      // here. The frozen run is kept as evidence and the same request starts
+      // fresh under the loaded build; a deploy must not fail the source.
+      try {
+        const fresh = journal.supersede(run.id, run.token, loadedBuild);
+        completed.push({
+          runId: run.id,
+          collectionId: run.collection_id,
+          status: "superseded",
+          supersededBy: fresh,
+        });
+        if (runId) runId = fresh;
+        i--;
+      } catch (error) {
+        if (error.code === "lease_lost")
+          completed.push({ runId: run.id, status: "ownership_lost" });
+        else {
+          // The current configuration cannot seed this request again.
+          const detail = {
+            code: "restart_failed",
+            message: error.message.slice(0, 1800),
+          };
+          journal.finish(
+            run.id,
+            run.token,
+            "repair_needed",
+            evaluate(journal, run, detail.code),
+            detail,
+          );
+          completed.push({
+            runId: run.id,
+            collectionId: run.collection_id,
+            status: "repair_needed",
+            error: detail,
+          });
+        }
+        if (runId) break;
+      }
+      continue;
+    }
     const start = Date.now();
     let leaseError = null,
       input = null,
@@ -399,13 +444,6 @@ export async function work(
       }
     }, 10000);
     try {
-      if (run.options.buildId !== loadedBuild)
-        throw Object.assign(
-          new Error(
-            "Adapter build differs from this frozen run; start a new run after reviewing the new code",
-          ),
-          { code: "adapter_build_changed" },
-        );
       for (;;) {
         leaseCheck();
         const state = journal.run(run.id),
@@ -599,6 +637,28 @@ export async function work(
     } catch (error) {
       if (error instanceof LeaseLost || error.code === "lease_lost") {
         completed.push({ runId: run.id, status: "ownership_lost" });
+      } else if (error.code === "worker_stopping") {
+        // The worker is stopping, not the source failing: no outcome is
+        // recorded against the collection and no repair ticket is opened.
+        try {
+          const status = journal.release(
+            run.id,
+            run.token,
+            { code: "worker_stopping", message: error.message },
+            Date.now() - start,
+            { requeue: onStop !== "cancel" },
+          );
+          completed.push({
+            runId: run.id,
+            collectionId: run.collection_id,
+            status: status === "queued" ? "interrupted" : status,
+            requeued: status === "queued",
+          });
+        } catch (fence) {
+          if (fence.code === "lease_lost")
+            completed.push({ runId: run.id, status: "ownership_lost" });
+          else throw fence;
+        }
       } else {
         const code =
           error.code ??
@@ -613,12 +673,8 @@ export async function work(
         };
         const retry =
           ["rate_limited", "transport_error"].includes(code) &&
-          run.attempt_no < run.options.maxRetries;
-        const status = [
-          "worker_stopping",
-          "request_budget",
-          "runtime_budget",
-        ].includes(code)
+          journal.retries(run.id) + 1 < run.options.maxRetries;
+        const status = ["request_budget", "runtime_budget"].includes(code)
           ? "partial"
           : [
                 "access_blocked",
@@ -636,12 +692,7 @@ export async function work(
               run.token,
               task.id,
               detail,
-              retry ||
-                [
-                  "worker_stopping",
-                  "request_budget",
-                  "runtime_budget",
-                ].includes(code),
+              retry || ["request_budget", "runtime_budget"].includes(code),
               detail.capture,
             );
           const result = evaluate(journal, journal.run(run.id), code);
