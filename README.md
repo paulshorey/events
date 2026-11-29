@@ -111,7 +111,7 @@ Partial runs retain their frontier. Repeating `run` after a terminal partial res
 
 **Stopping and deploying.** Only evidence about a source can hold its schedule. Stopping a worker is not such evidence:
 
-- `work` and `tick` on SIGTERM or SIGINT hand the run in hand back to the queue. Committed pages stay, the in-flight page becomes pending, and collection health, the failure count and repair tickets are untouched. The next worker continues the same run in the same schedule slot. The repeated request is charged to the run's budget, as after a crash.
+- `work` and `tick` on SIGTERM or SIGINT hand the run in hand back to the queue. Committed pages stay, the in-flight page becomes pending (a response already saved for it stays referenced as evidence), and collection health, the failure count and repair tickets are untouched. The next worker continues the same run in the same schedule slot. The repeated request is charged to the run's budget, as after a crash.
 - `run` and the per-URL scrapers are attended, so Ctrl-C ends the run as `cancelled`. Nothing stays queued with those options; `resume RUN_ID` continues it.
 - A queued run frozen under an older build is never continued or reparsed. The worker closes it as `cancelled` (error `superseded`, with a link to its replacement) and starts the same request fresh under the loaded build. A deploy that changes adapters therefore restarts in-flight collections; it does not fail them.
 - Interrupted and superseded attempts do not count against `--max-retries`.

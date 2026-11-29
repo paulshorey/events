@@ -644,10 +644,23 @@ export async function work(
         // The worker is stopping, not the source failing: no outcome is
         // recorded against the collection and no repair ticket is opened.
         try {
+          const reason = { code: "worker_stopping", message: error.message },
+            capture = error.capture ?? input?.capture;
+          // A response saved before the stop stays referenced as evidence,
+          // although the page is fetched again.
+          if (task && capture)
+            journal.pageError(
+              run.id,
+              run.token,
+              task.id,
+              { ...reason, capture },
+              true,
+              capture,
+            );
           const status = journal.release(
             run.id,
             run.token,
-            { code: "worker_stopping", message: error.message },
+            reason,
             Date.now() - start,
             { requeue: onStop !== "cancel" },
           );

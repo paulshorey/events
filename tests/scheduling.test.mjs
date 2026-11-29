@@ -76,6 +76,12 @@ test("a stopping worker hands its run back without judging the source", async (t
     j.pages(job.runId).map((p) => p.state),
     ["pending"],
   );
+  // The response saved before the stop is still referenced as evidence.
+  assert.deepEqual(j.pages(job.runId)[0].error, {
+    code: "worker_stopping",
+    message: "Worker stopping",
+    capture,
+  });
   assert.equal(
     j.db.prepare("SELECT outcome FROM attempts WHERE run_id=?").get(job.runId)
       .outcome,
