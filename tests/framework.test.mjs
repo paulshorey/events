@@ -339,13 +339,22 @@ test("wrong parser build cannot silently reinterpret a frozen run", async (t) =>
   const dir = await mkdtemp(join(tmpdir(), "events-build-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const { j } = setup(t);
-  j.enqueue(la.id, options());
+  const frozen = j.enqueue(la.id, options());
   const result = await work(j, {
     root: dir,
     build: "new-build",
-    transportFactory: () => ({ close: async () => {} }),
+    transportFactory: () => ({
+      fetch: async () => ({ body: laHtml, url: la.url, capture }),
+      close: async () => {},
+    }),
   });
-  assert.equal(result[0].error.code, "adapter_build_changed");
+  // The frozen run is closed untouched; the request restarts under the new build.
+  assert.equal(result[0].status, "superseded");
+  assert.equal(j.run(frozen.runId).status, "cancelled");
+  assert.equal(j.pages(frozen.runId)[0].state, "pending");
+  assert.equal(j.records(frozen.runId).length, 0);
+  assert.equal(j.run(result[1].runId).options.buildId, "new-build");
+  assert.equal(j.repairs().length, 0);
 });
 test("robots rules use longest matching path, agent groups and Allow ties", () => {
   const txt =

@@ -90,8 +90,13 @@ function outcomeExit(results, probe = false) {
     )
   )
     process.exitCode = 1;
-  else if (results.some((r) => r.status === "retry_wait"))
+  // 75: nothing failed and the work is still queued (a transport retry, or a
+  // run handed back by a stopping worker).
+  else if (
+    results.some((r) => ["retry_wait", "interrupted"].includes(r.status))
+  )
     process.exitCode = 75;
+  else if (results.some((r) => r.status === "cancelled")) process.exitCode = 2;
   else if (!probe && results.some((r) => r.status === "partial"))
     process.exitCode = 2;
 }
@@ -159,7 +164,7 @@ export async function main(argv) {
     const enqueue = (c) => journal.enqueue(c.id, optionsFor(c, opts, build));
     const progress = (event) =>
       console.error(JSON.stringify({ progress: event }));
-    const workers = async (runId = null) => {
+    const workers = async (runId = null, onStop = "requeue") => {
       const controller = new AbortController(),
         stop = () => controller.abort();
       process.once("SIGINT", stop);
@@ -175,6 +180,7 @@ export async function main(argv) {
                 build,
                 onProgress: progress,
                 signal: controller.signal,
+                onStop,
               }),
             ),
           )
@@ -213,11 +219,16 @@ export async function main(argv) {
         const c = configs.find((c) => c.id === id);
         if (!c) throw new Error("Use run url-NNN");
         const job = enqueue(c);
-        const results = await workers(job.runId);
+        // Attended: Ctrl-C ends this run (resumable) instead of leaving it
+        // queued for the next worker with these options.
+        const results = await workers(job.runId, "cancel");
+        // A queued run frozen under an older build is superseded by a fresh one.
+        const finalId =
+          results.findLast((r) => r.supersededBy)?.supersededBy ?? job.runId;
         print({
           job,
           results,
-          run: compactRun(journal.run(job.runId)),
+          run: compactRun(journal.run(finalId)),
         });
         outcomeExit(results, opts.probe);
         break;
@@ -244,6 +255,21 @@ export async function main(argv) {
         print({
           enqueued: jobs,
           ...(command === "tick" ? { results: await workers() } : {}),
+        });
+        break;
+      }
+      case "due": {
+        const states = journal
+          .due()
+          // A collection asked for by name is shown even while disabled.
+          .filter((s) => (id ? s.id === id : opts.all || s.enabled));
+        print({
+          at: new Date().toISOString(),
+          counts: states.reduce(
+            (a, s) => ((a[s.action] = (a[s.action] ?? 0) + 1), a),
+            {},
+          ),
+          collections: states,
         });
         break;
       }
@@ -459,6 +485,7 @@ export async function main(argv) {
             "work [RUN_ID] --max-jobs N --concurrency 1..4",
             "schedule",
             "tick --max-jobs N",
+            "due [url-NNN] [--all]",
             "enable|disable url-NNN",
             "recover",
             "resume RUN_ID --max-pages N",

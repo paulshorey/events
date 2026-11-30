@@ -88,7 +88,7 @@ npm run framework -- status
 npm run framework -- report
 ```
 
-For `run` and `work`, exit codes are 0 for complete execution (or an explicitly requested, positive probe), 2 for partial enumeration, 75 for a scheduled transport retry, and 1 for repair/access/ownership errors. The JSON result is authoritative. A `queue`, `init`, or `report` exit code says that operation succeeded, not that scrapers passed. A successful `run` that coalesces with existing active work retains that run's original options; inspect the printed run ID and frozen options with `show`.
+For `run` and `work`, exit codes are 0 for complete execution (or an explicitly requested, positive probe), 2 for partial enumeration or a run you stopped, 75 when nothing failed and the work is still queued (a scheduled transport retry, or a run a stopping worker handed back), and 1 for repair/access/ownership errors. The JSON result is authoritative. A `queue`, `init`, or `report` exit code says that operation succeeded, not that scrapers passed. A successful `run` that coalesces with existing active work retains that run's original options; inspect the printed run ID and frozen options with `show`.
 
 ## Dispatch and recovery
 
@@ -102,11 +102,21 @@ npm run framework -- resume RUN_ID --max-pages 200 --max-runtime-ms 600000
 npm run framework -- work RUN_ID
 npm run framework -- cancel RUN_ID
 npm run framework -- export RUN_ID
+npm run framework -- due --all          # what is due, active, waiting or held, and why
 ```
 
 `max-jobs` is per worker. The maximum CLI concurrency is four. The durable frontier stores pending pages, discovery links, successful pages, and records in SQLite. A page commit atomically saves its records and follow-up tasks. Worker and hostname leases prevent concurrent collection of the same source and fence an expired worker out of future commits. Expired leases are recovered when a worker starts or `recover` runs. Successful pages survive interruptions; an in-flight request can be repeated after a crash. Requests are counted before acquisition, so retries and recovery consume the original budget. Resuming requires explicit budget extensions and unchanged code/configuration; changed parsers require a fresh run. Budgets are checked between tasks; a bounded in-flight task can exceed the runtime threshold, and the atomic final page can exceed the record threshold. No records are silently dropped mid-page.
 
-Partial runs retain their frontier. Repeating `run` after a terminal partial result starts a new run; use `resume` to keep its checkpoints. Normal scheduling skips unresolved repairs, access blocks, partial results requiring validation, and probation. Manual runs remain available for diagnosis.
+Partial runs retain their frontier. Repeating `run` after a terminal partial result starts a new run; use `resume` to keep its checkpoints. Normal scheduling skips unresolved repairs, access blocks, partial results requiring validation, and probation. Manual runs remain available for diagnosis. `due` shows each collection's next due time, active run, last complete run and the reason for any hold; `schedule` enqueues from the same rule (`src/scheduling.mjs`).
+
+**Stopping and deploying.** Only evidence about a source can hold its schedule. Stopping a worker is not such evidence:
+
+- `work` and `tick` on SIGTERM or SIGINT hand the run in hand back to the queue. Committed pages stay, the in-flight page becomes pending (a response already saved for it stays referenced as evidence), and collection health, the failure count and repair tickets are untouched. The next worker continues the same run in the same schedule slot. The repeated request is charged to the run's budget, as after a crash.
+- `run` and the per-URL scrapers are attended, so Ctrl-C ends the run as `cancelled`. Nothing stays queued with those options; `resume RUN_ID` continues it.
+- A queued run frozen under an older build is never continued or reparsed. The worker closes it as `cancelled` (error `superseded`, with a link to its replacement) and starts the same request fresh under the loaded build. A deploy that changes adapters therefore restarts in-flight collections; it does not fail them.
+- Interrupted and superseded attempts do not count against `--max-retries`.
+- A ticket closes when its own evidence run completes, for example a budget-stopped run resumed with a larger budget. Claimed and probation tickets keep the two-run gate, and so does a ticket that a failed probation run reopened.
+- A hold always comes from an unclosed ticket about the source. Health names the reason and holds nothing on its own, so sources that earlier builds held for a stop or a build change (`worker_stopping`, `adapter_build_changed`) are scheduled again even though that run's health value is still recorded. `due` shows the code on `lastAttempt`.
 
 The shared journal uses SQLite WAL on **one host**. Put it on a local disk, not a network filesystem shared across machines. Run `schedule` periodically under a future process supervisor and `work` under separately supervised worker processes. `tick` combines due selection and a bounded worker pass for local testing. No persistent supervisor was installed here.
 
@@ -126,7 +136,7 @@ Intervals live in `sources/registry.json`; enabling and due times live in SQLite
 3. Inspect the captured HTML/JSON and failed screenshot. Use `replay RUN_ID PAGE_ID` to reparse the HTML with the current registry and parser without visiting the website. Replay prints diagnostics; it does not overwrite historical observations.
 4. Edit the source configuration or add a narrowly scoped parser in `src/adapters/`. Save a small, representative fixture under `tests/fixtures/`, including the failure case. Fix selectors, dates, record identity, pagination, and termination together.
 5. Run `npm test`, then `repairs probation REPAIR_ID --token CLAIM_TOKEN`. This freezes the candidate code/configuration revision for validation. Reclaim a probation ticket if its candidate needs another code change.
-6. Run fresh live enumerations. `repairs resolve` closes probation only after **two complete runs** of that exact candidate revision and a complete latest attempt. Probes and partial runs do not count. Scheduling remains held while repair tickets are open; enabling a schedule is separate.
+6. Run fresh live enumerations. `repairs resolve` closes probation only after **two complete runs** of that exact candidate revision and a complete latest attempt. It also closes `worker_stopping` and `adapter_build_changed` tickets left by earlier builds; those described a worker event and never held a source's evidence. Probes and partial runs do not count. Scheduling remains held while repair tickets are open; enabling a schedule is separate.
 
 Sources that serve homepages, annual guides, embeds, or interactive search widgets often need a different acquisition route before their parser can be complete. HTTP 200 or a changed page hash is insufficient evidence. The framework records missing contracts, malformed/rejected records, pagination loops, changing API totals, exhausted budgets, and major count drops relative to the last complete run. It preserves the previous good/complete pointers on failure. Access denials and robots restrictions need access/feed investigation, rather than repeated selector rewrites.
 
