@@ -1,7 +1,8 @@
 -- Latest delivered state, original listing claims, and per-publisher identity counts.
--- The date parameter controls the event window only. Run state is current at query time.
+-- Replace the report-date placeholder to set the event window. Run state is current at query time.
 WITH window_start AS (
-  SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date AS from_date
+  SELECT coalesce(/* report-date */ NULL::date,
+                  (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date) AS from_date
 ), runs AS (
   SELECT r.collection_id, r.source_key, r.id, r.status, r.requests, r.journal_updated_at,
          r.created_at, r.build_id, r.config_revision,

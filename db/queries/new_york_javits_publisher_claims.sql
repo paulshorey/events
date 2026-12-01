@@ -1,4 +1,5 @@
--- Javits Center listing claims overlapping the next 90 New York calendar days.
+-- All Javits Center listing claims for occurrences with at least one claim
+-- overlapping the next 90 New York calendar days.
 -- Change from_date to replay a reporting window. Only the Boat Show pair below
 -- has undergone cross-publisher identity review; keep every other claim separate.
 WITH window_start AS (

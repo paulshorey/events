@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, rm, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -53,10 +53,7 @@ test("source inventory keeps a failed latest attempt, an older complete snapshot
     "utf8",
   );
   const { rows } = await db.query(
-    sql.replace(
-      "(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date AS from_date",
-      "DATE '2026-12-01' AS from_date",
-    ),
+    sql.replace("/* report-date */ NULL::date", "DATE '2026-12-01'"),
   );
   const scope = rows.find((r) => r.data.collection_id === "url-001").data;
   assert.equal(scope.latest_attempt.id, ids[2]);
@@ -86,12 +83,13 @@ test("report CLI includes undelivered registry scopes and reads only the explici
   // An empty dev database has a CSV header and no delivered rows.
   await writeFile(
     join(bin, "agents-sql"),
-    "#!/bin/sh\ncat >/dev/null\necho kind,data\n",
+    '#!/bin/sh\nset -eu\nsql=$(cat)\necho "$sql" | grep -Fq "DATE \'2026-12-01\'"\necho kind,data\n',
     { mode: 0o700 },
   );
   const path = join(home, "journal.sqlite");
   const journal = new DatabaseSync(path);
-  journal.exec(`CREATE TABLE collections(id TEXT,enabled INTEGER,health TEXT,config TEXT,next_due INTEGER);
+  journal.exec(`PRAGMA journal_mode = WAL;
+    CREATE TABLE collections(id TEXT,enabled INTEGER,health TEXT,config TEXT,next_due INTEGER);
     INSERT INTO collections VALUES ('url-001', 1, 'healthy', '{"intervalHours":12}', 0)`);
   journal.close();
   const registry = JSON.parse(
@@ -124,4 +122,13 @@ test("report CLI includes undelivered registry scopes and reads only the explici
     output.scopes.find((s) => s.collection_id === "url-002").schedule,
     null,
   );
+
+  const absentJournal = spawnSync(
+    "python3",
+    ["scripts/source-inventory.py", "--journal", join(home, "absent.sqlite")],
+    { env: { ...process.env, HOME: home }, encoding: "utf8" },
+  );
+  assert.equal(absentJournal.status, 2);
+  assert.equal(absentJournal.stdout, "");
+  assert.match(absentJournal.stderr, /cannot read scheduler journal/);
 });

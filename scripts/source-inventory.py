@@ -6,15 +6,17 @@ import json
 import sqlite3
 import subprocess
 from collections import Counter
+from contextlib import closing
 from datetime import date, datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_JOURNAL = ROOT / ".artifacts/local-ingestion/journal/journal.sqlite"
+REPORT_DATE_PLACEHOLDER = "/* report-date */ NULL::date"
 
 
 def schedules(path):
-    with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
+    with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         rows = db.execute("""
             SELECT id, enabled, health, json_extract(config, '$.intervalHours'),
                    datetime(nullif(next_due, 0)/1000, 'unixepoch') FROM collections
@@ -90,11 +92,15 @@ def main():
     args = parser.parse_args()
     journal = args.journal if args.journal is not None else DEFAULT_JOURNAL
     available = args.journal is not None or journal.exists()
-    schedule = schedules(journal) if available else {}
+    try:
+        schedule = schedules(journal) if available else {}
+    except sqlite3.Error as error:
+        parser.error(f"cannot read scheduler journal {journal}: {error}")
     registry = json.loads((ROOT / "sources/registry.json").read_text())
-    sql = (ROOT / "db/queries/source_inventory.sql").read_text().replace(
-        "(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date AS from_date",
-        f"DATE '{args.from_date.isoformat()}' AS from_date")
+    sql = (ROOT / "db/queries/source_inventory.sql").read_text()
+    if sql.count(REPORT_DATE_PLACEHOLDER) != 1:
+        parser.error("source_inventory.sql must contain exactly one report-date placeholder")
+    sql = sql.replace(REPORT_DATE_PLACEHOLDER, f"DATE '{args.from_date.isoformat()}'")
     command = [Path.home() / ".agents/bin/agents-sql", "query", "events-dev", "--csv"]
     result = subprocess.run(command, input=sql, stdout=subprocess.PIPE, text=True, check=True)
     output = report(registry, csv.DictReader(io.StringIO(result.stdout)), schedule, args.from_date)
