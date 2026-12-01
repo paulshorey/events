@@ -85,7 +85,7 @@ async function readReport(reports, files, key) {
       .slice(0, 24),
   };
 }
-function journalOverview(roots) {
+export function journalOverview(roots) {
   const failures = [],
     warnings = [];
   for (const j of roots.filter((j) => j.outbox)) {
@@ -161,7 +161,7 @@ function journalData(roots, key, runId, params) {
       (SELECT count(*) FROM observations WHERE run_id=r.id) AS saved_listings,
       json_extract(result,'$.recordAccounting') AS record_accounting,json_extract(result,'$.scope') AS scope,json_extract(result,'$.observedSourceItems') AS distinct_items,
       (SELECT value FROM json_each(r.result,'$.issues') WHERE json_extract(value,'$.code')='duplicate_source_item_identity' LIMIT 1) AS duplicate_issue,
-      json_extract(result,'$.quality.metrics') AS quality_metrics,json_extract(result,'$.enumeration') AS enumeration,
+      json_extract(result,'$.quality.metrics') AS quality_metrics,json_extract(result,'$.quality.failures') AS quality_failures,json_extract(result,'$.enumeration') AS enumeration,
       json_extract(result,'$.expectedTotal') AS expected_total,json_extract(result,'$.pagesDone') AS pages_done,
       json_extract(result,'$.pendingPages') AS pages_pending,json_extract(result,'$.failedPages') AS pages_failed,
       json_extract(result,'$.quality.status') AS quality,updated AS journal_updated_at,created AS created_at FROM runs r WHERE id=?`,
@@ -172,6 +172,7 @@ function journalData(roots, key, runId, params) {
       "record_accounting",
       "duplicate_issue",
       "quality_metrics",
+      "quality_failures",
       "enumeration",
       "scope",
     ])

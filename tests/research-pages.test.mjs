@@ -36,6 +36,9 @@ test("every dashboard view renders exactly its advertised JSON response", async 
       collectionId: config.id,
       sourceRecordId: String(i),
       title: "Private example " + i,
+      ...(i === 0
+        ? { fieldQuality: { needsReview: true, issues: ["source_conflict"] } }
+        : {}),
       startDate: "2026-12-03",
       url: config.url + i,
     }));
@@ -168,6 +171,11 @@ test("every dashboard view renders exactly its advertised JSON response", async 
     "fixture_issue",
   );
   assert.equal(Number(collected.run.saved_listings), 42);
+  assert.deepEqual(
+    collected.review.map((r) => r.issues),
+    [["source_conflict"]],
+  );
+  assert.ok(collected.review[0].event_id);
   assert.equal(collected.pages.rows[0].exclusions[0].reason, "out_of_scope");
   await visit("?tab=sources", "sources", "Source coverage");
   const local = await visit(

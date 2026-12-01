@@ -260,7 +260,7 @@ function runs(result) {
           ? p.next.id + " · " + time(p.next.nextDueAt)
           : null,
         "Terminal runs awaiting a dev receipt": p.pendingDelivery,
-        "Retained delivery error": p.lastDeliveryFailure
+        "Latest unresolved delivery error": p.lastDeliveryFailure
           ? p.lastDeliveryFailure.stage +
             " · " +
             p.lastDeliveryFailure.code +
@@ -269,6 +269,17 @@ function runs(result) {
           : null,
       }),
     );
+    for (const source of p.sources ?? []) {
+      if (source.action === "held" || source.action === "active")
+        output.append(
+          el(
+            "p",
+            link(source.id, { tab: "runs", source: source.id }),
+            " · ",
+            source.hold?.code ?? source.activeRun?.status ?? source.action,
+          ),
+        );
+    }
     for (const warning of p.warnings) output.append(el("p", warning));
   }
   output.append(el("h2", "Delivered runs"));
@@ -291,7 +302,7 @@ function runs(result) {
     );
   pager(result.pagination);
 }
-function inspectRun({ run: r, attempts, pages, pagination }) {
+function inspectRun({ run: r, attempts, pages, pagination, review }) {
   const local = tab === "local";
   title("Run details", r.collection_id + " · " + r.id);
   output.append(
@@ -312,6 +323,9 @@ function inspectRun({ run: r, attempts, pages, pagination }) {
       "Publisher total matched":
         r.expected_total == null ? null : r.enumeration?.countMatches,
       Quality: r.quality,
+      "Records with conflicting or invalid fields":
+        r.quality_metrics?.fields?.needsReview,
+      "Records missing details": r.quality_metrics?.fields?.needsDetail,
       "Listing candidates observed": r.quality_metrics?.observed,
       "Listing candidates rejected": r.quality_metrics?.rejected,
       "Scope exclusions by reason": r.record_accounting?.exclusions,
@@ -339,6 +353,37 @@ function inspectRun({ run: r, attempts, pages, pagination }) {
       ...(r.capture_hash ? { "Run error capture": r.capture_hash } : {}),
     }),
   );
+  if (r.quality_failures?.length) {
+    output.append(
+      el("h2", "Failed quality rules"),
+      table(
+        ["Rule", "Field", "Measured", "Threshold"],
+        r.quality_failures.map((failure) =>
+          tr(failure.rule, failure.field, failure.actual, failure.expected),
+        ),
+      ),
+    );
+  }
+  if (review?.length) {
+    output.append(
+      el("h2", "Records requiring field review"),
+      table(
+        ["Event", "Issues on this run"],
+        review.map((row) =>
+          tr(
+            row.event_id
+              ? link(row.title, { tab: "events", event: row.event_id })
+              : row.title,
+            row.issues?.join(", "),
+          ),
+        ),
+      ),
+    );
+    if (r.quality_metrics?.fields?.needsReview > review.length)
+      output.append(
+        el("p", "Showing the first " + review.length + " affected records."),
+      );
+  }
   if (attempts.length)
     output.append(
       el("h2", "Attempts"),

@@ -1,9 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { journalOverview } from "./local.mjs";
 import { Journal } from "../storage/journal.mjs";
 import { TERMINAL } from "../storage/postgres.mjs";
-import { DEV_TARGET } from "./data.mjs";
 
 // A tick is historical evidence. A finished or old tick alone cannot tell us
 // whether launchd is loaded today. The due list describes current eligibility.
@@ -50,17 +49,19 @@ export async function pilotStatus(root, db) {
     const enabled = journal.due().filter((s) => s.enabled);
     pilot.enabled = enabled.length;
     pilot.due = enabled.filter((s) => s.action === "enqueue").map((s) => s.id);
-    pilot.next =
-      enabled
-        .filter((s) => s.action === "waiting")
-        .sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt))
-        .map(({ id, nextDueAt }) => ({ id, nextDueAt }))
-        .slice(0, 1)[0] ?? null;
-    pilot.sources = enabled.map(({ id, action, nextDueAt }) => ({
-      id,
-      action,
-      nextDueAt,
-    }));
+    const next = enabled
+      .filter((s) => s.action === "waiting")
+      .sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt))[0];
+    if (next) pilot.next = { id: next.id, nextDueAt: next.nextDueAt };
+    pilot.sources = enabled.map(
+      ({ id, action, nextDueAt, hold, activeRun }) => ({
+        id,
+        action,
+        nextDueAt,
+        hold,
+        activeRun,
+      }),
+    );
     terminal = journal.db
       .prepare(
         `SELECT id,updated FROM runs WHERE status IN (${TERMINAL.map(() => "?").join(",")})`,
@@ -85,45 +86,23 @@ export async function pilotStatus(root, db) {
     } catch {
       pilot.warnings.push("Development receipts unavailable");
     }
-    let outbox;
-    try {
-      outbox = new DatabaseSync(join(directory, "journal", "delivery.sqlite"), {
-        readOnly: true,
-      });
-      const failures = outbox
-        .prepare(
-          "SELECT run_id,updated,last_error FROM deliveries WHERE target=? AND last_error IS NOT NULL ORDER BY updated DESC LIMIT 1",
-        )
-        .get(DEV_TARGET);
-      const preflight = outbox
-        .prepare("SELECT 1 FROM sqlite_master WHERE name='delivery_preflight'")
-        .get()
-        ? outbox
-            .prepare(
-              "SELECT failed_at AS updated,error FROM delivery_preflight WHERE target=? ORDER BY failed_at DESC LIMIT 1",
-            )
-            .get(DEV_TARGET)
-        : null;
-      if (preflight && (!failures || preflight.updated >= failures.updated))
-        pilot.lastDeliveryFailure = {
-          at: preflight.updated,
-          stage: "preflight",
-          code: preflight.error,
-        };
-      else if (failures)
-        pilot.lastDeliveryFailure = {
-          at: failures.updated,
-          stage: "run",
-          run: failures.run_id,
-          code:
-            /^[a-z0-9_]+(?=:)/i.exec(failures.last_error)?.[0] ??
-            "delivery_failed",
-        };
-    } catch {
+    const overview = journalOverview([
+      {
+        dir: join(directory, "journal"),
+        label: "local-ingestion/journal",
+        outbox: true,
+      },
+    ]);
+    if (overview.warnings.length)
       pilot.warnings.push("Pilot outbox unavailable");
-    } finally {
-      outbox?.close();
-    }
+    const [failure] = overview.failures;
+    if (failure)
+      pilot.lastDeliveryFailure = {
+        at: failure.updated,
+        stage: failure.stage,
+        code: failure.error,
+        run: failure.run_id ?? null,
+      };
   }
   return pilot;
 }

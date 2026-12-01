@@ -29,6 +29,11 @@ curl -sSL --fail-with-body -H 'Accept: application/json' 'http://localhost:4700/
   A tick that enqueued zero may have found no eligible sources. Inspect the next eligible time.
   An unavailable receipt count is unknown. Compare page coverage, rejected candidates, saved
   observations and receipts on the run page before choosing a parser or delivery repair.
+  A terminal repair can have a successful receipt and searchable valid records. Check
+  `quality_failures`, per-page rejection examples, scope exclusions, and `review` on the
+  run page. Compare individual events via their observation history. For a bounded
+  qualification, freeze `--as-of YYYY-MM-DD` with `npm run validate:collectors` and keep
+  the report and journal. See [the December 1 campaigns](_working/2026-12-01-collection-feedback.md).
 - **Troubleshooting.** Open `?tab=runs&run=RUN_UUID` for the stop reason, saved
   listing count, attempts, problem pages, capture hashes and available replay
   commands. Use `?tab=local` for delivery failures before a receipt, then select
