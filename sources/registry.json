@@ -4378,6 +4378,40 @@
     "script": "scrapers/url-100.mjs"
   },
   {
+    "id": "url-101",
+    "url": "https://calendar.du.edu/",
+    "sourceKey": "calendar.du.edu",
+    "rateKey": "calendar.du.edu",
+    "group": "Denver",
+    "origin": "university-calendar-research",
+    "cityMarket": "Denver",
+    "categoryHints": [],
+    "enabled": false,
+    "intervalHours": 24,
+    "adapter": "structured",
+    "defaultTransport": "api",
+    "apiFormat": "livewhale-window",
+    "apiEndpoint": "https://calendar.du.edu/live/json/v2/events",
+    "windowDays": 14,
+    "apiPageSize": 50,
+    "coverage": "api-query",
+    "scopeBasis": "LiveWhale listings overlapping 14 calendar days from the as-of date, consolidated to one representative per recurring series. Ambiguous all-day projections are excluded for detail review.",
+    "role": "university calendar",
+    "maxDepth": 0,
+    "allowedHosts": [
+      "calendar.du.edu"
+    ],
+    "quality": {
+      "scope": "denver-livewhale-14-day-v1",
+      "minRecords": 1,
+      "minCoverage": {
+        "startBoundary": 1
+      },
+      "maxRejectedRate": 0
+    },
+    "script": "scrapers/url-101.mjs"
+  },
+  {
     "id": "url-102",
     "url": "https://events.tulane.edu/",
     "sourceKey": "events.tulane.edu",

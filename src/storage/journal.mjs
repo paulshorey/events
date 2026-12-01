@@ -2,6 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { randomUUID, createHash } from "node:crypto";
+import { liveWhaleWindowUrl } from "../adapters/livewhale.mjs";
 import { eventsDcApiUrl } from "../adapters/eventsdc.mjs";
 import { laCityApiUrl } from "../adapters/lacity.mjs";
 import { algoliaRequestUrl } from "../adapters/algolia.mjs";
@@ -176,7 +177,13 @@ export class Journal {
         throw new Error(
           "This collection has no verified API endpoint configuration",
         );
-      if (c.config.apiFormat === "algolia") {
+      if (c.config.apiFormat === "livewhale-window") {
+        this._addPage(runId, {
+          url: liveWhaleWindowUrl(c.config, options.asOf),
+          kind: "api",
+          depth: 0,
+        });
+      } else if (c.config.apiFormat === "algolia") {
         this._addPage(runId, {
           url: algoliaRequestUrl(c.config, options),
           kind: "api",
