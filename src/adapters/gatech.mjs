@@ -7,7 +7,7 @@ function fail(message) {
   throw Object.assign(new Error(message), { code: "contract_changed" });
 }
 
-function localTimestamp(markup) {
+function localTimestamp(markup, formatter) {
   const $ = load(markup);
   const utc = $("time").attr("datetime");
   const date = $("time")
@@ -15,18 +15,21 @@ function localTimestamp(markup) {
     .trim()
     .match(/^\w+, (\d\d)\/(\d\d)\/(\d{4}) - (\d\d:\d\d)$/);
   if (!date || !utc?.endsWith("Z") || !validTimestamp(utc)) return null;
-  const local = `${date[3]}-${date[1]}-${date[2]}T${date[4]}:${utc.slice(17, 19)}`;
-  if (!validTimestamp(local)) return null;
-  const offset = (Date.parse(local + "Z") - Date.parse(utc)) / 60000;
-  if (!Number.isInteger(offset) || Math.abs(offset) > 14 * 60) return null;
-  const minutes = Math.abs(offset);
-  return (
-    local +
-    (offset < 0 ? "-" : "+") +
-    String(Math.floor(minutes / 60)).padStart(2, "0") +
-    ":" +
-    String(minutes % 60).padStart(2, "0")
+  const actual = Object.fromEntries(
+    formatter
+      .formatToParts(new Date(utc))
+      .map(({ type, value }) => [type, value]),
   );
+  const wallTime = `${date[3]}-${date[1]}-${date[2]}T${date[4]}`;
+  if (
+    wallTime !==
+    `${actual.year}-${actual.month}-${actual.day}T${actual.hour}:${actual.minute}`
+  )
+    return null;
+  const offset = actual.timeZoneName.replace(/^GMT/, "") || "+00:00";
+  const fraction = utc.match(/\.\d+(?=Z$)/)?.[0] ?? "";
+  const local = `${wallTime}:${actual.second}${fraction}${offset}`;
+  return validTimestamp(local) ? local : null;
 }
 
 export function parseGeorgiaTech(body, url, config) {
@@ -40,6 +43,17 @@ export function parseGeorgiaTech(body, url, config) {
   const items = $("rss > channel > item"),
     seen = new Set(),
     records = [];
+  const formatter = new Intl.DateTimeFormat("en-GB", {
+    timeZone: config.timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+    timeZoneName: "longOffset",
+  });
   let past = 0;
   for (const item of items) {
     const field = (name) => $(item).children(name).text().trim();
@@ -55,15 +69,23 @@ export function parseGeorgiaTech(body, url, config) {
       fail("Missing, conflicting or out-of-scope Georgia Tech event identity");
     seen.add(guid);
     const parts = field("description").split(/^\s*Event time\s*$/m);
-    const period = parts[1]
+    const timeField = parts[1]?.split(
+      /^[ \t]*(?:Location(?: URL)?[ \t]*$|<div\b)/m,
+      1,
+    )[0];
+    const period = timeField
       ?.trimStart()
       .match(
         /^(<time\b[^>]*>[^<]*<\/time>)\s*-\s*(<time\b[^>]*>[^<]*<\/time>)/i,
       );
-    if (parts.length !== 2 || !period)
+    if (
+      parts.length !== 2 ||
+      !period ||
+      /<time\b/i.test(period.input.slice(period[0].length))
+    )
       fail("Unrecognized Georgia Tech event time field");
-    const startDate = localTimestamp(period[1]),
-      endDate = localTimestamp(period[2]);
+    const startDate = localTimestamp(period[1], formatter),
+      endDate = localTimestamp(period[2], formatter);
     if (!startDate || !endDate || Date.parse(endDate) < Date.parse(startDate))
       fail("Invalid Georgia Tech time boundaries");
     if (endDate.slice(0, 10) < config.asOf) {

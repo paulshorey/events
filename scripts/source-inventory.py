@@ -39,8 +39,10 @@ def next_action(scope):
         return "Inspect the stop reason, remaining pages and quality evidence."
     if run["status"] != "complete":
         return "Inspect the terminal attempt before retrying."
-    if run["quality"] != "passed" or run["robots"] != "default":
-        return "Revalidate the scope and its quality policy under default access."
+    if run["quality"] != "passed":
+        return "Revalidate the scope against its quality contract."
+    if run["robots"] not in ("default", "opt_out"):
+        return "Revalidate the scope with a recorded robots policy."
     if scope["schedule"] is None:
         return "Check the installed schedule and refresh age."
     if scope["schedule"]["enabled"]:

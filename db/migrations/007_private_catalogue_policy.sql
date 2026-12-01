@@ -1,5 +1,17 @@
 -- The private city read model accepts both recorded acquisition policies.
 -- Preserve the quality, evidence, locality and identity requirements of 005.
+INSERT INTO catalogue_cities VALUES
+ ('atlanta-ga-us','Atlanta','GA','US','America/New_York');
+INSERT INTO catalogue_venues VALUES
+ ('gatech-west-village-concert-hall','atlanta-ga-us','West Village Concert Hall, Room 175','532 8th St NW','https://sites.gatech.edu/cafemomus/plan-your-visit/'),
+ ('gatech-ehmer-theater','atlanta-ga-us','Walter G. Ehmer Theater','351 Ferst Drive NW','https://studentcenter.gatech.edu/contact'),
+ ('gatech-couch-building','atlanta-ga-us','J. Allen Couch Building','840 McMillan St NW','https://avservices.gatech.edu/buildings/GA/ATLANTA/');
+INSERT INTO catalogue_venue_aliases VALUES
+ ('url-100','calendar.gatech.edu','{"venue":"Room 175, West Village Building"}','gatech-west-village-concert-hall'),
+ ('url-100','calendar.gatech.edu','{"venue":"Walter G. Ehmer Theater, Student Center"}','gatech-ehmer-theater'),
+ ('url-100','calendar.gatech.edu','{"venue":"Ehmer Theater, John Lewis Student Center, Georgia Tech"}','gatech-ehmer-theater'),
+ ('url-100','calendar.gatech.edu','{"venue":"Couch 115"}','gatech-couch-building');
+
 CREATE OR REPLACE VIEW catalogue_claims AS
 WITH candidates AS (
   -- extraction_runs.source_key is the rate-limit key and may be shared.

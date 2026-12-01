@@ -1,4 +1,4 @@
-# Boston and Houston development pilot
+# Atlanta, Boston and Houston development pilot
 
 Run the following from the primary checkout to build the private, self-contained 90-day preview using the registered read-only development role. Open the printed HTML file in a browser. Omitting the date starts the window on today's date in each city. Rerun the export to pick up changes.
 
@@ -8,7 +8,9 @@ npm run --silent preview:cities -- --from-date 2026-12-01
 
 The [city query](../db/queries/city_occurrences.sql) reads the most recent delivered, complete, quality-passing snapshot with a recorded access policy with capture bytes for each participating scope. While an import awaits capture backfill, the prior verified snapshot for the same publisher stays in the feed and the newer claims appear in the review queue. A publisher key change requires a matching venue review under that key. Each row links to publisher claims, the listing and projected capture hashes, and the venue review reference. The preview shows source links and verification dates. Its initial view hides explicit cancellations. It includes factual listing fields. Reuse of images and editorial material still needs publisher-specific review.
 
-The [dev migration](../db/migrations/005_reviewed_city_catalogue.sql) seeds five venues in each city. A reviewed alias matches an exact location signature within its publisher and scope. A changed signature returns to review. An explicit edition mapping can combine independently supported records at the same venue. When a refresh changes a mapped record ID or URL, the new claim has its own occurrence until reviewed. When publishers disagree, their dates, times and status remain visible in the claim details. Inspect exclusions for any date window with the read-only role:
+The [original dev migration](../db/migrations/005_reviewed_city_catalogue.sql) seeds five venues each for Boston and Houston. [Migration 007](../db/migrations/007_private_catalogue_policy.sql) adds three reviewed Atlanta venues from the Georgia Tech Arts and Performance feed. Georgia Tech identifies Room 175 at West Village Concert Hall, Walter G. Ehmer Theater inside the John Lewis Student Center, and the J. Allen Couch Building with building number 115. [West Village](https://sites.gatech.edu/cafemomus/plan-your-visit/) · [Ehmer Theater](https://studentcenter.gatech.edu/student-center-reservable-spaces) · [Student Center address](https://studentcenter.gatech.edu/contact) · [Couch Building](https://avservices.gatech.edu/building/115/)
+
+A reviewed alias matches an exact location signature within its publisher and scope. A changed signature returns to review. An explicit edition mapping can combine independently supported records at the same venue. When a refresh changes a mapped record ID or URL, the new claim has its own occurrence until reviewed. When publishers disagree, their dates, times and status remain visible in the claim details. Inspect exclusions for any date window with the read-only role:
 
 ```sql
 SELECT collection_id, resolution, count(*)

@@ -1006,10 +1006,12 @@ test("frozen strict runs enforce robots and private research skips the robots re
     code: "robots_disallowed",
   });
   const hitsAfterStrict = robotsHits;
+  const privateOptions = optionsFor(run({}).config, {}, "test-build");
+  assert.equal(privateOptions.ignoreRobots, true);
   const relaxed = new Transport({
     root: dir,
     journal,
-    run: run({ ignoreRobots: true }),
+    run: run(privateOptions),
   });
   t.after(() => relaxed.close());
   const page = await relaxed.fetch({ id: "b", url, kind: "listing" });

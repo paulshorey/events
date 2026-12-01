@@ -180,7 +180,7 @@ The original three prototypes remain runnable through `npm run mine` and their t
 
 ## Preview city events
 
-Generate the read-only Boston and Houston preview from development with `npm run --silent preview:cities`. Open the HTML path printed by the command. The [pilot notes](_working/city_pilot.md) describe its 90-day window, supported venues, source evidence, and review queue.
+Generate the read-only Atlanta, Boston and Houston preview from development with `npm run --silent preview:cities`. Open the HTML path printed by the command. The [pilot notes](_working/city_pilot.md) describe its 90-day window, supported venues, source evidence, and review queue.
 
 ## Private research collection
 

@@ -70,7 +70,7 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
     {
       captureHashes = hashes,
       receipt = true,
-      ignoreRobots = false,
+      accessOptions = { ignoreRobots: false },
       quality = "passed",
     } = {},
   ) {
@@ -84,7 +84,7 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
         revision,
         sharedRateKey,
         status,
-        { ignoreRobots },
+        accessOptions,
         { quality: { status: quality } },
         at,
       ],
@@ -239,7 +239,7 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
     "2026-12-02",
     "complete",
     [claim("m", "2026-12-03")],
-    { captureHashes: [missingHash] },
+    { captureHashes: [missingHash], accessOptions: { ignoreRobots: true } },
   );
   assert.equal(
     (await feed()).find((r) => r.claims.length === 2).status,
@@ -266,7 +266,9 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
   for (const [i, opts] of [
     { receipt: false },
     { quality: "unconfigured" },
-    { ignoreRobots: null },
+    { accessOptions: { ignoreRobots: null } },
+    { accessOptions: {} },
+    { accessOptions: { ignoreRobots: "true" } },
   ].entries()) {
     await run(
       events[0],
@@ -368,6 +370,78 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
   assert.deepEqual(await reviewRun(legacy), [
     { publisher: null, resolution: "unresolved_publisher" },
   ]);
+
+  await t.test(
+    "Atlanta includes exact reviewed Georgia Tech venues in the date window",
+    async () => {
+      const collection = "url-100";
+      const sourceKey = "calendar.gatech.edu";
+      await db.query(
+        "INSERT INTO collections (id,source_id,url,latest_revision) VALUES ($1,$2,'https://calendar.gatech.edu','test')",
+        [collection, sharedRateKey],
+      );
+      await db.query(
+        "INSERT INTO collection_revisions (collection_id,revision,config) VALUES ($1,'test',$2)",
+        [collection, { sourceKey, rateKey: sharedRateKey }],
+      );
+      const qualifying = [
+        [
+          "west",
+          "Room 175, West Village Building",
+          "gatech-west-village-concert-hall",
+        ],
+        [
+          "ehmer",
+          "Walter G. Ehmer Theater, Student Center",
+          "gatech-ehmer-theater",
+        ],
+        [
+          "ehmer-long",
+          "Ehmer Theater, John Lewis Student Center, Georgia Tech",
+          "gatech-ehmer-theater",
+        ],
+        ["couch", "Couch 115", "gatech-couch-building"],
+      ];
+      const atlantaClaim = (key, date, venue) =>
+        claim(key, date, {
+          location: { venue, basis: "publisher RSS location field" },
+        });
+      const snapshot = await run(
+        { collection },
+        "2026-12-01",
+        "complete",
+        [
+          ...qualifying.map(([key, venue]) =>
+            atlantaClaim(key, "2026-12-20", venue),
+          ),
+          atlantaClaim("outside", "2027-05-01", "Couch 115"),
+          atlantaClaim("unknown", "2026-12-20", "Couch 116"),
+        ],
+        { accessOptions: { ignoreRobots: true } },
+      );
+      const listed = (await feed()).filter(
+        (r) => r.city_id === "atlanta-ga-us",
+      );
+      assert.deepEqual(
+        Object.fromEntries(
+          listed.map((row) => [row.claims[0].record, row.venue_id]),
+        ),
+        Object.fromEntries(
+          qualifying.map(([key, , venueId]) => [key, venueId]),
+        ),
+      );
+      assert.ok(listed.every((row) => row.claims[0].run === snapshot));
+      assert.deepEqual(
+        (
+          await db.query(
+            "SELECT resolution FROM catalogue_claims WHERE run_id=$1 AND record_key='unknown'",
+            [snapshot],
+          )
+        ).rows,
+        [{ resolution: "unresolved_locality" }],
+      );
+    },
+  );
 
   await t.test("Copley groups only reviewed sessions", async () => {
     const collection = "url-054";

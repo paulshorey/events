@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 test("manual comparison preserves publisher identity, changed fields, expiry and absence", () => {
   const script = `
 import runpy
+import sqlite3
 m=runpy.run_path('scripts/manual-refresh.py')
 facts=m['facts']
 before={k:facts(v) for k,v in {
@@ -25,6 +26,18 @@ assert m['comparison'](None, after,'one','2026-12-01','first baseline')=={'state
 assert m['comparison']({'records':before,'scope':'old'},after,'new','2026-12-01','missing')['state']=='different collection scope'
 html=m['record_list']([{'id':'123','title':'<script>','url':'javascript:prompt(1)'}])
 assert '<script>' not in html and '<a ' not in html
+with sqlite3.connect(':memory:') as db:
+    db.executescript('''
+        CREATE TABLE runs (id, collection_id, revision, options, result, status, updated, created);
+        CREATE TABLE observations (run_id, record_key, payload);
+        INSERT INTO runs VALUES
+          ('a','url-045','rev','{"asOf":"2026-12-01"}','{"quality":{"scope":"one","status":"passed"}}','complete',1,1),
+          ('b','url-045','rev','{}','{}','partial',2,2),
+          ('c','url-045','rev','{}','{}','retry_wait',3,3);
+        INSERT INTO observations VALUES ('a','stable','{"title":"Last verified"}');
+    ''')
+    base=m['baseline'](db,'url-045')
+    assert base['run']=='a' and base['records']['stable']['title']=='Last verified'
 `;
   const result = spawnSync("python3", ["-c", script], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);

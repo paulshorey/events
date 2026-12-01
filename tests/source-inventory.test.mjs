@@ -8,6 +8,18 @@ import test from "node:test";
 import { connect, migrate } from "../src/storage/postgres.mjs";
 import { disposableDatabase } from "./helpers/postgres.mjs";
 
+test("inventory accepts both recorded robots policies and flags unknown access", () => {
+  const script = `
+import runpy
+next_action=runpy.run_path('scripts/source-inventory.py')['next_action']
+run={'status':'complete','quality':'passed','has_status_receipt':True}
+assert next_action({'latest_attempt':{**run,'robots':'default'},'schedule':None}) == next_action({'latest_attempt':{**run,'robots':'opt_out'},'schedule':None})
+assert 'recorded robots policy' in next_action({'latest_attempt':{**run,'robots':'unknown'},'schedule':None})
+`;
+  const result = spawnSync("python3", ["-c", script], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+});
+
 test("source inventory keeps a failed latest attempt, an older complete snapshot and independent publisher counts", async (t) => {
   const url = await disposableDatabase();
   if (!url) return t.skip("Disposable PostgreSQL unavailable");
