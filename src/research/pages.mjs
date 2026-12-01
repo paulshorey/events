@@ -2,6 +2,20 @@ import { registry } from "../registry.mjs";
 import { badInput } from "./data.mjs";
 import { localPage } from "./local.mjs";
 
+const tabs = {
+  events: "events",
+  source: "events",
+  event: "events",
+  collections: "runs",
+  collection: "runs",
+  sources: "sources",
+  journals: "local",
+  journal: "local",
+  "local-run": "local",
+  previews: "previews",
+  preview: "previews",
+};
+
 // Map the operator's URL to one data URL. The browser reads this link from
 // the document, and a JSON client can follow it through content negotiation.
 export function pageUrl(params) {
@@ -95,7 +109,13 @@ function eventPage({ event, history, prior }) {
   return { event, history: { ...history, rows } };
 }
 
-// Pagination links are relative to the page endpoint, including active filters.
+function dashboardUrl(view, params) {
+  const query = new URLSearchParams(params);
+  query.delete("tab");
+  if (tabs[view] !== "events") query.set("tab", tabs[view]);
+  return query.size ? "/?" + query : "/";
+}
+
 function pagination(view, params, data) {
   const links = {};
   function href(updates) {
@@ -104,7 +124,7 @@ function pagination(view, params, data) {
       if (value === null) query.delete(key);
       else query.set(key, value);
     }
-    return "/api/pages/" + view + (query.size ? "?" + query : "");
+    return dashboardUrl(view, query);
   }
   if (view === "events" || view === "source") {
     if (params.has("after")) links.newest = href({ after: null, key: null });
@@ -179,5 +199,10 @@ export async function readPage(view, params, query, root) {
     default:
       throw Object.assign(new Error("Page not found"), { status: 404 });
   }
-  return { view, ...data, pagination: pagination(view, params, data) };
+  return {
+    view,
+    dashboardUrl: dashboardUrl(view, params),
+    ...data,
+    pagination: pagination(view, params, data),
+  };
 }

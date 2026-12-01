@@ -82,11 +82,16 @@ function pager(links) {
     next: "Next 40 →",
   };
   for (const [direction, href] of Object.entries(links)) {
-    const query = new URL(href, location.origin).searchParams;
-    query.set("tab", tab);
-    bar.append(link(labels[direction], query));
+    const anchor = el("a", labels[direction]);
+    anchor.href = href;
+    bar.append(anchor);
   }
   if (bar.childElementCount) output.append(bar);
+}
+function showError(message) {
+  const note = el("p", message + ". ", link("Retry", params));
+  note.className = "notice";
+  output.append(note);
 }
 function select(label, name, choices, current) {
   const s = el("select");
@@ -143,6 +148,7 @@ function eventList(data) {
   );
   if (!data.rows.length) {
     output.append(el("p", "No records match these filters."));
+    pager(data.pagination);
     return;
   }
   output.append(
@@ -170,8 +176,9 @@ function eventList(data) {
       }),
     ),
   );
+  pager(data.pagination);
 }
-function eventHistory({ event: e, history }) {
+function eventHistory({ event: e, history, pagination }) {
   title(e.title || "Untitled record", e.publisher + " · " + e.collection_id);
   output.append(
     pairs({
@@ -206,6 +213,7 @@ function eventHistory({ event: e, history }) {
     entry.open = i === 0;
     output.append(entry);
   });
+  pager(pagination);
 }
 function runs(result) {
   title(
@@ -240,8 +248,9 @@ function runs(result) {
         ),
       ),
     );
+  pager(result.pagination);
 }
-function inspectRun({ run: r, attempts, pages }) {
+function inspectRun({ run: r, attempts, pages, pagination }) {
   const local = tab === "local";
   title("Run details", r.collection_id + " · " + r.id);
   output.append(
@@ -327,6 +336,7 @@ function inspectRun({ run: r, attempts, pages }) {
     output.append(entry);
   }
 
+  pager(pagination);
   if (r.replay)
     output.append(
       el("h2", "Replay saved inputs"),
@@ -422,6 +432,7 @@ function local(data) {
         ),
       ),
     );
+    pager(data.pagination);
   }
 }
 function previews({ reports: list, selected: key, report }) {
@@ -446,6 +457,7 @@ function previews({ reports: list, selected: key, report }) {
       key,
     ),
   );
+  if (!report) return;
   if (report.dev_error)
     output.append(el("p", "Development comparison unavailable."));
   for (const s of report.sources) {
@@ -506,7 +518,7 @@ output.textContent = "Loading…";
 try {
   const response = await fetch($("#page-json").href);
   const page = await response.json();
-  if (!response.ok) throw new Error(page.error);
+  if (!response.ok && !page.sectionError) throw new Error(page.error);
   output.textContent = "";
   const render = {
     events: eventList,
@@ -522,14 +534,8 @@ try {
     preview: previews,
   };
   render[page.view](page);
-  pager(page.pagination);
+  if (page.sectionError) showError(page.sectionError.message);
 } catch (error) {
   output.textContent = "";
-  const note = el(
-    "p",
-    error.message + ". ",
-    link("Retry", Object.fromEntries(params)),
-  );
-  note.className = "notice";
-  output.append(note);
+  showError(error.message);
 }

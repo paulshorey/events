@@ -124,6 +124,34 @@ test("research and offline diagnostics require a loopback listener and trusted h
     }).on("error", reject);
   });
   assert.equal(trusted, 200);
+  const trustedJson = await new Promise((resolve, reject) => {
+    get(
+      base + "/?tab=previews",
+      {
+        headers: {
+          host: "private-events.example",
+          accept: "application/json, text/plain, */*",
+        },
+      },
+      (r) => {
+        r.resume();
+        resolve({ status: r.statusCode, location: r.headers.location });
+      },
+    ).on("error", reject);
+  });
+  assert.deepEqual(trustedJson, { status: 303, location: "/api/pages/previews" });
+  for (const [accept, status] of [
+    ["application/json; charset=utf-8", 303],
+    ["text/html;q=0.4, application/json;q=0.7", 303],
+    ["text/html, application/json;q=0.5", 200],
+    ["application/json;q=0, */*", 200],
+  ]) {
+    const response = await fetch(base + "/?tab=previews", {
+      headers: { Accept: accept },
+      redirect: "manual",
+    });
+    assert.equal(response.status, status, accept);
+  }
   const local = await fetch(base + "/api/research/local");
   assert.equal(local.status, 200);
   assert.ok(Array.isArray((await local.json()).journals));

@@ -8,6 +8,20 @@ const assets = new Map([
   ["/research.css", ["research.css", "text/css"]],
   ["/research.js", ["research.js", "text/javascript"]],
 ]);
+
+function prefersJson(accept = "") {
+  const quality = new Map();
+  for (const range of accept.toLowerCase().split(",")) {
+    const [type, ...parameters] = range.trim().split(/\s*;\s*/);
+    if (type !== "application/json" && type !== "text/html") continue;
+    const weight = parameters.find((parameter) => parameter.startsWith("q="));
+    const value = weight ? Number(weight.slice(2)) : 1;
+    if (value >= 0 && value <= 1)
+      quality.set(type, Math.max(quality.get(type) ?? 0, value));
+  }
+  return (quality.get("application/json") ?? 0) > (quality.get("text/html") ?? 0);
+}
+
 export function researchHandler({
   root = resolve(".artifacts"),
   poolFactory = devPool,
@@ -34,7 +48,7 @@ export function researchHandler({
           "Link",
           `<${api}>; rel="alternate"; type="application/json"`,
         );
-        if (request.headers.accept?.trim() === "application/json") {
+        if (prefersJson(request.headers.accept)) {
           response.writeHead(303, { Location: api }).end();
           return true;
         }
@@ -47,14 +61,14 @@ export function researchHandler({
           api.replaceAll("&", "&amp;"),
         );
       } else if (pageApi) {
-        body = JSON.stringify(
-          await readPage(
-            url.pathname.slice("/api/pages/".length),
-            url.searchParams,
-            query,
-            root,
-          ),
+        const page = await readPage(
+          url.pathname.slice("/api/pages/".length),
+          url.searchParams,
+          query,
+          root,
         );
+        if (page.sectionError) response.statusCode = page.sectionError.status;
+        body = JSON.stringify(page);
       } else if (asset) {
         response.setHeader("Content-Type", asset[1] + "; charset=utf-8");
         body = await readFile(new URL("./" + asset[0], import.meta.url));

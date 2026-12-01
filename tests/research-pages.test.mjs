@@ -89,13 +89,15 @@ test("every dashboard view renders exactly its advertised JSON response", async 
   page.on("request", (r) => {
     if (["xhr", "fetch"].includes(r.resourceType())) requests.push(r.url());
   });
-  async function visit(search, view, shown) {
+  async function visit(search, view, shown, { click, status = 200 } = {}) {
     requests = [];
     const dashboard = base + "/" + search;
     const capture = page.waitForResponse((r) =>
       new URL(r.url()).pathname.startsWith("/api/"),
     );
-    await page.goto(dashboard);
+    if (click) await page.getByRole("link", { name: click }).click();
+    else await page.goto(dashboard);
+    assert.equal(page.url(), dashboard);
     const rendered = await (await capture).json();
     await page.getByText(shown, { exact: true }).first().waitFor();
     const apiUrl = await page.locator("#page-json").evaluate((a) => a.href);
@@ -107,9 +109,14 @@ test("every dashboard view renders exactly its advertised JSON response", async 
       headers: { Accept: "application/json" },
     });
     assert.equal(response.url, apiUrl);
-    assert.equal(response.status, 200);
+    assert.equal(response.status, status);
     assert.equal(rendered.view, view);
     assert.deepEqual(await response.json(), rendered);
+    const shared = await fetch(new URL(rendered.dashboardUrl, base), {
+      headers: { Accept: "application/json, text/plain, */*" },
+    });
+    assert.equal(shared.url, apiUrl);
+    assert.deepEqual(await shared.json(), rendered);
     return rendered;
   }
   const events = await visit("", "events", "Title contains");
@@ -117,12 +124,26 @@ test("every dashboard view renders exactly its advertised JSON response", async 
   assert.equal(events.rows.length, 40);
   assert(events.sources.some((s) => s.id === config.id));
   const next = new URL(events.pagination.next, base);
-  const nextPage = await visit(next.search, "events", "Back to newest");
+  const nextPage = await visit(next.search, "events", "Back to newest", {
+    click: "Next 40 →",
+  });
   assert.equal(nextPage.rows.length, 2);
   assert(
     !nextPage.rows.some((r) => events.rows.some((first) => first.id === r.id)),
   );
   await visit("?tab=events&event=" + id, "event", "Observation history");
+  const olderHistory = await visit(
+    "?tab=events&event=" + id + "&offset=40",
+    "event",
+    "← Previous",
+  );
+  const previous = new URL(olderHistory.pagination.previous, base);
+  assert.equal(previous.searchParams.get("event"), id);
+  assert.equal(previous.searchParams.get("offset"), "0");
+  const history = await visit(previous.search, "event", "Observation history", {
+    click: "← Previous",
+  });
+  assert.equal(history.history.rows.length, 1);
   await visit(
     "?tab=events&source=url-002&q=Private&recent=1",
     "source",
@@ -160,6 +181,7 @@ test("every dashboard view renders exactly its advertised JSON response", async 
     ["collection?run=invalid", 400],
     ["local-run?run=x", 400],
     ["preview?report=missing", 400],
+    ["preview?report=2026-12-01T234556Z-abcd1234", 404],
     ["nonesuch", 404],
   ]) {
     assert.equal(
@@ -168,4 +190,34 @@ test("every dashboard view renders exactly its advertised JSON response", async 
       path,
     );
   }
+
+  const brokenJournal = join(root, "unreadable");
+  await mkdir(brokenJournal);
+  await writeFile(join(brokenJournal, "journal.sqlite"), "not a SQLite file");
+  const journalKey = createHash("sha256")
+    .update("unreadable")
+    .digest("hex")
+    .slice(0, 24);
+  const partialJournal = await visit(
+    "?tab=local&journal=" + journalKey,
+    "journal",
+    "Journal runs unavailable. Retry",
+    { status: 503 },
+  );
+  assert(Array.isArray(partialJournal.failures));
+  await page.getByText("Recorded delivery failures", { exact: true }).waitFor();
+  await page.getByLabel("Inspect a local journal").waitFor();
+
+  const brokenReport = "2026-12-01T234556Z-abcd1234";
+  await writeFile(join(reports, brokenReport + ".json"), "{");
+  const partialPreview = await visit(
+    "?tab=previews",
+    "previews",
+    "Saved preview unavailable. Retry",
+    { status: 503 },
+  );
+  assert.deepEqual(partialPreview.reports, [brokenReport, report]);
+  await page.getByLabel("Saved preview").selectOption(report);
+  await page.getByRole("button", { name: "Apply" }).click();
+  await page.getByText("42 verified records", { exact: true }).waitFor();
 });

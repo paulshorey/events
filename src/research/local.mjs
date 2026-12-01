@@ -192,17 +192,31 @@ function journalData(roots, key, runId, params) {
   });
 }
 
+function partialReadError(error, message) {
+  if (!error.status) console.error(message, error.code ?? error.name);
+  return {
+    status: error.status ?? 503,
+    message: error.status ? error.message : message,
+  };
+}
+
 export async function localPage(root, view, params) {
   if (view === "previews" || view === "preview") {
     const dir = join(root, "manual-refresh", "reports");
     const reports = await reportList(dir);
     const selected =
       (view === "preview" ? params.get("report") : reports[0]) ?? null;
-    return {
-      reports,
-      selected,
-      report: selected ? await readReport(dir, reports, selected) : null,
-    };
+    const page = { reports, selected, report: null };
+    if (selected) {
+      try {
+        const report = await readReport(dir, reports, selected);
+        if (!Array.isArray(report.sources)) throw new Error("Invalid report data");
+        page.report = report;
+      } catch (error) {
+        page.sectionError = partialReadError(error, "Saved preview unavailable");
+      }
+    }
+    return page;
   }
   const roots = await journals(root);
   const key = params.get("journal");
@@ -211,7 +225,11 @@ export async function localPage(root, view, params) {
   const overview = journalOverview(roots);
   if (view === "journal") {
     overview.selected = key;
-    overview.runs = journalData(roots, key, null, params);
+    try {
+      overview.runs = journalData(roots, key, null, params);
+    } catch (error) {
+      overview.sectionError = partialReadError(error, "Journal runs unavailable");
+    }
   }
   return overview;
 }
