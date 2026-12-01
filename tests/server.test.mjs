@@ -124,6 +124,34 @@ test("research and offline diagnostics require a loopback listener and trusted h
     }).on("error", reject);
   });
   assert.equal(trusted, 200);
+  const trustedJson = await new Promise((resolve, reject) => {
+    get(
+      base + "/?tab=previews",
+      {
+        headers: {
+          host: "private-events.example",
+          accept: "application/json, text/plain, */*",
+        },
+      },
+      (r) => {
+        r.resume();
+        resolve({ status: r.statusCode, location: r.headers.location });
+      },
+    ).on("error", reject);
+  });
+  assert.deepEqual(trustedJson, { status: 303, location: "/api/pages/previews" });
+  for (const [accept, status] of [
+    ["application/json; charset=utf-8", 303],
+    ["text/html;q=0.4, application/json;q=0.7", 303],
+    ["text/html, application/json;q=0.5", 200],
+    ["application/json;q=0, */*", 200],
+  ]) {
+    const response = await fetch(base + "/?tab=previews", {
+      headers: { Accept: accept },
+      redirect: "manual",
+    });
+    assert.equal(response.status, status, accept);
+  }
   const local = await fetch(base + "/api/research/local");
   assert.equal(local.status, 200);
   assert.ok(Array.isArray((await local.json()).journals));
@@ -134,11 +162,26 @@ test("research and offline diagnostics require a loopback listener and trusted h
   assert.deepEqual(await archives.json(), [archive]);
   const preview = await fetch(base + "/api/research/previews/" + archive);
   assert.deepEqual((await preview.json()).sources, sources);
+  const archivedPage = await fetch(base + "/?tab=previews", {
+    headers: { Accept: "application/json" },
+  });
+  assert.equal(
+    (await archivedPage.json()).report.sources[0].source,
+    sources[0].source,
+  );
+  assert.equal((await fetch(base + "/api/pages/journals")).status, 200);
+  assert.equal((await fetch(base + "/api/pages/events")).status, 503);
   const hosted = createService(opts);
   t.after(() => hosted.close());
   await new Promise((resolve) => hosted.server.listen(0, "0.0.0.0", resolve));
   const publicBase = "http://127.0.0.1:" + hosted.server.address().port;
-  for (const path of ["/", "/research.js", "/api/research/local"])
+  for (const path of [
+    "/",
+    "/research.js",
+    "/api/research/local",
+    "/api/pages/events",
+    "/api/pages/journals",
+  ])
     assert.equal((await fetch(publicBase + path)).status, 404);
 });
 

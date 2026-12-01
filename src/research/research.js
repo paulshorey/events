@@ -24,14 +24,6 @@ function link(label, values) {
   a.href = "?" + new URLSearchParams(values);
   return a;
 }
-function replace(values) {
-  const p = Object.fromEntries(params);
-  for (const [k, v] of Object.entries(values)) {
-    if (v == null) delete p[k];
-    else p[k] = v;
-  }
-  return p;
-}
 const runLink = (r, label) => link(label ?? r.id, { tab: "runs", run: r.id });
 const time = (v) =>
   v == null
@@ -81,24 +73,25 @@ const title = (heading, info) => {
   $("h1").textContent = heading;
   $("#intro").textContent = info;
 };
-async function get(route, query = {}) {
-  const response = await fetch(
-    "/api/research/" + route + "?" + new URLSearchParams(query),
-  );
-  if (!response.ok) throw new Error((await response.json()).error);
-  return response.json();
-}
-function pager(more, extra = {}) {
-  const offset = Number(params.get("offset") || 0),
-    bar = el("div");
+function pager(links) {
+  const bar = el("div");
   bar.className = "paging";
-  if (offset)
-    bar.append(
-      link("← Previous", replace({ offset: Math.max(0, offset - 40) })),
-    );
-  if (more)
-    bar.append(link("Next 40 →", replace({ offset: offset + 40, ...extra })));
-  output.append(bar);
+  const labels = {
+    newest: "Back to newest",
+    previous: "← Previous",
+    next: "Next 40 →",
+  };
+  for (const [direction, href] of Object.entries(links)) {
+    const anchor = el("a", labels[direction]);
+    anchor.href = href;
+    bar.append(anchor);
+  }
+  if (bar.childElementCount) output.append(bar);
+}
+function showError(message) {
+  const note = el("p", message + ". ", link("Retry", params));
+  note.className = "notice";
+  output.append(note);
 }
 function select(label, name, choices, current) {
   const s = el("select");
@@ -120,8 +113,7 @@ function form(...fields) {
   f.append(hidden, ...fields, el("button", "Apply"));
   filters.append(f);
 }
-async function scopeSelect() {
-  const sources = await get("sources");
+function scopeSelect(sources, selected) {
   return select(
     "Source",
     "source",
@@ -129,10 +121,10 @@ async function scopeSelect() {
       ["", "All registered sources"],
       ...sources.map((s) => [s.id, s.id + " · " + s.publisher]),
     ],
-    params.get("source"),
+    selected,
   );
 }
-async function eventList() {
+function eventList(data) {
   title(
     "Event records",
     "Publisher records from delivered runs, ordered by first ingestion. Select an event to compare its observations.",
@@ -140,14 +132,10 @@ async function eventList() {
   const q = el("input");
   q.name = "q";
   q.type = "search";
-  q.value = params.get("q") ?? "";
-  const [scope, data] = await Promise.all([
-    scopeSelect(),
-    get("events", params),
-  ]);
+  q.value = data.filters.q;
   form(
     el("label", "Title contains", q),
-    scope,
+    scopeSelect(data.sources, data.filters.source),
     select(
       "First ingested",
       "recent",
@@ -155,11 +143,12 @@ async function eventList() {
         ["", "Any time"],
         ["1", "Last 24 hours"],
       ],
-      params.get("recent"),
+      data.filters.recent ? "1" : "",
     ),
   );
   if (!data.rows.length) {
     output.append(el("p", "No records match these filters."));
+    pager(data.pagination);
     return;
   }
   output.append(
@@ -187,23 +176,9 @@ async function eventList() {
       }),
     ),
   );
-  const last = data.rows.at(-1);
-  if (params.has("after"))
-    output.append(link("Back to newest", replace({ after: null, key: null })));
-  if (data.more)
-    output.append(
-      el(
-        "p",
-        link("Next 40 →", replace({ after: last.first_seen, key: last.id })),
-      ),
-    );
+  pager(data.pagination);
 }
-async function eventHistory() {
-  const {
-    event: e,
-    history,
-    prior,
-  } = await get("events/" + encodeURIComponent(params.get("event")), params);
+function eventHistory({ event: e, history, pagination }) {
   title(e.title || "Untitled record", e.publisher + " · " + e.collection_id);
   output.append(
     pairs({
@@ -213,18 +188,12 @@ async function eventHistory() {
   );
   output.append(el("h2", "Observation history"));
   history.rows.forEach((r, i) => {
-    const older = history.rows[i + 1]?.facts ?? (history.more ? prior : null);
-    const fields = older
-      ? Array.from(
-          new Set([...Object.keys(older), ...Object.keys(r.facts)]),
-        ).filter((k) => JSON.stringify(older[k]) !== JSON.stringify(r.facts[k]))
-      : [];
     const summary =
       time(r.created_at) +
       " · " +
-      (older
-        ? fields.length
-          ? fields.length + " changed fields"
+      (r.changes
+        ? r.changes.length
+          ? r.changes.length + " changed fields"
           : "Same displayed facts"
         : "First observation");
     const entry = details(
@@ -232,29 +201,27 @@ async function eventHistory() {
       runLink(r, "Open collection run"),
       pairs(r.facts),
     );
-    if (fields.length)
+    if (r.changes?.length)
       entry.append(
         table(
           ["Field", "Earlier", "This observation"],
-          fields.map((k) => tr(k, val(older[k]), val(r.facts[k]))),
+          r.changes.map(({ field, before, after }) =>
+            tr(field, val(before), val(after)),
+          ),
         ),
       );
     entry.open = i === 0;
     output.append(entry);
   });
-  pager(history.more);
+  pager(pagination);
 }
-async function runs() {
+function runs(result) {
   title(
     "Collection runs",
     "Inspect a stopped or partial run, including its attempts, rejected candidates and saved evidence.",
   );
-  const [scope, result] = await Promise.all([
-    scopeSelect(),
-    get("runs", params),
-  ]);
   form(
-    scope,
+    scopeSelect(result.sources, result.filters.source),
     select(
       "Outcome",
       "all",
@@ -262,7 +229,7 @@ async function runs() {
         ["", "Incomplete runs"],
         ["1", "All outcomes"],
       ],
-      params.get("all"),
+      result.filters.all ? "1" : "",
     ),
   );
   if (!result.rows.length) output.append(el("p", "No matching runs."));
@@ -281,43 +248,10 @@ async function runs() {
         ),
       ),
     );
-  pager(result.more);
+  pager(result.pagination);
 }
-function replay(root, id, pageId) {
-  // This text is copied into a shell by an operator. Only simple repo-local
-  // journal paths and UUIDs can form an executable example.
-  if (
-    !/^\.artifacts\/[\w/-]+$/.test(root) ||
-    root.split("/").includes("..") ||
-    !/^[0-9a-f-]{36}$/i.test(id)
-  )
-    return null;
-  return el(
-    "pre",
-    "npm run framework -- replay " +
-      id +
-      (Number.isSafeInteger(pageId) ? " " + pageId : "") +
-      " --root " +
-      root +
-      " --config-mode frozen",
-  );
-}
-async function inspectRun() {
-  const id = params.get("run"),
-    local = tab === "local";
-  const {
-    run: r,
-    attempts,
-    pages,
-  } = await get(
-    local
-      ? "local/" +
-          encodeURIComponent(params.get("journal")) +
-          "/" +
-          encodeURIComponent(id)
-      : "runs/" + encodeURIComponent(id),
-    params,
-  );
+function inspectRun({ run: r, attempts, pages, pagination }) {
+  const local = tab === "local";
   title("Run details", r.collection_id + " · " + r.id);
   output.append(
     pairs({
@@ -397,29 +331,27 @@ async function inspectRun() {
           ),
         ),
       );
-    const command = replay(r.journal, r.id, p.page_id);
-    if (command) entry.append(command);
+    if (p.replay) entry.append(el("pre", p.replay));
     entry.open = pages.rows.length === 1;
     output.append(entry);
   }
-  pager(pages.more);
-  const cmd = replay(r.journal, r.id);
-  if (cmd)
+
+  pager(pagination);
+  if (r.replay)
     output.append(
       el("h2", "Replay saved inputs"),
       el(
         "p",
         "From the project checkout that holds this journal and its captures, run the frozen parser configuration against the saved pages.",
       ),
-      cmd,
+      el("pre", r.replay),
     );
 }
-async function sources() {
+function sources({ sources: rows }) {
   title(
     "Source coverage",
     "Every registered collection and its latest delivered run.",
   );
-  const rows = await get("sources");
   output.append(
     table(
       [
@@ -441,12 +373,11 @@ async function sources() {
     ),
   );
 }
-async function local() {
+function local(data) {
   title(
     "Local journals",
     "Delivery failures are recorded beside the crawler journal. These records are available during a database outage.",
   );
-  const data = await get("local");
   if (data.warnings.length)
     output.append(
       el("p", "Could not inspect these outboxes: " + data.warnings.join(", ")),
@@ -476,7 +407,7 @@ async function local() {
         "No unresolved delivery failures in the readable development outboxes.",
       ),
     );
-  const key = params.get("journal");
+  const key = data.selected;
   form(
     select(
       "Inspect a local journal",
@@ -485,8 +416,8 @@ async function local() {
       key,
     ),
   );
-  if (key) {
-    const r = await get("local/" + encodeURIComponent(key), params);
+  if (data.runs) {
+    const r = data.runs;
     output.append(
       el("h2", "Journal runs"),
       table(
@@ -501,16 +432,14 @@ async function local() {
         ),
       ),
     );
-    pager(r.more);
+    pager(data.pagination);
   }
 }
-async function previews() {
+function previews({ reports: list, selected: key, report }) {
   title(
     "Manual previews",
     "Compare a foreground collection with its previous verified run and the delivered development baseline.",
   );
-  const list = await get("previews"),
-    key = params.get("report") || list[0];
   if (!key) {
     output.append(
       el(
@@ -528,7 +457,7 @@ async function previews() {
       key,
     ),
   );
-  const report = await get("previews/" + encodeURIComponent(key));
+  if (!report) return;
   if (report.dev_error)
     output.append(el("p", "Development comparison unavailable."));
   for (const s of report.sources) {
@@ -587,19 +516,26 @@ for (const [key, label] of Object.entries(views)) {
 }
 output.textContent = "Loading…";
 try {
+  const response = await fetch($("#page-json").href);
+  const page = await response.json();
+  if (!response.ok && !page.sectionError) throw new Error(page.error);
   output.textContent = "";
-  if (tab === "events")
-    await (params.has("event") ? eventHistory() : eventList());
-  if (tab === "runs") await (params.has("run") ? inspectRun() : runs());
-  if (tab === "sources") await sources();
-  if (tab === "local") await (params.has("run") ? inspectRun() : local());
-  if (tab === "previews") await previews();
+  const render = {
+    events: eventList,
+    source: eventList,
+    event: eventHistory,
+    collections: runs,
+    collection: inspectRun,
+    sources,
+    journals: local,
+    journal: local,
+    "local-run": inspectRun,
+    previews,
+    preview: previews,
+  };
+  render[page.view](page);
+  if (page.sectionError) showError(page.sectionError.message);
 } catch (error) {
-  const note = el(
-    "p",
-    error.message + ". ",
-    link("Retry", Object.fromEntries(params)),
-  );
-  note.className = "notice";
-  output.append(note);
+  output.textContent = "";
+  showError(error.message);
 }

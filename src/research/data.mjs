@@ -89,7 +89,7 @@ export async function queryResearch(db, route, params) {
     const id = route.slice(7);
     if (!/^\d{1,18}$/.test(id)) throw badInput();
     const [event] = await rows(
-      "SELECT publisher,collection_id,listing_key,record_key,first_ingested_at,title FROM research_events WHERE id=$1",
+      "SELECT id,publisher,collection_id,listing_key,record_key,first_ingested_at,title FROM research_events WHERE id=$1",
       [id],
     );
     if (!event)
