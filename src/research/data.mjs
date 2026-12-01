@@ -68,7 +68,7 @@ export async function queryResearch(db, route, params) {
     return page(
       await rows(
         `SELECT id,collection_id,publisher,title,event_date,venue,to_char(first_ingested_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS first_seen,
-      first_ingested_at>=now()-interval '24 hours' AS recent,run_id FROM research_events
+      first_ingested_at>=now()-interval '24 hours' AS recent,run_id,observed_at FROM research_events
       WHERE ($1::text IS NULL OR collection_id=$1)
         AND ($2='' OR strpos(lower(coalesce(title,'')),lower($2))>0)
         AND (NOT $3 OR first_ingested_at>=now()-interval '24 hours')
@@ -89,7 +89,7 @@ export async function queryResearch(db, route, params) {
     const id = route.slice(7);
     if (!/^\d{1,18}$/.test(id)) throw badInput();
     const [event] = await rows(
-      "SELECT id,publisher,collection_id,listing_key,record_key,first_ingested_at,title FROM research_events WHERE id=$1",
+      "SELECT id,publisher,collection_id,listing_key,record_key,first_ingested_at,observed_at,run_id,title FROM research_events WHERE id=$1",
       [id],
     );
     if (!event)

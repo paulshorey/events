@@ -153,7 +153,14 @@ function eventList(data) {
   }
   output.append(
     table(
-      ["Event", "Source", "Event date", "Venue", "First ingested"],
+      [
+        "Event",
+        "Source",
+        "Event date",
+        "Venue",
+        "First ingested",
+        "Last observed",
+      ],
       data.rows.map((r) => {
         const name = el(
           "span",
@@ -170,6 +177,7 @@ function eventList(data) {
           r.event_date,
           r.venue,
           time(r.first_seen),
+          runLink({ id: r.run_id }, time(r.observed_at)),
         );
         if (r.recent) row.className = "recent";
         return row;
@@ -183,6 +191,7 @@ function eventHistory({ event: e, history, pagination }) {
   output.append(
     pairs({
       "First ingested": time(e.first_ingested_at),
+      "Last observed": runLink({ id: e.run_id }, time(e.observed_at)),
       "Publisher record": e.record_key,
     }),
   );
@@ -325,6 +334,9 @@ function inspectRun({ run: r, attempts, pages, pagination, review }) {
       Quality: r.quality,
       "Records with conflicting or invalid fields":
         r.quality_metrics?.fields?.needsReview,
+      "Records with location text": r.quality_metrics?.fields?.textLocation,
+      "Records with publisher locality": r.quality_metrics?.fields?.city,
+      "Records with coordinates": r.quality_metrics?.fields?.coordinates,
       "Records missing details": r.quality_metrics?.fields?.needsDetail,
       "Listing candidates observed": r.quality_metrics?.observed,
       "Listing candidates rejected": r.quality_metrics?.rejected,
