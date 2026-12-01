@@ -11,6 +11,7 @@ import {
   access,
   readdir,
   realpath,
+  rename,
   lstat,
 } from "node:fs/promises";
 import { join } from "node:path";
@@ -470,11 +471,34 @@ test("foreground validator resolves snapshot dependencies with an external root 
       : join(campaigns, (await readdir(campaigns))[0]);
     const candidates = join(campaign, "candidates");
     const snapshot = join(candidates, (await readdir(candidates))[0]);
-    assert.equal(
-      await realpath(join(snapshot, "node_modules")),
-      await realpath(new URL("../node_modules", import.meta.url)),
+    const archived = join(
+      root,
+      explicitRoot ? "detached-explicit" : "detached-default",
     );
-    const worker = join(snapshot, "src/worker.mjs");
+    await rename(snapshot, archived);
+    const dependencies = join(archived, "node_modules");
+    assert.equal((await lstat(dependencies)).isSymbolicLink(), false);
+    assert.ok(
+      (await realpath(join(dependencies, ".bin/playwright"))).startsWith(
+        (await realpath(dependencies)) + "/",
+      ),
+    );
+    assert.deepEqual(
+      await readFile(join(archived, "package-lock.json")),
+      await readFile(new URL("../package-lock.json", import.meta.url)),
+    );
+    const replay = spawnSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        "import {buildId} from './src/worker.mjs'; console.log(await buildId())",
+      ],
+      { cwd: archived, encoding: "utf8" },
+    );
+    assert.equal(replay.status, 0, replay.stderr);
+    assert.match(replay.stdout, /^[0-9a-f]{64}/);
+    const worker = join(archived, "src/worker.mjs");
     assert.equal((await lstat(worker)).isSymbolicLink(), false);
     assert.equal(
       await readFile(worker, "utf8"),

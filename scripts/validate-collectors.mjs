@@ -5,11 +5,13 @@ import {
   writeFile,
   rename,
   realpath,
-  symlink,
+  readdir,
+  readlink,
 } from "node:fs/promises";
 import { parseArgs } from "node:util";
-import { resolve, join, dirname, basename, sep } from "node:path";
+import { resolve, join, dirname, basename, sep, isAbsolute } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
+import { constants } from "node:fs";
 import { randomUUID } from "node:crypto";
 const { values } = parseArgs({
   options: {
@@ -60,6 +62,7 @@ for (const path of [
   "examples",
   "sources/registry.json",
   "package.json",
+  "package-lock.json",
 ]) {
   await mkdir(join(snapshot, path, ".."), { recursive: true });
   await cp(new URL(`../${path}`, import.meta.url), join(snapshot, path), {
@@ -68,14 +71,31 @@ for (const path of [
     force: false,
   });
 }
-// Copied ESM modules resolve bare package imports from their own location.
-// External validation storage has no checkout node_modules ancestor, so give
-// every candidate the same installed runtime dependencies explicitly.
-await symlink(
+// Archive the actual installed packages before the temporary worktree is removed.
+// Reflinks avoid copying data blocks on filesystems that support them.
+const dependencies = join(snapshot, "node_modules");
+await cp(
   await realpath(new URL("../node_modules", import.meta.url)),
-  join(snapshot, "node_modules"),
-  "dir",
+  dependencies,
+  {
+    recursive: true,
+    verbatimSymlinks: true,
+    mode: constants.COPYFILE_FICLONE,
+  },
 );
+const frozenRoot = (await realpath(dependencies)) + sep;
+for (const entry of await readdir(dependencies, {
+  recursive: true,
+  withFileTypes: true,
+})) {
+  if (!entry.isSymbolicLink()) continue;
+  const link = join(entry.parentPath, entry.name);
+  if (
+    isAbsolute(await readlink(link)) ||
+    !(await realpath(link)).startsWith(frozenRoot)
+  )
+    throw new Error(`Runtime dependency link cannot be archived: ${link}`);
+}
 const { Journal, hash } = await import(
   pathToFileURL(join(snapshot, "src/storage/journal.mjs"))
 );
