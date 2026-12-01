@@ -188,4 +188,4 @@ New research runs across the registry skip robots.txt and record `ignoreRobots: 
 
 ## Preview a manual refresh
 
-Run `npm run preview:refresh` from the primary checkout. Open the printed HTML path for the source inventory, research queue, recent run history and field-by-field comparisons with the previous manual run and ingested development data. To include Georgia Tech, run `npm run preview:refresh -- --sources url-045,url-099,url-100`. Each invocation is a foreground collection and writes only to its private preview directory. [Dashboard plan and operator guide](_working/research_dashboard.md)
+Open the [private research dashboard](http://127.0.0.1:4700/) to browse all delivered publisher records, highlight first ingestion in the past 24 hours, compare an event’s observations, and inspect failed runs and local delivery errors. For a foreground simulation run `npm run preview:refresh` from the primary checkout, then open **Manual previews**. Include Georgia Tech with `npm run preview:refresh -- --sources url-045,url-099,url-100`. [Dashboard and troubleshooting guide](_working/research_dashboard.md)

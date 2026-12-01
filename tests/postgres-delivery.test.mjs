@@ -25,6 +25,7 @@ import {
   clientConfig,
   MIGRATIONS_DIR,
 } from "../src/storage/postgres.mjs";
+import { queryResearch } from "../src/research/data.mjs";
 import { deliver } from "../src/delivery.mjs";
 import { disposableDatabase } from "./helpers/postgres.mjs";
 
@@ -148,6 +149,7 @@ test("migrations apply once, are serialized and reject edited history", async (t
     "005_reviewed_city_catalogue.sql",
     "006_copley_holiday_sessions.sql",
     "007_private_catalogue_policy.sql",
+    "008_research_events.sql",
   ]);
   assert.deepEqual((await migrate(c)).applied, []);
   const dir = await mkdtemp(join(tmpdir(), "events-migrations-"));
@@ -174,6 +176,7 @@ test("a complete run is delivered once with counts, evidence and projections int
     "005_reviewed_city_catalogue.sql",
     "006_copley_holiday_sessions.sql",
     "007_private_catalogue_policy.sql",
+    "008_research_events.sql",
   ]);
   assert.deepEqual(
     await readFile(join(root, "journal.sqlite")),
@@ -230,6 +233,25 @@ test("a complete run is delivered once with counts, evidence and projections int
     ["enriched", "expansion", "expansion", "listing"],
   );
   assert.equal(projected[0].venue, "Hall");
+  const indexed = (
+    await c.query(
+      "SELECT record_key,venue,first_ingested_at FROM research_events ORDER BY record_key",
+    )
+  ).rows;
+  assert.deepEqual(
+    indexed.map((row) => row.record_key),
+    projected.map((row) => row.record_key),
+  );
+  assert.equal(indexed[0].venue, "Hall");
+  await c.query("SELECT index_research_run($1)", [runId]);
+  assert.deepEqual(
+    (
+      await c.query(
+        "SELECT record_key,venue,first_ingested_at FROM research_events ORDER BY record_key",
+      )
+    ).rows,
+    indexed,
+  );
   // Evidence bytes are retrievable and hash to the recorded capture identity.
   const ev = (
     await c.query("SELECT content_hash, content_gzip FROM evidence_objects")
@@ -304,7 +326,7 @@ test("an interrupted delivery rolls back completely and a retry succeeds", async
   assert.equal(await count(c, "SELECT count(*) n FROM source_observations"), 3);
 });
 
-test("a database outage changes nothing locally and is retried later", async (t) => {
+test("a database outage records a safe outbox preflight error and preserves the journal for retry", async (t) => {
   const url = await withDb(t);
   if (!url) return;
   const { root } = await journalRoot(t);
@@ -315,6 +337,14 @@ test("a database outage changes nothing locally and is retried later", async (t)
     return true;
   });
   assert.deepEqual(await readFile(join(root, "journal.sqlite")), before);
+  const box = new DatabaseSync(join(root, "delivery.sqlite"), {
+    readOnly: true,
+  });
+  const preflight = box.prepare("SELECT * FROM delivery_preflight").get();
+  box.close();
+  assert.match(preflight.error, /ECONNREFUSED/);
+  assert.doesNotMatch(preflight.error, /secret|nobody/);
+  assert.equal(preflight.recovered_at, null);
   const later = await deliver({ url, roots: [root], applyMigrations: true });
   assert.equal(later.journals[0].delivered, 1);
 });
@@ -884,4 +914,55 @@ test("current complete run ties on update time are broken deterministically", as
       .id,
     b.runId,
   );
+});
+
+test("research recency measures first ingestion and late delivery preserves newer observed facts", async (t) => {
+  const url = await withDb(t);
+  if (!url) return;
+  const previous = await journalRoot(t),
+    latest = await journalRoot(t);
+  const local = new DatabaseSync(join(previous.root, "journal.sqlite"));
+  local
+    .prepare(
+      "UPDATE runs SET updated=updated-86400000,created=created-86400000",
+    )
+    .run();
+  local
+    .prepare(
+      "UPDATE observations SET payload=json_set(payload,'$.title','Previous title') WHERE record_key='c'",
+    )
+    .run();
+  local.close();
+  await deliver({ url, roots: [latest.root], applyMigrations: true });
+  const db = await connect(url);
+  t.after(() => db.end());
+  // Simulate old ingestion without changing the observed source date.
+  await db.query(
+    "UPDATE research_events SET first_ingested_at=now()-interval '25 hours'",
+  );
+  await deliver({ url, roots: [previous.root] });
+  const filter = new URLSearchParams({ source: "url-901", q: "Event c" });
+  const result = await queryResearch(db, "events", filter);
+  assert.equal(result.rows.length, 1);
+  const r = result.rows[0];
+  assert.equal(r.run_id, latest.runId);
+  assert.equal(r.recent, false);
+  filter.set("recent", "1");
+  assert.equal((await queryResearch(db, "events", filter)).rows.length, 0);
+  const { history } = await queryResearch(
+    db,
+    "events/" + r.id,
+    new URLSearchParams(),
+  );
+  assert.deepEqual(
+    history.rows.map((o) => o.facts.Title),
+    ["Event c", "Previous title"],
+  );
+  const run = await queryResearch(
+    db,
+    "runs/" + previous.runId,
+    new URLSearchParams(),
+  );
+  assert.equal(run.run.receipts, "1");
+  assert.equal(run.attempts.length, 1);
 });

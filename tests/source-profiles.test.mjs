@@ -257,3 +257,20 @@ test("San Diego single-page calendar is verified only with observed reveal behav
     "unverified",
   );
 });
+
+test("unreadable publisher cards retain bounded candidate positions without event rows", async () => {
+  const config = (await registry()).find((c) => c.adapter === "festivalindex");
+  const html =
+    '<span class="lh-explore-page-info">Page 1 / 1</span>' +
+    '<div data-event-payload="broken"></div>'.repeat(7);
+  const parsed = parseDocument({ html, config, url: config.url });
+  assert.equal(parsed.records.length, 0);
+  const issue = parsed.issues.find(
+    (i) => i.code === "records_require_parse_review",
+  );
+  assert.equal(issue.count, 7);
+  assert.deepEqual(
+    issue.examples.map((e) => e.candidate),
+    [1, 2, 3, 4, 5],
+  );
+});

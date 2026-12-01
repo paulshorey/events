@@ -3,7 +3,6 @@
 import argparse
 import csv
 import fcntl
-import html
 import io
 import json
 import os
@@ -270,126 +269,6 @@ def collect(source, directory, dev, dev_error):
     return report
 
 
-def escape(value):
-    return html.escape(str(value), quote=True)
-
-
-def display(value):
-    return (
-        escape(json.dumps(value, ensure_ascii=False, sort_keys=True))
-        if isinstance(value, (dict, list))
-        else escape("—" if value is None else value)
-    )
-
-
-def record_list(rows):
-    items = []
-    for r in rows:
-        url = r.get("url") or ""
-        title = escape(r.get("title") or r["id"])
-        label = (
-            f'<a href="{escape(url)}">{title}</a>'
-            if url.startswith(("https://", "http://"))
-            else title
-        )
-        fields = "".join(
-            f"<li>{escape(k)} · {display(v['before'])} → {display(v['after'])}</li>"
-            for k, v in r.get("fields", {}).items()
-        )
-        items.append(
-            f"<li>{label} · {escape(r['id'])} {escape(r.get('startDate') or '')}"
-            + (f"<ul>{fields}</ul>" if fields else "")
-            + "</li>"
-        )
-    return "<ul>" + "".join(items) + "</ul>"
-
-
-def render(report, history, prefix):
-    bits = [
-        '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Research refresh</title>',
-        "<style>body{font:1rem/1.55 system-ui;color:#18302e;max-width:65rem;margin:2rem auto;padding:0 1rem;overflow-wrap:anywhere}a{color:#00635a}section{border-top:1px solid #bbc9c4;padding:1rem 0}details{margin:.4rem 0}summary{cursor:pointer}small{color:#495956}</style>",
-        "<main><h1>Research refresh</h1>",
-        f"<p>{escape(report['started_at'])} · Private local preview</p>",
-        "<p>Changes compare publisher occurrence IDs. An event absent from a later snapshot has no inferred cancellation. Local preview runs write no development records.</p>",
-    ]
-    if report["dev_error"]:
-        bits.append(
-            "<p>Development comparison unavailable. Local changes are still shown.</p>"
-        )
-    inventory = report["portfolio"]
-    if inventory:
-        summary = inventory["summary"]
-        bits.append("<section><h2>Ingestion progress</h2>")
-        bits.append(
-            f"<p>{summary['registered_scopes']} registered scopes · {summary['ever_positive']} have delivered listings · {summary['ever_complete']} have completed at least once</p>"
-        )
-        bits.append(
-            "<p>"
-            + " · ".join(
-                f"{escape(k)} {v}" for k, v in summary["latest_status"].items()
-            )
-            + "</p>"
-        )
-        bits.append("<details><summary>Research queue by source</summary><ul>")
-        for row in inventory["scopes"]:
-            bits.append(
-                f"<li><strong>{escape(row['id'])} · {escape(row['publisher'])}</strong> · {escape(row['group'])} · {escape(row['status'])}<br>{escape(row['reason'] or '')} {escape(row['next_action'])}</li>"
-            )
-        bits.append("</ul></details></section>")
-    else:
-        bits.append("<p>Development inventory unavailable.</p>")
-    for r in report["sources"]:
-        bits += [
-            f"<section><h2>{escape(SOURCES[r['source']])}</h2>",
-            f"<p>{escape(r['status'])} · {r.get('count', 0)} verified records · {r.get('requests', 0)} requests</p>",
-            f"<small>{escape(r.get('run', ''))}</small>",
-        ]
-        if "previous" not in r:
-            bits.append(
-                f"<p>Comparison withheld. {escape(r.get('reason') or r.get('error') or '')}</p>"
-            )
-        for k, title in [
-            ("previous", "Since the previous manual run"),
-            ("development", "Compared with ingested development data"),
-        ]:
-            if k not in r:
-                continue
-            v = r[k]
-            bits.append(f"<h3>{title}</h3>")
-            if v["state"] != "compared":
-                bits.append(f"<p>{escape(v['state'])}</p>")
-                continue
-            bits.append(
-                f"<small>Baseline {escape(v['run'])} · as of {escape(v['as_of'])}</small>"
-            )
-            bits.append(f"<p>{v['unchanged']} unchanged</p>")
-            for field, label in [
-                ("added", "Added"),
-                ("changed", "Updated"),
-                ("absent", "No longer returned"),
-                ("expired", "Ended before this run"),
-            ]:
-                bits.append(
-                    f"<details><summary>{label} · {len(v[field])}</summary>{record_list(v[field])}</details>"
-                )
-        if "baseline_records" in r:
-            bits.append(
-                "<details><summary>Baseline events</summary>"
-                + record_list(r["baseline_records"])
-                + "</details>"
-            )
-        bits.append("</section>")
-    bits.append(
-        "<h2>Run history</h2><ul>"
-        + "".join(
-            f'<li><a href="{prefix}{escape(k)}.html">{escape(k)}</a></li>'
-            for k in history
-        )
-        + "</ul></main></html>"
-    )
-    return "\n".join(bits)
-
-
 def atomic(path, text):
     temp = path.with_suffix("." + str(uuid4()) + ".tmp")
     temp.write_text(text, encoding="utf8")
@@ -432,13 +311,10 @@ def main():
         }
         reports = PREVIEW_DIR / "reports"
         reports.mkdir(exist_ok=True)
-        history = sorted([p.stem for p in reports.glob("*.html")] + [key], reverse=True)
         atomic(
             reports / (key + ".json"),
             json.dumps(report, indent=2, ensure_ascii=False) + "\n",
         )
-        atomic(reports / (key + ".html"), render(report, history, ""))
-        atomic(PREVIEW_DIR / "index.html", render(report, history, "reports/"))
         for s in report["sources"]:
             print(
                 SOURCES[s["source"]],
@@ -459,7 +335,7 @@ def main():
                         if v["state"] == "compared"
                         else v["state"],
                     )
-        print(PREVIEW_DIR / "index.html")
+        print("Research dashboard: http://127.0.0.1:4700/?tab=previews")
         print(reports / (key + ".json"))
         return (
             2

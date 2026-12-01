@@ -41,10 +41,31 @@ export async function deliver({
     // The database's receipts are authoritative: after a restore or
     // recreation at the same address, runs whose receipts are gone are
     // delivered again even though the local outbox recorded them.
-    receipts = await remoteReceipts(await db());
-    const lacking = evidence
-      ? await evidenceLackingContent(await db())
-      : new Set();
+    let lacking;
+    try {
+      receipts = await remoteReceipts(await db());
+      lacking = evidence ? await evidenceLackingContent(await db()) : new Set();
+    } catch (error) {
+      if (!dryRun) {
+        for (const root of roots) {
+          if (!existsSync(join(root, "journal.sqlite"))) continue;
+          const outbox = new Outbox(join(root, "delivery.sqlite"));
+          try {
+            // Connection strings and server error details may contain credentials.
+            const code = /^[A-Z0-9_]{2,30}$/.test(error.code)
+              ? error.code
+              : "unavailable";
+            outbox.preflight(
+              target,
+              `Database delivery preflight failed (${code})`,
+            );
+          } finally {
+            outbox.close();
+          }
+        }
+      }
+      throw error;
+    }
     for (const root of roots) {
       const path = join(root, "journal.sqlite"),
         label = relative(PROJECT, root) || root,
@@ -68,6 +89,7 @@ export async function deliver({
         outbox = dryRun
           ? { delivered: () => null, record: () => {}, close: () => {} }
           : new Outbox(join(root, "delivery.sqlite"));
+        if (!dryRun) outbox.preflight(target, null);
         const rows = journal.db
           .prepare(
             `SELECT id,status FROM runs WHERE status IN (${TERMINAL.map(() => "?").join(",")}) ORDER BY created`,
@@ -173,7 +195,19 @@ export async function deliver({
             });
           } catch (e) {
             const error = e.code ? `${e.code}: ${e.message}` : e.message;
-            outbox.record(target, id, snap.digest, { error });
+            const detail = [
+              "payload_conflict",
+              "verification_mismatch",
+            ].includes(e.code)
+              ? e.detail
+              : null;
+            outbox.record(target, id, snap.digest, {
+              error,
+              counts: {
+                ...snap.counts,
+                ...(detail ? { failure: detail } : {}),
+              },
+            });
             entry.failed++;
             entry.runs.push({ ...base, error, detail: e.detail });
             log({ journal: label, ...base, error });

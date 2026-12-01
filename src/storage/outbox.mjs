@@ -15,7 +15,9 @@ export class Outbox {
       CREATE TABLE IF NOT EXISTS deliveries(target TEXT NOT NULL, run_id TEXT NOT NULL, digest TEXT NOT NULL,
         status TEXT NOT NULL CHECK(status IN ('delivered','failed')), receipt_id INTEGER,
         attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT, counts TEXT, updated INTEGER NOT NULL,
-        PRIMARY KEY(target, run_id, digest));`);
+        PRIMARY KEY(target, run_id, digest));
+      CREATE TABLE IF NOT EXISTS delivery_preflight(target TEXT PRIMARY KEY,
+        error TEXT NOT NULL, failed_at INTEGER NOT NULL, recovered_at INTEGER);`);
   }
   close() {
     this.db.close();
@@ -51,6 +53,22 @@ export class Outbox {
         counts ? JSON.stringify(counts) : null,
         this.clock(),
       );
+  }
+  preflight(target, error) {
+    if (error) {
+      this.db
+        .prepare(
+          `INSERT INTO delivery_preflight VALUES (?,?,?,NULL)
+        ON CONFLICT(target) DO UPDATE SET error=excluded.error,failed_at=excluded.failed_at,recovered_at=NULL`,
+        )
+        .run(target, error, this.clock());
+    } else {
+      this.db
+        .prepare(
+          "UPDATE delivery_preflight SET recovered_at=? WHERE target=? AND recovered_at IS NULL",
+        )
+        .run(this.clock(), target);
+    }
   }
   summary(target) {
     return this.db

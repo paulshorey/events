@@ -28,8 +28,6 @@ assert [r['id'] for r in delta['expired']]==['old']
 assert delta['changed'][0]['fields']=={'startDate':{'before':'2026-12-03','after':'2026-12-04'},'cancellationReported':{'before':False,'after':True}}
 assert m['comparison'](None, after,'one','2026-12-01','first baseline')=={'state':'first baseline'}
 assert m['comparison']({'records':before,'scope':'old'},after,'new','2026-12-01','missing')['state']=='different collection scope'
-html=m['record_list']([{'id':'123','title':'<script>','url':'javascript:prompt(1)'}])
-assert '<script>' not in html and '<a ' not in html
 with sqlite3.connect(':memory:') as db:
     db.executescript('''
         CREATE TABLE runs (id, collection_id, revision, options, result, status, updated, created);

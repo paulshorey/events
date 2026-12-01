@@ -279,7 +279,15 @@ async function assertSamePayloads(client, table, keyCols, rows, runId) {
     if (existing.get(keyOf(r)) !== r.payload_hash)
       throw Object.assign(
         new Error(`${table} payload conflict for run ${runId}`),
-        { code: "payload_conflict" },
+        {
+          code: "payload_conflict",
+          detail: {
+            table,
+            key: Object.fromEntries(
+              keyCols.map((c) => [c, String(r[c]).slice(0, 300)]),
+            ),
+          },
+        },
       );
 }
 

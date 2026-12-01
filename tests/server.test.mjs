@@ -1,3 +1,4 @@
+import { get } from "node:http";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { registry } from "../src/registry.mjs";
@@ -71,4 +72,38 @@ test("real readiness launches Chromium, opens SQLite in memory and validates the
     sqliteEngine: true,
     registeredCollections: (await registry()).length,
   });
+});
+
+test("research and offline diagnostics require a loopback listener and trusted host", async (t) => {
+  const opts = {
+    readiness: async () => ({}),
+    research: {
+      poolFactory() {
+        throw new Error("private connection unavailable");
+      },
+    },
+  };
+  const app = createService(opts);
+  t.after(() => app.close());
+  const base = await listening(app);
+  assert.match(await (await fetch(base)).text(), /Event research/);
+  const untrusted = await new Promise((resolve, reject) => {
+    get(base, { headers: { host: "untrusted.example" } }, (r) => {
+      r.resume();
+      resolve(r.statusCode);
+    }).on("error", reject);
+  });
+  assert.equal(untrusted, 404);
+  const local = await fetch(base + "/api/research/local");
+  assert.equal(local.status, 200);
+  assert.ok(Array.isArray((await local.json()).journals));
+  const unavailable = await fetch(base + "/api/research/events");
+  assert.equal(unavailable.status, 503);
+  assert.doesNotMatch(await unavailable.text(), /private connection/);
+  const hosted = createService(opts);
+  t.after(() => hosted.close());
+  await new Promise((resolve) => hosted.server.listen(0, "0.0.0.0", resolve));
+  const publicBase = "http://127.0.0.1:" + hosted.server.address().port;
+  for (const path of ["/", "/research.js", "/api/research/local"])
+    assert.equal((await fetch(publicBase + path)).status, 404);
 });
