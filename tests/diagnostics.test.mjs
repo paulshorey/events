@@ -14,13 +14,13 @@ import {
   rename,
   lstat,
 } from "node:fs/promises";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { Journal, hash } from "../src/storage/journal.mjs";
 import { registry } from "../src/registry.mjs";
-import { optionsFor, work } from "../src/worker.mjs";
+import { buildId, optionsFor, work } from "../src/worker.mjs";
 import {
   inspectSource,
   replayPage,
@@ -443,12 +443,13 @@ test("foreground validator rejects an operational journal root from another cwd 
   await assert.rejects(access(join(protectedRoot, "new-campaign")));
 });
 
-test("foreground validator resolves snapshot dependencies with an external root or working directory", async (t) => {
+test("foreground validator candidates replay after relocation from an external root or working directory", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "events-validator-dependencies-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const script = fileURLToPath(
     new URL("../scripts/validate-collectors.mjs", import.meta.url),
   );
+  const expectedBuild = await buildId();
   for (const explicitRoot of [true, false]) {
     const result = spawnSync(
       process.execPath,
@@ -458,10 +459,11 @@ test("foreground validator resolves snapshot dependencies with an external root 
         "--ids",
         "url-999",
       ],
-      { cwd: root, encoding: "utf8", timeout: 15000 },
+      { cwd: root, encoding: "utf8", timeout: 60000 },
     );
     // Invalid selection must be reached after importing real copied modules,
     // before a journal or any collector can acquire publisher content.
+    assert.ifError(result.error);
     assert.equal(result.status, 1, result.stderr);
     assert.match(result.stderr, /Unknown source ID/);
     assert.doesNotMatch(result.stderr, /ERR_MODULE_NOT_FOUND/);
@@ -480,7 +482,7 @@ test("foreground validator resolves snapshot dependencies with an external root 
     assert.equal((await lstat(dependencies)).isSymbolicLink(), false);
     assert.ok(
       (await realpath(join(dependencies, ".bin/playwright"))).startsWith(
-        (await realpath(dependencies)) + "/",
+        (await realpath(dependencies)) + sep,
       ),
     );
     assert.deepEqual(
@@ -494,10 +496,11 @@ test("foreground validator resolves snapshot dependencies with an external root 
         "-e",
         "import {buildId} from './src/worker.mjs'; console.log(await buildId())",
       ],
-      { cwd: archived, encoding: "utf8" },
+      { cwd: archived, encoding: "utf8", timeout: 15000 },
     );
+    assert.ifError(replay.error);
     assert.equal(replay.status, 0, replay.stderr);
-    assert.match(replay.stdout, /^[0-9a-f]{64}/);
+    assert.equal(replay.stdout.trim(), expectedBuild);
     const worker = join(archived, "src/worker.mjs");
     assert.equal((await lstat(worker)).isSymbolicLink(), false);
     assert.equal(
@@ -505,6 +508,46 @@ test("foreground validator resolves snapshot dependencies with an external root 
       await readFile(new URL("../src/worker.mjs", import.meta.url), "utf8"),
     );
     await assert.rejects(access(join(campaign, "journal.sqlite")));
+  }
+});
+
+test("foreground validator removes an incomplete candidate when a dependency link cannot be archived", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "events-validator-links-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const checkout = join(root, "checkout");
+  for (const path of [
+    "scripts/validate-collectors.mjs",
+    "src",
+    "examples",
+    "sources/registry.json",
+    "package.json",
+    "package-lock.json",
+  ]) {
+    await cp(new URL(`../${path}`, import.meta.url), join(checkout, path), {
+      recursive: true,
+    });
+  }
+  const dependencies = join(checkout, "node_modules");
+  const campaign = join(root, "campaign");
+  const link = join(dependencies, "fixture-link");
+  await mkdir(dependencies);
+  for (const target of [
+    join(checkout, "package.json"),
+    "../package.json",
+    "missing.js",
+  ]) {
+    await symlink(target, link);
+    const result = spawnSync(
+      process.execPath,
+      [join(checkout, "scripts/validate-collectors.mjs"), "--root", campaign],
+      { cwd: checkout, encoding: "utf8", timeout: 15000 },
+    );
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /Runtime dependency link cannot be archived:/);
+    assert.deepEqual(await readdir(join(campaign, "candidates")), []);
+    await assert.rejects(access(join(campaign, "journal.sqlite")));
+    await rm(link);
   }
 });
 

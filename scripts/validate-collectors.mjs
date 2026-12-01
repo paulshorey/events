@@ -7,6 +7,7 @@ import {
   realpath,
   readdir,
   readlink,
+  rm,
 } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { resolve, join, dirname, basename, sep, isAbsolute } from "node:path";
@@ -57,44 +58,52 @@ if (!Number.isSafeInteger(concurrency) || concurrency < 1 || concurrency > 3)
   throw new Error("Use --concurrency 1..3");
 const snapshot = join(root, "candidates", randomUUID());
 await mkdir(snapshot, { recursive: true });
-for (const path of [
-  "src",
-  "examples",
-  "sources/registry.json",
-  "package.json",
-  "package-lock.json",
-]) {
-  await mkdir(join(snapshot, path, ".."), { recursive: true });
-  await cp(new URL(`../${path}`, import.meta.url), join(snapshot, path), {
+try {
+  for (const path of [
+    "src",
+    "examples",
+    "sources/registry.json",
+    "package.json",
+    "package-lock.json",
+  ]) {
+    await mkdir(join(snapshot, path, ".."), { recursive: true });
+    await cp(new URL(`../${path}`, import.meta.url), join(snapshot, path), {
+      recursive: true,
+      errorOnExist: true,
+      force: false,
+    });
+  }
+  // Archive the actual installed packages before the temporary worktree is removed.
+  // Reflinks avoid copying data blocks on filesystems that support them.
+  const dependencies = join(snapshot, "node_modules");
+  await cp(
+    await realpath(new URL("../node_modules", import.meta.url)),
+    dependencies,
+    {
+      recursive: true,
+      verbatimSymlinks: true,
+      mode: constants.COPYFILE_FICLONE,
+    },
+  );
+  const frozenRoot = (await realpath(dependencies)) + sep;
+  for (const entry of await readdir(dependencies, {
     recursive: true,
-    errorOnExist: true,
-    force: false,
-  });
-}
-// Archive the actual installed packages before the temporary worktree is removed.
-// Reflinks avoid copying data blocks on filesystems that support them.
-const dependencies = join(snapshot, "node_modules");
-await cp(
-  await realpath(new URL("../node_modules", import.meta.url)),
-  dependencies,
-  {
-    recursive: true,
-    verbatimSymlinks: true,
-    mode: constants.COPYFILE_FICLONE,
-  },
-);
-const frozenRoot = (await realpath(dependencies)) + sep;
-for (const entry of await readdir(dependencies, {
-  recursive: true,
-  withFileTypes: true,
-})) {
-  if (!entry.isSymbolicLink()) continue;
-  const link = join(entry.parentPath, entry.name);
-  if (
-    isAbsolute(await readlink(link)) ||
-    !(await realpath(link)).startsWith(frozenRoot)
-  )
-    throw new Error(`Runtime dependency link cannot be archived: ${link}`);
+    withFileTypes: true,
+  })) {
+    if (!entry.isSymbolicLink()) continue;
+    const link = join(entry.parentPath, entry.name);
+    const resolved = isAbsolute(await readlink(link))
+      ? null
+      : await realpath(link).catch((error) => {
+          if (error.code === "ENOENT") return null;
+          throw error;
+        });
+    if (!resolved?.startsWith(frozenRoot))
+      throw new Error(`Runtime dependency link cannot be archived: ${link}`);
+  }
+} catch (error) {
+  await rm(snapshot, { recursive: true, force: true });
+  throw error;
 }
 const { Journal, hash } = await import(
   pathToFileURL(join(snapshot, "src/storage/journal.mjs"))
