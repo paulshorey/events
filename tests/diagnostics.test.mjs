@@ -443,7 +443,7 @@ test("foreground validator rejects an operational journal root from another cwd 
   await assert.rejects(access(join(protectedRoot, "new-campaign")));
 });
 
-test("foreground validator candidates replay after relocation from an external root or working directory", async (t) => {
+test("foreground validator can load a candidate worker after relocating the archive", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "events-validator-dependencies-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const script = fileURLToPath(
@@ -471,6 +471,7 @@ test("foreground validator candidates replay after relocation from an external r
     const campaign = explicitRoot
       ? join(root, "absolute")
       : join(campaigns, (await readdir(campaigns))[0]);
+    assert.deepEqual(await readdir(campaign), ["candidates"]);
     const candidates = join(campaign, "candidates");
     const snapshot = join(candidates, (await readdir(candidates))[0]);
     const archived = join(
@@ -529,11 +530,11 @@ test("foreground validator removes an incomplete candidate when a dependency lin
   }
   const dependencies = join(checkout, "node_modules");
   const campaign = join(root, "campaign");
-  const link = join(dependencies, "fixture-link");
-  await mkdir(dependencies);
+  const link = join(dependencies, ".bin", "fixture-link");
+  await mkdir(join(dependencies, ".bin"), { recursive: true });
   for (const target of [
     join(checkout, "package.json"),
-    "../package.json",
+    "../../package.json",
     "missing.js",
   ]) {
     await symlink(target, link);
@@ -545,6 +546,7 @@ test("foreground validator removes an incomplete candidate when a dependency lin
     assert.ifError(result.error);
     assert.equal(result.status, 1, result.stderr);
     assert.match(result.stderr, /Runtime dependency link cannot be archived:/);
+    assert.deepEqual(await readdir(campaign), ["candidates"]);
     assert.deepEqual(await readdir(join(campaign, "candidates")), []);
     await assert.rejects(access(join(campaign, "journal.sqlite")));
     await rm(link);

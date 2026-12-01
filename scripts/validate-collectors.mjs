@@ -56,8 +56,11 @@ if (
 const concurrency = Number(values.concurrency);
 if (!Number.isSafeInteger(concurrency) || concurrency < 1 || concurrency > 3)
   throw new Error("Use --concurrency 1..3");
-const snapshot = join(root, "candidates", randomUUID());
-await mkdir(snapshot, { recursive: true });
+const candidateId = randomUUID();
+const snapshot = join(root, "candidates", candidateId);
+const staging = join(root, `.candidate-${candidateId}.tmp`);
+await mkdir(dirname(snapshot), { recursive: true });
+await mkdir(staging);
 try {
   for (const path of [
     "src",
@@ -66,8 +69,8 @@ try {
     "package.json",
     "package-lock.json",
   ]) {
-    await mkdir(join(snapshot, path, ".."), { recursive: true });
-    await cp(new URL(`../${path}`, import.meta.url), join(snapshot, path), {
+    await mkdir(join(staging, path, ".."), { recursive: true });
+    await cp(new URL(`../${path}`, import.meta.url), join(staging, path), {
       recursive: true,
       errorOnExist: true,
       force: false,
@@ -75,7 +78,7 @@ try {
   }
   // Archive the actual installed packages before the temporary worktree is removed.
   // Reflinks avoid copying data blocks on filesystems that support them.
-  const dependencies = join(snapshot, "node_modules");
+  const dependencies = join(staging, "node_modules");
   await cp(
     await realpath(new URL("../node_modules", import.meta.url)),
     dependencies,
@@ -101,8 +104,16 @@ try {
     if (!resolved?.startsWith(frozenRoot))
       throw new Error(`Runtime dependency link cannot be archived: ${link}`);
   }
+  await rename(staging, snapshot);
 } catch (error) {
-  await rm(snapshot, { recursive: true, force: true });
+  try {
+    await rm(staging, { recursive: true, force: true });
+  } catch (cleanupError) {
+    throw new AggregateError(
+      [error, cleanupError],
+      `Could not archive the candidate or remove ${staging}`,
+    );
+  }
   throw error;
 }
 const { Journal, hash } = await import(
