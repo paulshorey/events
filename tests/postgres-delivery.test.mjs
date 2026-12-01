@@ -151,6 +151,8 @@ test("migrations apply once, are serialized and reject edited history", async (t
     "006_copley_holiday_sessions.sql",
     "007_private_catalogue_policy.sql",
     "008_research_events.sql",
+    "009_organizer_date_reviews.sql",
+    "010_read_organizer_date_reviews.sql",
   ]);
   assert.deepEqual((await migrate(c)).applied, []);
   const dir = await mkdtemp(join(tmpdir(), "events-migrations-"));
@@ -178,6 +180,8 @@ test("a complete run is delivered once with counts, evidence and projections int
     "006_copley_holiday_sessions.sql",
     "007_private_catalogue_policy.sql",
     "008_research_events.sql",
+    "009_organizer_date_reviews.sql",
+    "010_read_organizer_date_reviews.sql",
   ]);
   assert.deepEqual(
     await readFile(join(root, "journal.sqlite")),
@@ -451,7 +455,7 @@ test("resumed listings keep their first ingestion across projection changes and 
   t.after(() => rm(priorMigrations, { recursive: true, force: true }));
   await cp(MIGRATIONS_DIR, priorMigrations, {
     recursive: true,
-    filter: (path) => !path.endsWith("008_research_events.sql"),
+    filter: (path) => !/(008_research_events|009_organizer_date_reviews|010_read_organizer_date_reviews)\.sql$/.test(path),
   });
   await Promise.all([
     migrate(live),

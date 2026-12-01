@@ -153,7 +153,14 @@ function eventList(data) {
   }
   output.append(
     table(
-      ["Event", "Source", "Event date", "Venue", "First ingested"],
+      [
+        "Event",
+        "Source",
+        "Event date",
+        "Venue",
+        "First ingested",
+        "Last observed",
+      ],
       data.rows.map((r) => {
         const name = el(
           "span",
@@ -170,6 +177,7 @@ function eventList(data) {
           r.event_date,
           r.venue,
           time(r.first_seen),
+          runLink({ id: r.run_id }, time(r.observed_at)),
         );
         if (r.recent) row.className = "recent";
         return row;
@@ -183,6 +191,7 @@ function eventHistory({ event: e, history, pagination }) {
   output.append(
     pairs({
       "First ingested": time(e.first_ingested_at),
+      "Last observed": runLink({ id: e.run_id }, time(e.observed_at)),
       "Publisher record": e.record_key,
     }),
   );
@@ -302,7 +311,14 @@ function runs(result) {
     );
   pager(result.pagination);
 }
-function inspectRun({ run: r, attempts, pages, pagination, review }) {
+function inspectRun({
+  run: r,
+  attempts,
+  pages,
+  pagination,
+  review,
+  membership,
+}) {
   const local = tab === "local";
   title("Run details", r.collection_id + " · " + r.id);
   output.append(
@@ -325,6 +341,9 @@ function inspectRun({ run: r, attempts, pages, pagination, review }) {
       Quality: r.quality,
       "Records with conflicting or invalid fields":
         r.quality_metrics?.fields?.needsReview,
+      "Records with location text": r.quality_metrics?.fields?.textLocation,
+      "Records with publisher locality": r.quality_metrics?.fields?.city,
+      "Records with coordinates": r.quality_metrics?.fields?.coordinates,
       "Records missing details": r.quality_metrics?.fields?.needsDetail,
       "Listing candidates observed": r.quality_metrics?.observed,
       "Listing candidates rejected": r.quality_metrics?.rejected,
@@ -353,6 +372,28 @@ function inspectRun({ run: r, attempts, pages, pagination, review }) {
       ...(r.capture_hash ? { "Run error capture": r.capture_hash } : {}),
     }),
   );
+  if (membership) {
+    output.append(
+      el("h2", "Same-day listing comparison"),
+      pairs({
+        "Previous run": runLink({ id: membership.previous_run }),
+        "Observed in both runs": membership.shared,
+        "Only in this run": membership.current_only,
+        "Only in the previous run": membership.previous_only,
+      }),
+    );
+    const examples = [
+      ...membership.current_examples.map((x) => ["This run", x]),
+      ...membership.previous_examples.map((x) => ["Previous run", x]),
+    ];
+    if (examples.length)
+      output.append(
+        table(
+          ["Observed only in", "Publisher identity", "Title"],
+          examples.map(([side, x]) => tr(side, x.recordKey, x.title)),
+        ),
+      );
+  }
   if (r.quality_failures?.length) {
     output.append(
       el("h2", "Failed quality rules"),
@@ -411,7 +452,15 @@ function inspectRun({ run: r, attempts, pages, pagination, review }) {
     const archived = (value) =>
       value == null ? "Unknown" : value ? "Yes" : "Metadata only";
     const entry = details(
-      "Page " + p.page_id + " · " + p.kind + " · " + (p.code ?? p.state),
+      "Page " +
+        p.page_id +
+        " · " +
+        p.kind +
+        " · " +
+        (p.code ?? p.state) +
+        (p.organizer_reviews?.length
+          ? " · " + p.organizer_reviews.length + " organizer date review(s)"
+          : ""),
       pairs({
         URL: p.url,
         Tries: p.tries,
@@ -439,6 +488,26 @@ function inspectRun({ run: r, attempts, pages, pagination, review }) {
           ),
         ),
       );
+    for (const claim of p.organizer_reviews ?? []) {
+      const organizer = el("a", claim.organizer_url);
+      organizer.href = claim.organizer_url;
+      entry.append(
+        el("h3", claim.title + " · " + claim.source_item_id),
+        pairs({
+          "Publisher date range":
+            claim.original_start + " – " + claim.original_end,
+          "Original publisher capture": claim.source_hash,
+          "Organizer date review": claim.reviewed_start
+            ? claim.reviewed_start + " – " + claim.reviewed_end
+            : "Unresolved",
+          "Organizer evidence": organizer,
+          Observed: time(claim.observed_at),
+          "Date evidence": claim.excerpt,
+          "Review basis": claim.basis,
+          "Organizer capture": claim.organizer_hash,
+        }),
+      );
+    }
     if (p.replay) entry.append(el("pre", p.replay));
     entry.open = pages.rows.length === 1;
     output.append(entry);
@@ -590,11 +659,25 @@ function previews({ reports: list, selected: key, report }) {
       if (!c) continue;
       const section = details(label + " · " + c.state);
       if (c.state === "compared") {
-        section.append(el("p", c.unchanged + " unchanged"));
-        for (const kind of ["added", "changed", "absent", "expired"]) {
+        section.append(
+          el(
+            "p",
+            c.unchanged +
+              " records with unchanged event facts, including " +
+              c.provenance_only.length +
+              " with location evidence changes.",
+          ),
+        );
+        for (const [kind, label] of [
+          ["added", "added"],
+          ["changed", "with changed event facts"],
+          ["provenance_only", "with location evidence changes only"],
+          ["absent", "absent"],
+          ["expired", "expired"],
+        ]) {
           section.append(
             details(
-              c[kind].length + " " + kind,
+              c[kind].length + " " + label,
               ...c[kind].map((row) =>
                 el(
                   "div",

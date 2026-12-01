@@ -4,8 +4,10 @@ import { createHash } from "node:crypto";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { chromium } from "playwright";
 import pg from "pg";
+import { importDateReviews } from "../src/organizer-date-reviews.mjs";
 import { disposableDatabase } from "./helpers/postgres.mjs";
 import { createService } from "../src/server.mjs";
 import { Journal } from "../src/storage/journal.mjs";
@@ -55,7 +57,26 @@ test("every dashboard view renders exactly its advertised JSON response", async 
       {
         records: [...records, records[0]],
         excluded: [{ id: "7", reason: "out_of_scope" }],
-        issues: [{ code: "fixture_issue" }],
+        issues: [
+          { code: "fixture_issue" },
+          {
+            code: "records_require_parse_review",
+            examples: [
+              {
+                sourceItemId: "fair-A",
+                reason: "end_before_start",
+                startDate: "2027-08-01",
+                endDate: "2027-07-30",
+              },
+              {
+                sourceItemId: "fair-B",
+                reason: "end_before_start",
+                startDate: "2027-09-01",
+                endDate: "2027-07-10",
+              },
+            ],
+          },
+        ],
         rejected: 1,
         nextRequests: [
           { kind: "listing", url: config.url + "continued", depth: 0 },
@@ -91,14 +112,124 @@ test("every dashboard view renders exactly its advertised JSON response", async 
     journal.close();
   }
   await deliver({ url, roots: [dir], applyMigrations: true });
+  const organizerBody = "<h1>Example Fair</h1><p>July <b>27</b> – 30, 2027</p>";
+  await writeFile(join(root, "organizer.html"), organizerBody);
+  const claim = {
+    sourceItemId: "fair-A",
+    title: "Example Fair",
+    url: "https://organizer.test/schedule",
+    observedAt: "2026-12-01T21:00:00Z",
+    file: "organizer.html",
+    sha256: createHash("sha256").update(organizerBody).digest("hex"),
+    excerpt: "July 27 – 30, 2027",
+    basis: "Fair board schedule for the named edition",
+    startDate: "2027-07-27",
+    endDate: "2027-07-30",
+  };
+  const unresolved = {
+    ...claim,
+    sourceItemId: "fair-B",
+    title: "Unconfirmed fair",
+    startDate: null,
+    endDate: null,
+    basis: "No dates for this edition.",
+  };
+  const client = new pg.Client(clientConfig(url));
+  await client.connect();
+  try {
+    const review = (entries, apply) =>
+      importDateReviews(client, { runId, directory: root, entries, apply });
+    assert.equal((await review([claim], false))[0].action, "would_insert");
+    assert.deepEqual(
+      (await review([claim, claim], false)).map((r) => r.action),
+      ["would_insert", "would_reuse"],
+    );
+    await assert.rejects(
+      review([claim, { ...claim, startDate: "2027-07-28" }], false),
+      /Conflicting review/,
+    );
+    await assert.rejects(
+      review([claim, { ...claim, sourceItemId: "unknown" }], true),
+      /archived, receipted rejection example/,
+    );
+    assert.equal(
+      (
+        await client.query(
+          "SELECT count(*)::int AS n FROM organizer_date_reviews",
+        )
+      ).rows[0].n,
+      0,
+    );
+    await assert.rejects(
+      review([{ ...claim, sha256: "bad" }], true),
+      /hash mismatch/,
+    );
+    await assert.rejects(
+      review([{ ...claim, excerpt: "Invented month" }], true),
+      /excerpt absent/,
+    );
+    await client.query(
+      "INSERT INTO evidence_objects(content_hash,byte_size,content_gzip) VALUES($1,$2,$3)",
+      [claim.sha256, Buffer.byteLength(organizerBody), gzipSync("wrong HTML")],
+    );
+    for (const apply of [false, true])
+      await assert.rejects(
+        review([claim], apply),
+        /Archived organizer evidence failed integrity verification/,
+      );
+    await client.query("DELETE FROM evidence_objects WHERE content_hash=$1", [
+      claim.sha256,
+    ]);
+    assert.deepEqual(
+      (await review([claim, unresolved], true)).map((r) => r.action),
+      ["inserted", "inserted"],
+    );
+    assert.deepEqual(
+      (await review([claim, unresolved], true)).map((r) => r.action),
+      ["existing", "existing"],
+    );
+    await assert.rejects(
+      review([{ ...claim, startDate: "2027-07-28" }], true),
+      /Conflicting review/,
+    );
+  } finally {
+    await client.end();
+  }
   const reports = join(root, "manual-refresh", "reports");
   const report = "2026-12-01T123456Z-abcd1234";
+  const locationEvidence = {
+    before: { venue: "Hall", basis: "calendar" },
+    after: { venue: "Hall", basis: "feed" },
+  };
+  const legacyComparison = {
+    state: "compared",
+    unchanged: 2,
+    added: [],
+    absent: [],
+    expired: [],
+    changed: [
+      { id: "basis", fields: { location: locationEvidence } },
+      {
+        id: "mixed",
+        fields: {
+          location: locationEvidence,
+          title: { before: "Morning", after: "Evening" },
+        },
+      },
+    ],
+  };
   await mkdir(reports);
   await writeFile(
     join(reports, report + ".json"),
     JSON.stringify({
       sources: [
-        { source: config.id, status: "complete", run: runId, count: 42 },
+        {
+          source: config.id,
+          status: "complete",
+          run: runId,
+          count: 42,
+          previous: legacyComparison,
+        },
       ],
     }),
   );
@@ -190,7 +321,7 @@ test("every dashboard view renders exactly its advertised JSON response", async 
     "collection",
     "Page failures and extraction issues",
   );
-  await page.getByText("Page 1 · listing · done", { exact: true }).click();
+  await page.getByText(/^Page 1 · listing · done/).click();
   await page.getByText("fixture_issue", { exact: true }).waitFor();
   assert.equal(Number(collected.run.saved_listings), 42);
   assert.deepEqual(
@@ -199,9 +330,91 @@ test("every dashboard view renders exactly its advertised JSON response", async 
   );
   assert.ok(collected.review[0].event_id);
   assert.equal(collected.pages.rows[0].exclusions[0].reason, "out_of_scope");
+  const reviews = collected.pages.rows[0].organizer_reviews;
+  assert.equal(reviews.length, 2);
+  assert.equal(
+    reviews.find((r) => r.source_item_id === "fair-A").reviewed_start,
+    "2027-07-27",
+  );
+  assert.equal(
+    reviews.find((r) => r.source_item_id === "fair-B").reviewed_start,
+    null,
+  );
+  await page.getByText("2027-07-27 – 2027-07-30", { exact: true }).waitFor();
   assert.deepEqual(collected.pages.rows[1].exclusions, {
     privatePlaceholders: 3,
   });
+  const newCapture = "fresh page without rejections";
+  const newHash = createHash("sha256").update(newCapture).digest("hex");
+  const followupPage = "<h1>Fair schedule</h1><p>September 1–10, 2027</p>";
+  const followup = {
+    ...unresolved,
+    file: "organizer-followup.html",
+    sha256: createHash("sha256").update(followupPage).digest("hex"),
+    observedAt: "2026-12-02T18:00:00Z",
+    excerpt: "September 1–10, 2027",
+    basis: "The updated organizer page explicitly dates the 2027 edition.",
+    startDate: "2027-09-01",
+    endDate: "2027-09-10",
+  };
+  await writeFile(join(root, followup.file), followupPage);
+  const resumed = new pg.Client(clientConfig(url));
+  await resumed.connect();
+  try {
+    await resumed.query(
+      "INSERT INTO evidence_objects(content_hash,byte_size,content_gzip) VALUES($1,$2,$3)",
+      [newHash, Buffer.byteLength(newCapture), gzipSync(newCapture)],
+    );
+    await resumed.query(
+      "UPDATE run_pages SET content_hash=$2,result='{}' WHERE run_id=$1 AND page_id=1",
+      [runId, newHash],
+    );
+    const retry = { runId, directory: root, entries: [claim] };
+    assert.equal(
+      (await importDateReviews(resumed, retry))[0].action,
+      "existing",
+    );
+    assert.equal(
+      (await importDateReviews(resumed, { ...retry, apply: true }))[0].action,
+      "existing",
+    );
+    await assert.rejects(
+      importDateReviews(resumed, {
+        ...retry,
+        entries: [{ ...claim, startDate: "2027-07-28" }],
+      }),
+      /Conflicting review/,
+    );
+    const recheck = { ...retry, entries: [followup] };
+    assert.equal(
+      (await importDateReviews(resumed, recheck))[0].action,
+      "would_insert",
+    );
+    assert.equal(
+      (await importDateReviews(resumed, { ...recheck, apply: true }))[0].action,
+      "inserted",
+    );
+  } finally {
+    await resumed.end();
+  }
+  const updated = await visit(
+    "?tab=runs&run=" + runId,
+    "collection",
+    "Page failures and extraction issues",
+  );
+  assert.equal(updated.pages.rows[0].content_hash, newHash);
+  const [latest, ...historical] = updated.pages.rows[0].organizer_reviews;
+  assert.deepEqual(historical, reviews);
+  assert.equal(latest.source_item_id, unresolved.sourceItemId);
+  assert.equal(latest.source_hash, reviews[0].source_hash);
+  assert.equal(latest.organizer_hash, followup.sha256);
+  assert.equal(latest.reviewed_start, followup.startDate);
+  await page.getByText(/^Page 1 · listing · done/).click();
+  await page
+    .getByText("Original publisher capture", { exact: true })
+    .first()
+    .waitFor();
+  await page.getByText("2027-07-27 – 2027-07-30", { exact: true }).waitFor();
   await visit("?tab=sources", "sources", "Source coverage");
   const local = await visit(
     "?tab=local",
@@ -220,11 +433,28 @@ test("every dashboard view renders exactly its advertised JSON response", async 
     privatePlaceholders: 3,
   });
   await visit("?tab=previews", "previews", "42 verified records");
-  await visit(
+  const preview = await visit(
     "?tab=previews&report=" + report,
     "preview",
     "Inspect preview run",
   );
+  const upgraded = preview.report.sources[0].previous;
+  assert.equal(upgraded.unchanged, 3);
+  assert.equal(upgraded.provenance_only[0].id, "basis");
+  assert.deepEqual(
+    upgraded.changed.map((r) => r.id),
+    ["mixed"],
+  );
+  assert.deepEqual(upgraded.changed[0].fields["location.basis"], {
+    before: "calendar",
+    after: "feed",
+  });
+  await page
+    .getByText("Previous manual run · compared", { exact: true })
+    .click();
+  await page
+    .getByText("1 with location evidence changes only", { exact: true })
+    .waitFor();
   for (const [path, status] of [
     ["event", 400],
     ["collection?run=invalid", 400],

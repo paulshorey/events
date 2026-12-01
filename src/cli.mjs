@@ -11,6 +11,10 @@ import {
   writeBundle,
   replayBundle,
 } from "./diagnostics.mjs";
+import {
+  readTulaneRun,
+  compareTulaneCoverage,
+} from "./research/tulane-coverage.mjs";
 import { randomUUID } from "node:crypto";
 
 const projectRoot = resolve(new URL("../", import.meta.url).pathname);
@@ -26,6 +30,8 @@ const flags = {
   "--concurrency": "concurrency",
   "--group": "group",
   "--root": "root",
+  "--other-root": "otherRoot",
+  "--wavesync-rss": "waveSyncRss",
   "--owner": "owner",
   "--token": "token",
   "--accept-count-change": "acceptCountChange",
@@ -138,7 +144,13 @@ export async function main(argv) {
     if (!result.replayComplete) process.exitCode = 1;
     return;
   }
-  const readOnly = ["inspect", "replay", "compare", "bundle"].includes(command);
+  const readOnly = [
+    "inspect",
+    "replay",
+    "compare",
+    "compare-tulane",
+    "bundle",
+  ].includes(command);
   const journal = new Journal(resolve(root, "journal.sqlite"), Date.now, {
     readOnly,
   });
@@ -378,6 +390,26 @@ export async function main(argv) {
         if (value.replayComplete === false) process.exitCode = 1;
         break;
       }
+      case "compare-tulane": {
+        const first = readTulaneRun(journal, id);
+        if (opts.otherRoot && !extra)
+          throw new Error("--other-root requires a second run ID");
+        const other = opts.otherRoot
+          ? new Journal(resolve(opts.otherRoot, "journal.sqlite"), Date.now, {
+              readOnly: true,
+            })
+          : null;
+        try {
+          const second = extra ? readTulaneRun(other ?? journal, extra) : null;
+          const rss = opts.waveSyncRss
+            ? await readFile(opts.waveSyncRss)
+            : null;
+          print(compareTulaneCoverage(first, second, rss));
+        } finally {
+          other?.close();
+        }
+        break;
+      }
       case "compare": {
         const candidate = await replayRun(journal, id, replayConfig(id));
         print({
@@ -496,6 +528,7 @@ export async function main(argv) {
             "inspect url-NNN",
             "replay RUN_ID [PAGE_ID] [--config-mode current|frozen]",
             "compare RUN_ID [--config-mode current|frozen]",
+            "compare-tulane RUN_ID [OTHER_RUN_ID --other-root PATH] [--wavesync-rss FILE]",
             "bundle RUN_ID [--out DIRECTORY]",
             "replay-bundle DIRECTORY [--config-mode current|frozen]",
             "report",

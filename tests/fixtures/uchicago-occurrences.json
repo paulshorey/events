@@ -1,0 +1,61 @@
+[
+  {
+    "id": 270175,
+    "title": "Autumn 2026 Degrees Conferred",
+    "url": "https://events.uchicago.edu/event/270175-autumn-2026-degrees-conferred",
+    "date_iso": "2026-12-12T00:00:00-06:00",
+    "date2_iso": null,
+    "timezone": "America/Chicago",
+    "is_all_day": 1,
+    "repeats_start": "2026-12-12 06:00:00",
+    "repeats_end": null,
+    "repeats": null,
+    "is_online": null,
+    "online_type": null,
+    "location": null,
+    "location_title": null,
+    "location_latitude": null,
+    "location_longitude": null,
+    "event_types_campus": null
+  },
+  {
+    "id": 283030,
+    "title": "Implementation Science to Advance HIV Prevention in France",
+    "url": "https://events.uchicago.edu/event/283030-implementation-science-to-advance-hiv-prevention",
+    "date_iso": "2026-11-12T02:30:00-06:00",
+    "date2_iso": "2026-11-12T10:00:00-06:00",
+    "timezone": "Europe/Brussels",
+    "is_all_day": null,
+    "repeats_start": "2026-11-12 08:30:00",
+    "repeats_end": "2026-11-12 16:00:00",
+    "repeats": null,
+    "is_online": null,
+    "online_type": null,
+    "location": "The University of Chicago John W. Boyer Center in Paris",
+    "location_title": "The University of Chicago John W. Boyer Center in Paris ",
+    "location_latitude": 48.828166,
+    "location_longitude": 2.378268,
+    "event_types_campus": [
+      "Paris Center"
+    ]
+  },
+  {
+    "id": 278284,
+    "title": "Claude Enterprise Hybrid Office Hours",
+    "url": "https://events.uchicago.edu/event/278284-claude-enterprise-hybrid-office-hours",
+    "date_iso": "2026-11-05T10:00:00-06:00",
+    "date2_iso": "2026-11-05T12:00:00-06:00",
+    "timezone": "America/Chicago",
+    "is_all_day": null,
+    "repeats_start": "2026-09-14 15:00:00",
+    "repeats_end": "2026-12-12 16:00:00",
+    "repeats": "every weekday (Monday to Friday)",
+    "is_online": 1,
+    "online_type": "Online only",
+    "location": "TechBarSouth, Regenstein Library, room 160",
+    "location_title": "TechBarSouth, Regenstein Library, room 160",
+    "location_latitude": 41.792279,
+    "location_longitude": -87.599954,
+    "event_types_campus": null
+  }
+]

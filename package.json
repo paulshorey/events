@@ -27,6 +27,7 @@
     "hosting:verify": "node scripts/verify-hosting.mjs",
     "db:check": "node scripts/check-database.mjs --local",
     "db:migrate": "node scripts/deliver.mjs --local --migrate-only",
+    "review:dates": "node scripts/review-organizer-dates.mjs",
     "db:deliver": "node scripts/deliver.mjs --local --migrate",
     "preview:refresh": "python3 scripts/manual-refresh.py"
   },

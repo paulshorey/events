@@ -3,19 +3,60 @@ import { parseTulaneList } from "./tulane.mjs";
 // Each parser is deterministic and conservative: it reads only fields the
 // publisher supplies, keeps unknown fields unknown, and never expands
 // recurrence rules it has not been asked to understand.
-import { parseLiveWhaleWindow } from "./livewhale.mjs";
+import {
+  liveWhalePage,
+  parseLiveWhaleWindow,
+  publicPlace,
+  utcMillis,
+} from "./livewhale.mjs";
 import { parseGeorgiaTech } from "./gatech.mjs";
 import { createHash } from "node:crypto";
-import { eventRecord, text, validDate } from "../records.mjs";
+import { eventRecord, text, validDate, validTimestamp } from "../records.mjs";
 
 const contractChanged = (message) =>
   Object.assign(new Error(message), { code: "contract_changed" });
 const sha = (value) =>
   createHash("sha256").update(String(value)).digest("hex").slice(0, 16);
 
-// -- Localist-style "Live" calendars (events.uchicago.edu) ------------------
-// https://events.uchicago.edu/live/json/events returns one entry per
-// occurrence with explicit local ISO timestamps and an IANA time zone.
+// UChicago's LiveWhale feed emits occurrence times in the calendar's display
+// zone. The same instant may have another wall time in the event's own zone.
+function eventLocal(instant, zone, formatters) {
+  if (
+    typeof zone !== "string" ||
+    !zone ||
+    !validTimestamp(instant) ||
+    !/(?:Z|[+-]\d\d:\d\d)$/.test(instant)
+  )
+    return null;
+  let formatter = formatters.get(zone);
+  if (!formatter) {
+    try {
+      formatter = new Intl.DateTimeFormat("en-GB", {
+        timeZone: zone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23",
+        timeZoneName: "longOffset",
+      });
+    } catch {
+      return null;
+    }
+    formatters.set(zone, formatter);
+  }
+  const p = Object.fromEntries(
+    formatter
+      .formatToParts(new Date(instant))
+      .map(({ type, value }) => [type, value]),
+  );
+  const offset = p.timeZoneName.replace(/^GMT/, "") || "+00:00";
+  const fraction = instant.match(/\.\d+(?=Z|[+-])/)?.[0] ?? "";
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}${fraction}${offset}`;
+}
+
 export function parseLiveJson(body, url, config) {
   let data;
   try {
@@ -23,63 +64,110 @@ export function parseLiveJson(body, url, config) {
   } catch {
     throw contractChanged("Live calendar API returned non-JSON");
   }
-  const meta = data?.meta;
-  if (
-    !meta ||
-    !Array.isArray(data.data) ||
-    !Number.isInteger(meta.total_results) ||
-    !Number.isInteger(meta.total_pages) ||
-    !Number.isInteger(meta.page)
-  )
-    throw contractChanged("Live calendar API envelope changed");
+  const template = config.entrypoints[0].url;
+  const dated = template.includes("{asOf}");
+  if (dated && !validDate(config.asOf))
+    throw contractChanged("Missing LiveWhale calendar start date");
+  const seed = template.replaceAll("{asOf}", config.asOf);
+  const { total, page, pages, links } = liveWhalePage(
+    data,
+    url,
+    seed,
+    config.apiPageSize ?? 100,
+    ["location", "event_types", "tags"],
+  );
   const records = [],
-    issues = [];
-  let rejected = 0;
-  for (const e of data.data) {
-    const startIso = typeof e.date_iso === "string" ? e.date_iso : null,
-      endIso = typeof e.date2_iso === "string" ? e.date2_iso : null;
+    issues = [],
+    excluded = [],
+    sourceItemIds = [];
+  const formatters = new Map();
+  for (const [index, e] of data.data.entries()) {
+    if (
+      !Number.isSafeInteger(e?.id) ||
+      e.id < 1 ||
+      !validTimestamp(e.date_iso) ||
+      !/(?:Z|[+-]\d\d:\d\d)$/.test(e.date_iso)
+    )
+      throw contractChanged(
+        "Live calendar row has no publisher event ID and occurrence instant",
+      );
+    // This key matches earlier valid observations even when the display zone
+    // differs from the event zone. URLs can legitimately link to an organizer.
+    const id = `${e.id}|${e.date_iso}`;
+    sourceItemIds.push(id);
+    const zone = e.timezone,
+      hasEnd = e.date2_iso != null;
+    const start = eventLocal(e.date_iso, zone, formatters);
+    const end = hasEnd ? eventLocal(e.date2_iso, zone, formatters) : null;
+    const sourceStart = utcMillis(e.repeats_start),
+      sourceEnd = utcMillis(e.repeats_end);
+    if (
+      !start ||
+      (hasEnd && !end) ||
+      sourceStart == null ||
+      Number.isNaN(sourceStart) ||
+      Number.isNaN(sourceEnd) ||
+      ![null, undefined, true, false, 1, 0].includes(e.is_all_day) ||
+      [e.event_types, e.tags].some((v) => v != null && !Array.isArray(v))
+    ) {
+      issues.push({ code: "invalid_livewhale_fields", id, index });
+      continue;
+    }
+    // Publishers may cache individual cursors longer than the first page.
+    // Check display dates in the same calendar zone as the requested range.
+    if (dated && (e.date2_iso ?? e.date_iso).slice(0, 10) < config.asOf)
+      throw contractChanged("LiveWhale page contains an event before the requested date window");
     const allDay = e.is_all_day === 1 || e.is_all_day === true;
-    const startDate = startIso?.slice(0, 10);
-    const endDate = endIso?.slice(0, 10);
-    const tags = [
-      ...(e.event_types ?? []).map((label) => ({
+    // The feed repeats a multi-day exhibit or registration period on each
+    // displayed date, sometimes filling the clocks with midnight. A series
+    // master also has repeats_start/end, so compare them only on nonrecurring rows.
+    if (
+      !e.repeats &&
+      (sourceStart !== Date.parse(start) ||
+        (sourceEnd != null &&
+          (end
+            ? sourceEnd !== Date.parse(end)
+            : allDay && sourceEnd !== sourceStart)))
+    ) {
+      excluded.push({ id, index, reason: "ambiguous_multiday_display" });
+      continue;
+    }
+    const warnings = [];
+    if (e.is_canceled) warnings.push("source_marks_event_canceled");
+    if (e.is_online || e.online_type) warnings.push("online_or_hybrid_event");
+    if (e.repeats) warnings.push("recurring_series_occurrence");
+    const onlineOnly = /^online only$/i.test(e.online_type ?? "");
+    const label = text(e.location_title || e.location);
+    const virtual =
+      /^(?:(?:online|virtual)(?: (?:event|via zoom))?|zoom|tba|tbd)$/i.test(
         label,
-        basis: "upstream event type",
-      })),
-      ...(e.tags ?? []).map((label) => ({ label, basis: "upstream tag" })),
-    ];
-    const online = e.is_online ? (e.online_type ?? "online") : null;
+      );
     const record = eventRecord(
       config,
       {
-        id: `${e.id}|${startIso}`,
+        id,
         title: e.title,
         url: e.url,
-        // All-day entries carry midnight placeholders; keep them date-only.
-        startDate: allDay ? startDate : startIso,
-        endDate: allDay ? (endDate ?? undefined) : (endIso ?? undefined),
-        allDay: allDay ? true : null,
-        timeZone: e.timezone ?? undefined,
-        timeZoneBasis: e.timezone ? "upstream timezone field" : undefined,
+        startDate: allDay ? start.slice(0, 10) : start,
+        endDate: allDay ? end?.slice(0, 10) : end,
+        allDay: allDay || null,
+        timeZone: zone,
+        timeZoneBasis: "upstream timezone field",
         dateTimeBasis: {
-          start: allDay ? "upstream all-day date" : "upstream date_iso",
-          end: endIso ? "upstream date2_iso" : null,
+          start: allDay
+            ? "upstream all-day date"
+            : "upstream date_iso in event timezone",
+          end: end ? "upstream date2_iso in event timezone" : null,
         },
-        location: e.location
-          ? {
-              venue: e.location_title ?? undefined,
-              formattedAddress: e.location,
-              latitude: e.location_latitude ?? undefined,
-              longitude: e.location_longitude ?? undefined,
-              basis: "upstream location field",
-            }
-          : undefined,
-        categoryTags: tags,
-        warnings: [
-          ...(e.is_canceled ? ["source_marks_event_canceled"] : []),
-          ...(online ? ["online_or_hybrid_event"] : []),
-          ...(e.repeats ? ["recurring_series_occurrence"] : []),
+        location: onlineOnly || virtual ? null : publicPlace(e, warnings),
+        categoryTags: [
+          ...(e.event_types ?? []).map((label) => ({
+            label,
+            basis: "upstream event type",
+          })),
+          ...(e.tags ?? []).map((label) => ({ label, basis: "upstream tag" })),
         ],
+        warnings,
         raw: {
           id: e.id,
           date: e.date,
@@ -88,40 +176,37 @@ export function parseLiveJson(body, url, config) {
           cost: e.cost ?? null,
           audience: e.event_types_audience ?? null,
           campus: e.event_types_campus ?? null,
-          onlineType: online,
+          onlineType: e.online_type ?? null,
         },
       },
-      { url, jsonPath: `data[${e.id}]` },
+      { url, jsonPath: "data[" + index + "]" },
     );
     if (record) records.push(record);
-    else rejected++;
+    else issues.push({ code: "invalid_livewhale_record", id, index });
   }
-  if (rejected)
-    issues.push({ code: "records_require_parse_review", count: rejected });
-  const next = data.links?.next ? new URL(data.links.next, url) : null;
-  const sameOrigin = next && next.origin === new URL(url).origin;
-  if (next && !sameOrigin)
-    throw contractChanged("Live calendar next link left the publisher origin");
-  const nextRequests =
-    meta.page < meta.total_pages && next
-      ? [{ url: next.href, kind: "api", depth: 0, meta: { pagination: true } }]
-      : [];
-  if (meta.page < meta.total_pages && !next)
-    throw contractChanged(
-      "Live calendar next link missing before the last page",
-    );
   return {
     records,
-    nextRequests,
-    expectedTotal: meta.total_results,
-    terminal: meta.page >= meta.total_pages,
+    sourceItemIds,
+    issues,
+    excluded,
+    rejected: issues.length,
+    nextRequests:
+      page < pages
+        ? [
+            {
+              url: new URL(links.next, seed).href,
+              kind: "api",
+              depth: 0,
+              meta: { pagination: true },
+            },
+          ]
+        : [],
+    expectedTotal: total,
+    terminal: page >= pages,
     coverage: "api-query",
     method: "live-calendar-json",
-    issues,
-    rejected,
     observedCount: data.data.length,
-    scopeWarning:
-      "The publisher's default upcoming window; earlier-starting ongoing series are outside this query",
+    scopeWarning: config.scopeBasis,
   };
 }
 

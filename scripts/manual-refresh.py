@@ -47,7 +47,7 @@ def facts(payload):
 
 def compare(previous, current, as_of):
     """Use publisher IDs within one scope. Expiry and omission have distinct meanings."""
-    added, changed, absent, expired = [], [], [], []
+    added, changed, provenance_only, absent, expired = [], [], [], [], []
     for key, row in sorted(current.items()):
         if key not in previous:
             added.append({"id": key, **row})
@@ -58,7 +58,18 @@ def compare(previous, current, as_of):
             if previous[key][f] != row[f]
         }
         if updates:
-            changed.append(
+            before, after = previous[key]["location"], row["location"]
+            if (
+                "location" in updates
+                and isinstance(before, dict)
+                and isinstance(after, dict)
+                and {k: v for k, v in before.items() if k != "basis"}
+                == {k: v for k, v in after.items() if k != "basis"}
+            ):
+                del updates["location"]
+                updates["location.basis"] = {"before": before.get("basis"), "after": after.get("basis")}
+            target = provenance_only if updates.keys() == {"location.basis"} else changed
+            target.append(
                 {"id": key, "title": row["title"], "url": row["url"], "fields": updates}
             )
     for key in sorted(previous.keys() - current.keys()):
@@ -69,6 +80,7 @@ def compare(previous, current, as_of):
     return dict(
         added=added,
         changed=changed,
+        provenance_only=provenance_only,
         absent=absent,
         expired=expired,
         unchanged=len(current) - len(added) - len(changed),
@@ -292,9 +304,11 @@ def main():
                     print(
                         "  ",
                         k,
-                        ", ".join(
-                            f"{len(v[f])} {f}"
-                            for f in ("added", "changed", "absent", "expired")
+                        (
+                            f"{len(v['added'])} added, {len(v['changed'])} changed, "
+                            f"{len(v['absent'])} absent, {len(v['expired'])} expired, "
+                            f"{v['unchanged']} unchanged event facts "
+                            f"({len(v['provenance_only'])} with location evidence changes)"
                         )
                         if v["state"] == "compared"
                         else v["state"],

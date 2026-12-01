@@ -15,55 +15,112 @@ const config = (id, extra = {}) => ({
 const fixture = (name) =>
   readFile(new URL(`fixtures/${name}`, import.meta.url), "utf8");
 
-test("UChicago Live JSON keeps all-day entries date-only and timed entries local", async () => {
-  const c = config("url-096"),
-    url = c.entrypoints[0].url;
-  const r = parseApi(await fixture("uchicago-live.json"), url, c, {});
+// Build a small page envelope around original publisher rows. The checked-in
+// capture is an excerpt of a 100-row page and cannot establish a terminal count.
+async function chicagoPage() {
+  const excerpt = JSON.parse(await fixture("uchicago-live.json"));
+  const extra = JSON.parse(await fixture("uchicago-occurrences.json"));
+  const data = [...excerpt.data, ...extra];
+  const c = config("url-096", { apiPageSize: data.length });
+  const url = c.entrypoints[0].url.replaceAll("{asOf}", c.asOf);
+  const body = {
+    meta: {
+      ...excerpt.meta,
+      per_page: data.length,
+      total_results: data.length + 1,
+      total_pages: 2,
+      page: 1,
+    },
+    links: { self: url, next: url + "?page=2" },
+    data,
+  };
+  return { c, url, body };
+}
+
+test("UChicago accounts for display copies, event-local clocks and online-only locations", async () => {
+  const { c, url, body } = await chicagoPage();
+  const r = parseApi(JSON.stringify(body), url, c, {});
   assert.equal(r.coverage, "api-query");
-  assert.equal(r.expectedTotal, 1230);
   assert.equal(r.terminal, false);
-  assert.equal(r.records.length, 3);
-  const allDay = r.records.find((x) => x.allDay === true);
-  assert.equal(allDay.startDate, "2026-11-05");
-  assert.equal(allDay.startLocal, null);
-  assert.equal(allDay.timeZone, "America/Chicago");
-  const timed = r.records.find((x) => x.title.startsWith("Pierre Bismuth"));
-  assert.equal(timed.startLocal, "2026-11-05T09:00:00-06:00");
-  assert.equal(timed.location.formattedAddress, timed.location.venue ?? timed.location.formattedAddress);
-  assert.match(timed.location.formattedAddress, /Neubauer/);
-  const online = r.records.find((x) => x.title.startsWith("Hands-On"));
-  assert.ok(online.warnings.includes("online_or_hybrid_event"));
-  // Same event, different occurrence: identity includes the occurrence time.
-  assert.match(online.sourceRecordId, /^\d+\|2026-11-05T09:30:00-06:00$/);
-  assert.equal(r.nextRequests.length, 1);
+  assert.equal(r.nextRequests[0].url, url + "?page=2");
   assert.equal(r.nextRequests[0].kind, "api");
-  assert.match(r.nextRequests[0].url, /response_fields\/location,event_types,tags\?page=2$/);
+  assert.equal(r.expectedTotal, 7);
+  assert.equal(r.sourceItemIds.length, 6);
+  assert.equal(r.records.length, 5);
+  assert.deepEqual(r.excluded, [
+    {
+      id: "282129|2026-11-05T00:00:00-06:00",
+      index: 0,
+      reason: "ambiguous_multiday_display",
+    },
+  ]);
+  assert.equal(r.rejected, 0);
+  assert.equal(assessQuality(r.records, [r], c.quality).status, "passed");
+  const allDay = r.records.find((e) => e.allDay);
+  assert.equal(allDay.startDate, "2026-12-12");
+  assert.equal(allDay.startLocal, null);
+  assert.equal(allDay.endDate, null);
+  const recurring = r.records.find((e) => e.raw.id === 276647);
+  assert.equal(recurring.startLocal, "2026-11-05T09:00:00-06:00");
+  assert.match(recurring.location.formattedAddress, /Neubauer/);
+  assert.ok(recurring.warnings.includes("recurring_series_occurrence"));
+  const france = r.records.find((e) => e.raw.id === 283030);
+  assert.equal(france.sourceRecordId, "283030|2026-11-12T02:30:00-06:00");
+  assert.equal(france.startLocal, "2026-11-12T09:30:00+01:00");
+  assert.equal(france.endLocal, "2026-11-12T17:00:00+01:00");
+  assert.equal(france.timeZone, "Europe/Brussels");
+  assert.equal(france.location.locality, null);
+  const online = r.records.find((e) => e.raw.id === 278284);
+  assert.equal(online.location, null);
+  assert.equal(online.geoCoordinates, null);
+  assert.ok(online.warnings.includes("online_or_hybrid_event"));
+  assert.deepEqual(online.raw.campus, body.data[5].event_types_campus);
+  // A malformed source date remains attributable to a row in the capture.
+  body.data[5].repeats_start = "invalid";
+  const broken = parseApi(JSON.stringify(body), url, c, {});
+  assert.equal(broken.rejected, 1);
+  assert.equal(broken.issues[0].index, 5);
+  assert.equal(
+    assessQuality(broken.records, [broken], c.quality).status,
+    "failed",
+  );
 });
 
-test("Live JSON stops at the last page and rejects changed envelopes or foreign next links", async () => {
-  const c = config("url-096"),
-    url = c.entrypoints[0].url,
-    body = JSON.parse(await fixture("uchicago-live.json"));
-  const last = parseApi(
-    JSON.stringify({ ...body, meta: { ...body.meta, page: 13 }, links: { ...body.links, next: null } }),
-    url,
-    c,
-    {},
-  );
-  assert.equal(last.terminal, true);
-  assert.deepEqual(last.nextRequests, []);
-  assert.throws(() => parseApi("{}", url, c, {}), { code: "contract_changed" });
-  assert.throws(() => parseApi("<html>", url, c, {}), { code: "contract_changed" });
-  assert.throws(
-    () =>
-      parseApi(
-        JSON.stringify({ ...body, links: { next: "https://evil.example/live/json/events?page=2" } }),
-        url,
-        c,
-        {},
-      ),
-    { code: "contract_changed" },
-  );
+test("UChicago accepts a reconciled last page and rejects cursor, count, scope and identity drift", async () => {
+  const { c, url, body } = await chicagoPage();
+  const next = url + "?page=2";
+  const last = {
+    meta: { ...body.meta, page: 2 },
+    links: { self: next, next: null },
+    data: body.data.slice(-1),
+  };
+  const result = parseApi(JSON.stringify(last), next, c, {});
+  assert.equal(result.terminal, true);
+  assert.deepEqual(result.nextRequests, []);
+  const stale = { ...body.data[0], date_iso: "2026-11-01T00:00:00-05:00", date2_iso: null };
+  const bad = [
+    { ...body, data: [stale, ...body.data.slice(1)] },
+    { ...body, data: body.data.slice(1) },
+    {
+      ...body,
+      links: { self: url, next: "https://elsewhere.example/?page=2" },
+    },
+    {
+      ...body,
+      links: { self: url, next: new URL("/live/json/events?page=2", url).href },
+    },
+    { ...body, links: { self: url, next: url + "?page=3" } },
+    { ...body, meta: { ...body.meta, page: 2 } },
+    { ...body, meta: { ...body.meta, total_pages: 12 } },
+    { ...body, data: body.data.map((e, i) => (i ? e : { ...e, id: null })) },
+  ];
+  for (const page of bad)
+    assert.throws(() => parseApi(JSON.stringify(page), url, c, {}), {
+      code: "contract_changed",
+    });
+  assert.throws(() => parseApi("<html>", url, c, {}), {
+    code: "contract_changed",
+  });
 });
 
 test("Houston iCalendar feed excludes past events, maps zones and unfolds lines", async () => {

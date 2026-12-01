@@ -2,6 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { DEV_TARGET, badInput } from "./data.mjs";
 
 const skip = new Set([
@@ -68,6 +69,47 @@ async function reportList(reports) {
     throw e;
   }
 }
+// Older saved comparisons counted location.basis-only edits as event changes.
+function upgradePreviewComparison(comparison) {
+  if (
+    comparison?.state !== "compared" ||
+    Array.isArray(comparison.provenance_only)
+  )
+    return;
+  const changed = [],
+    provenanceOnly = [];
+  for (const row of comparison.changed) {
+    const fields = row.fields ?? {};
+    const { before, after } = fields.location ?? {};
+    if (
+      before &&
+      after &&
+      typeof before === "object" &&
+      typeof after === "object" &&
+      !Array.isArray(before) &&
+      !Array.isArray(after)
+    ) {
+      const { basis: prior, ...previousPlace } = before;
+      const { basis: next, ...currentPlace } = after;
+      if (isDeepStrictEqual(previousPlace, currentPlace)) {
+        delete fields.location;
+        fields["location.basis"] = {
+          before: prior ?? null,
+          after: next ?? null,
+        };
+      }
+    }
+    const target =
+      Object.keys(fields).length === 1 && fields["location.basis"]
+        ? provenanceOnly
+        : changed;
+    target.push(row);
+  }
+  comparison.changed = changed;
+  comparison.provenance_only = provenanceOnly;
+  comparison.unchanged += provenanceOnly.length;
+}
+
 async function readReport(reports, files, key) {
   if (!reportKey.test(key)) throw badInput();
   if (!files.includes(key))
@@ -75,6 +117,10 @@ async function readReport(reports, files, key) {
   const { started_at, dev_error, sources } = JSON.parse(
     await readFile(join(reports, key + ".json"), "utf8"),
   );
+  for (const source of sources) {
+    upgradePreviewComparison(source.previous);
+    upgradePreviewComparison(source.development);
+  }
   return {
     started_at,
     dev_error,
