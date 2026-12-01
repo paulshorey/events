@@ -184,9 +184,9 @@ function journalData(roots, key, runId, params) {
       .prepare(
         `SELECT id AS page_id,url,kind,state,tries,content_hash,
       json_extract(error,'$.code') AS code,json_extract(error,'$.message') AS message,
-      json_extract(result,'$.issues') AS issues,json_extract(result,'$.rejected') AS rejected,
+      json_extract(result,'$.excluded') AS exclusions,json_extract(result,'$.issues') AS issues,json_extract(result,'$.rejected') AS rejected,
       json_extract(error,'$.capture.hash') AS error_capture_hash FROM pages WHERE run_id=? AND
-      (state='failed' OR error IS NOT NULL OR coalesce(json_extract(result,'$.issues'),'[]')<>'[]' OR coalesce(json_extract(result,'$.rejected'),0)>0)
+      (state='failed' OR error IS NOT NULL OR json_array_length(result,'$.excluded')>0 OR coalesce(json_extract(result,'$.issues'),'[]')<>'[]' OR coalesce(json_extract(result,'$.rejected'),0)>0)
       ORDER BY (state='failed') DESC,id LIMIT 41 OFFSET ?`,
       )
       .all(runId, offset);
@@ -196,7 +196,11 @@ function journalData(roots, key, runId, params) {
       pages: {
         rows: rows
           .slice(0, 40)
-          .map((r) => ({ ...r, issues: JSON.parse(r.issues || "[]") })),
+          .map((r) => ({
+            ...r,
+            issues: JSON.parse(r.issues || "[]"),
+            exclusions: JSON.parse(r.exclusions || "null"),
+          })),
         more: rows.length > 40,
       },
     };

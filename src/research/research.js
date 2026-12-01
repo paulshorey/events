@@ -311,6 +311,7 @@ function inspectRun({ run: r, attempts, pages, pagination }) {
       Quality: r.quality,
       "Listing candidates observed": r.quality_metrics?.observed,
       "Listing candidates rejected": r.quality_metrics?.rejected,
+      "Scope exclusions by reason": r.record_accounting?.exclusions,
       "Repeated listing writes": r.record_accounting?.listingDuplicates,
       "Duplicate candidates on a page":
         r.record_accounting?.candidateBalance?.duplicates,
@@ -368,6 +369,7 @@ function inspectRun({ run: r, attempts, pages, pagination }) {
         Tries: p.tries,
         Error: p.message,
         "Rejected candidates": p.rejected,
+        "Scope exclusions": p.exclusions,
         "Page capture": p.content_hash,
         "Error capture": p.error_capture_hash,
         ...(!local && p.content_hash

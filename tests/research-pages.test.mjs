@@ -46,7 +46,8 @@ test("every dashboard view renders exactly its advertised JSON response", async 
       run.token,
       task,
       {
-        records,
+        records: [...records, records[0]],
+        excluded: [{ id: "7", reason: "out_of_scope" }],
         issues: [{ code: "fixture_issue" }],
         rejected: 1,
         nextRequests: [],
@@ -54,6 +55,11 @@ test("every dashboard view renders exactly its advertised JSON response", async 
       },
       { path, hash: createHash("sha256").update("fixture").digest("hex") },
     );
+    assert.deepEqual(journal.pages(runId)[0].result.listingWrites, {
+      emitted: 43,
+      inserted: 42,
+      duplicates: 1,
+    });
     journal.finish(runId, run.token, "partial", {
       observedRecords: 42,
       stopReason: "fixture_stop",
@@ -149,13 +155,20 @@ test("every dashboard view renders exactly its advertised JSON response", async 
     "source",
     "New · 24h",
   );
-  await visit("?tab=runs", "collections", "fixture_stop");
+  const recent = await visit("?tab=runs", "collections", "fixture_stop");
+  assert.equal(recent.filters.all, true);
+  assert.equal(recent.pilot.pendingDelivery, null);
+  assert.equal(
+    (await visit("?tab=runs&all=0", "collections", "fixture_stop")).filters.all,
+    false,
+  );
   const collected = await visit(
     "?tab=runs&run=" + runId,
     "collection",
     "fixture_issue",
   );
   assert.equal(Number(collected.run.saved_listings), 42);
+  assert.equal(collected.pages.rows[0].exclusions[0].reason, "out_of_scope");
   await visit("?tab=sources", "sources", "Source coverage");
   const local = await visit(
     "?tab=local",

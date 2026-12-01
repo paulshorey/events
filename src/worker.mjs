@@ -205,6 +205,18 @@ export function evaluate(journal, run, stopReason) {
   const enumerationResults = pages
     .filter((p) => p.state === "done" && ["listing", "api"].includes(p.kind))
     .map((p) => p.result);
+  const exclusions = {};
+  for (const { excluded } of enumerationResults) {
+    if (Array.isArray(excluded)) {
+      for (const item of excluded)
+        if (typeof item?.reason === "string")
+          exclusions[item.reason] = (exclusions[item.reason] ?? 0) + 1;
+    } else {
+      for (const [reason, count] of Object.entries(excluded ?? {}))
+        if (Number.isSafeInteger(count) && count > 0)
+          exclusions[reason] = (exclusions[reason] ?? 0) + count;
+    }
+  }
   const knownCoverage =
     enumerationResults.length > 0 &&
     enumerationResults.every((p) =>
@@ -273,6 +285,7 @@ export function evaluate(journal, run, stopReason) {
     },
     quality,
     recordAccounting: {
+      exclusions,
       // A listing can expand into multiple normalized occurrences on a detail page.
       // Only sum candidate balances for parsers with an explicit counting unit.
       listingDuplicates:
