@@ -10,6 +10,7 @@ from tempfile import NamedTemporaryFile
 
 ROOT = Path(__file__).resolve().parents[1]
 CLOCK = "(CURRENT_TIMESTAMP AT TIME ZONE city.time_zone)::date"
+CATALOGUE_MARKER = "<!--CATALOGUE-->"
 
 
 def main():
@@ -31,7 +32,7 @@ def main():
         WITH feed AS ({query})
         SELECT city.id,city.name,to_char({window_start}, 'YYYY-MM-DD') AS from_date,
           to_char({window_start}+89, 'YYYY-MM-DD') AS through_date,
-          coalesce(jsonb_agg(to_jsonb(f) ORDER BY f.start_date NULLS LAST,f.title,f.occurrence_key)
+          coalesce(jsonb_agg(to_jsonb(f) ORDER BY f.sort_date,f.title,f.occurrence_key)
           FILTER (WHERE f.city_id IS NOT NULL),'[]') AS events
         FROM catalogue_cities city LEFT JOIN feed f ON city.id=f.city_id GROUP BY city.id ORDER BY city.name
     """
@@ -46,12 +47,20 @@ def main():
     data = dict(cities=cities, exported=datetime.now(timezone.utc).isoformat())
     # JSON inside an HTML raw-text element must never contain a literal '<'.
     encoded = json.dumps(data, ensure_ascii=True).replace("<", "\\u003c")
-    html = (ROOT / "client/city.html").read_text().replace("<!--CATALOGUE-->", encoded)
+    template = (ROOT / "client/city.html").read_text()
+    if template.count(CATALOGUE_MARKER) != 1:
+        raise ValueError("City preview template data marker changed")
+    html = template.replace(CATALOGUE_MARKER, encoded)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     # Atomic replacement keeps the previous usable export if the database fails.
-    with NamedTemporaryFile(mode="w", encoding="utf8", dir=args.output.parent, delete=False) as tmp:
-        tmp.write(html)
-    Path(tmp.name).replace(args.output)
+    tmp = NamedTemporaryFile(mode="w", encoding="utf8", dir=args.output.parent, delete=False)
+    staged = Path(tmp.name)
+    try:
+        with tmp:
+            tmp.write(html)
+        staged.replace(args.output)
+    finally:
+        staged.unlink(missing_ok=True)
     print(args.output.resolve())
 
 

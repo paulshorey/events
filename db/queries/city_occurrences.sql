@@ -5,7 +5,8 @@ WITH claims AS (
  WHERE c.resolution='reviewed_venue'
 )
 SELECT city_id,city,venue_id,venue,street_address,reference_url AS venue_reference,occurrence_key,
-       (array_agg(title ORDER BY verified_at DESC,publisher,record_key))[1] AS title,
+       min(start_date) AS sort_date,
+       (array_agg(title ORDER BY verified_at DESC,publisher,collection_id,listing_key,record_key))[1] AS title,
        CASE WHEN min(start_date)=max(start_date) THEN min(start_date) END AS start_date,
        CASE WHEN count(end_date)=count(*) AND min(end_date)=max(end_date) THEN min(end_date) END AS end_date,
        CASE WHEN count(start_local)=count(*) AND min(start_local)=max(start_local)
@@ -23,7 +24,7 @@ SELECT city_id,city,venue_id,venue,street_address,reference_url AS venue_referen
          'zone',time_zone,'zone_label',time_zone_label,'precision',precision,'cancellation_claim',cancellation_claim,'verified_at',verified_at,
          'source_location',source_location,'listing_page',listing_page,'listing_hash',listing_hash,
          'capture_page',capture_page,'capture_hash',capture_hash,'edition_reference',edition_reference)
-         ORDER BY publisher,record_key) AS claims
+         ORDER BY publisher,collection_id,listing_key,record_key) AS claims
 FROM claims GROUP BY city_id,city,venue_id,venue,street_address,reference_url,occurrence_key
 HAVING bool_or(start_date<from_date+90 AND coalesce(end_date,start_date)>=from_date)
 ORDER BY city, min(start_date),title,occurrence_key;

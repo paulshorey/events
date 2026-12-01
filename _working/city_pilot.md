@@ -6,7 +6,7 @@ Run the following from the primary checkout to build the private, self-contained
 npm run --silent preview:cities -- --from-date 2026-12-01
 ```
 
-The [city query](../db/queries/city_occurrences.sql) reads the most recent delivered, complete, quality-passing, default-access snapshot for each participating scope. Each row links to publisher claims, the listing and projected capture hashes, and the venue review reference. The preview shows source links and verification dates. Its initial view hides explicit cancellations. It includes factual listing fields. Reuse of images and editorial material still needs publisher-specific review.
+The [city query](../db/queries/city_occurrences.sql) reads the most recent delivered, complete, quality-passing, default-access snapshot with capture bytes for each participating scope. While an import awaits capture backfill, the prior verified snapshot for the same publisher stays in the feed and the newer claims appear in the review queue. A publisher key change requires a matching venue review under that key. Each row links to publisher claims, the listing and projected capture hashes, and the venue review reference. The preview shows source links and verification dates. Its initial view hides explicit cancellations. It includes factual listing fields. Reuse of images and editorial material still needs publisher-specific review.
 
 The [dev migration](../db/migrations/005_reviewed_city_catalogue.sql) seeds five venues in each city. A reviewed alias matches an exact location signature within its publisher and scope. A changed signature returns to review. An explicit edition mapping can combine independently supported records at the same venue. Without that review the feed retains separate occurrences. When publishers disagree, their dates, times and status remain visible in the claim details. Inspect exclusions for any date window with the read-only role:
 
@@ -17,6 +17,8 @@ WHERE start_date < DATE '2026-12-01' + 90
   AND coalesce(end_date,start_date) >= DATE '2026-12-01'
 GROUP BY collection_id,resolution ORDER BY collection_id,resolution;
 ```
+
+If `agent_readonly` is created or its grants reset after this migration, a development database administrator can restore the view with `GRANT SELECT ON catalogue_claims TO agent_readonly`. The registered read-only role provisioning grants access to the catalogue tables.
 
 On December 1 the Boston audit found online events with a Boston mailing address and recurring digital literacy workshops whose publisher explicitly prefixed their titles with “Canceled”. The venue rules and status display cover both cases. The Paul Revere House supplies an independent Boston calendar. Houston's iCalendar feed tests the same query and preview with five reviewed venue addresses. [Boston workshop](https://content.boston.gov/calendar/digital-literacy-workshop-1) · [Paul Revere House calendar](https://www.paulreverehouse.org/events/list/) · [Houston City Hall](https://www.houstontx.gov/mayor/map)
 
