@@ -134,11 +134,26 @@ test("research and offline diagnostics require a loopback listener and trusted h
   assert.deepEqual(await archives.json(), [archive]);
   const preview = await fetch(base + "/api/research/previews/" + archive);
   assert.deepEqual((await preview.json()).sources, sources);
+  const archivedPage = await fetch(base + "/?tab=previews", {
+    headers: { Accept: "application/json" },
+  });
+  assert.equal(
+    (await archivedPage.json()).report.sources[0].source,
+    sources[0].source,
+  );
+  assert.equal((await fetch(base + "/api/pages/journals")).status, 200);
+  assert.equal((await fetch(base + "/api/pages/events")).status, 503);
   const hosted = createService(opts);
   t.after(() => hosted.close());
   await new Promise((resolve) => hosted.server.listen(0, "0.0.0.0", resolve));
   const publicBase = "http://127.0.0.1:" + hosted.server.address().port;
-  for (const path of ["/", "/research.js", "/api/research/local"])
+  for (const path of [
+    "/",
+    "/research.js",
+    "/api/research/local",
+    "/api/pages/events",
+    "/api/pages/journals",
+  ])
     assert.equal((await fetch(publicBase + path)).status, 404);
 });
 

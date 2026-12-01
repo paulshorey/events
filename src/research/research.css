@@ -24,6 +24,11 @@ header {
   gap: 1rem;
   padding: 1.3rem 0 0.95rem;
 }
+.mast a {
+  margin-left: auto;
+  color: #e1f0e4;
+  white-space: nowrap;
+}
 .mast strong {
   letter-spacing: -0.04em;
   font-size: 1.55rem;

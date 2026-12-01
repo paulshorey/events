@@ -9,6 +9,31 @@ validation, journals, and evidence-based repairs. Read [README.md](README.md) an
 Use a new branch in a task worktree for every change. Open a ready PR whose
 description gives the next engineer the context, checks, and remaining work.
 
+## Read the research dashboard
+
+Each dashboard page must render its data from **exactly one page API request**.
+Include its filter choices, selected records, pagination and displayed evidence
+in the response. Register new views in `src/research/pages.mjs` and test the
+browser request count. **Page JSON** opens the endpoint the page uses.
+
+When the developer shares a dashboard URL, keep the full query string, including
+filters and pagination. This command follows the shared URL to its JSON response.
+
+```sh
+curl -fsSL -H 'Accept: application/json' 'http://localhost:4700/?tab=runs&all=1'
+```
+
+- **Recent collection runs.** `?tab=runs&all=1` includes all delivered outcomes.
+  `?tab=runs` defaults to incomplete runs.
+- **Troubleshooting.** Open `?tab=runs&run=RUN_UUID` for the stop reason, saved
+  listing count, attempts, problem pages, capture hashes and available replay
+  commands. Use `?tab=local` for journal runs and delivery failures before a receipt.
+- **Recent event arrivals.** `?recent=1` shows records first ingested in the past
+  24 hours. Follow `pagination.next` on the same origin to continue a list.
+
+Responses are live. Cite the dashboard URL and the run or event ID when
+reporting a finding.
+
 ## Collection rules
 
 - Keep LLM calls out of miners. Reuse `src/` runtime and platform parsers; each

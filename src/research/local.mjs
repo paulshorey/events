@@ -51,99 +51,94 @@ const reportKey = /^\d{4}-\d\d-\d\dT\d{6}Z-[0-9a-f]{8}$/;
 const safeCode = (message) =>
   /^[A-Za-z0-9_]{2,40}:/.exec(message ?? "")?.[0].slice(0, -1) ||
   "delivery_failed";
-export async function localResearch(root, route, params) {
-  const reports = join(root, "manual-refresh", "reports");
-  if (route === "previews") {
+async function reportList(reports) {
+  try {
+    return (await readdir(reports, { withFileTypes: true }))
+      .filter(
+        (e) =>
+          e.isFile() &&
+          e.name.endsWith(".json") &&
+          reportKey.test(e.name.slice(0, -5)),
+      )
+      .map((e) => e.name.slice(0, -5))
+      .sort()
+      .reverse();
+  } catch (e) {
+    if (e.code === "ENOENT") return [];
+    throw e;
+  }
+}
+async function readReport(reports, files, key) {
+  if (!reportKey.test(key)) throw badInput();
+  if (!files.includes(key))
+    throw Object.assign(new Error("Report not found"), { status: 404 });
+  const { started_at, dev_error, sources } = JSON.parse(
+    await readFile(join(reports, key + ".json"), "utf8"),
+  );
+  return {
+    started_at,
+    dev_error,
+    sources,
+    journal: createHash("sha256")
+      .update("manual-refresh/journal")
+      .digest("hex")
+      .slice(0, 24),
+  };
+}
+function journalOverview(roots) {
+  const failures = [],
+    warnings = [];
+  for (const j of roots.filter((j) => j.outbox)) {
     try {
-      return (await readdir(reports, { withFileTypes: true }))
-        .filter(
-          (e) =>
-            e.isFile() &&
-            e.name.endsWith(".json") &&
-            reportKey.test(e.name.slice(0, -5)),
-        )
-        .map((e) => e.name.slice(0, -5))
-        .sort()
-        .reverse();
-    } catch (e) {
-      if (e.code === "ENOENT") return [];
-      throw e;
-    }
-  }
-  if (route.startsWith("previews/")) {
-    const key = route.slice(9);
-    if (!reportKey.test(key)) throw badInput();
-    const files = await localResearch(root, "previews", params);
-    if (!files.includes(key))
-      throw Object.assign(new Error("Report not found"), { status: 404 });
-    const { started_at, dev_error, sources } = JSON.parse(
-      await readFile(join(reports, key + ".json"), "utf8"),
-    );
-    return {
-      started_at,
-      dev_error,
-      sources,
-      journal: createHash("sha256")
-        .update("manual-refresh/journal")
-        .digest("hex")
-        .slice(0, 24),
-    };
-  }
-  const roots = await journals(root);
-  if (route === "local") {
-    const failures = [],
-      warnings = [];
-    for (const j of roots.filter((j) => j.outbox)) {
-      try {
-        readDb(join(j.dir, "delivery.sqlite"), (db) => {
-          if (
-            db
-              .prepare(
-                "SELECT 1 FROM sqlite_master WHERE name='delivery_preflight'",
-              )
-              .get()
-          ) {
-            for (const r of db
-              .prepare(
-                "SELECT error,failed_at AS updated FROM delivery_preflight WHERE target=? AND recovered_at IS NULL",
-              )
-              .all(DEV_TARGET))
-              failures.push({
-                ...r,
-                journal: j.label,
-                stage: "Database preflight",
-              });
-          }
+      readDb(join(j.dir, "delivery.sqlite"), (db) => {
+        if (
+          db
+            .prepare(
+              "SELECT 1 FROM sqlite_master WHERE name='delivery_preflight'",
+            )
+            .get()
+        ) {
           for (const r of db
             .prepare(
-              `SELECT run_id,attempts,updated,last_error,counts FROM deliveries
-              WHERE target=? AND last_error IS NOT NULL AND json_extract(counts,'$.resolution') IS NULL`,
+              "SELECT error,failed_at AS updated FROM delivery_preflight WHERE target=? AND recovered_at IS NULL",
             )
             .all(DEV_TARGET))
             failures.push({
-              run_id: r.run_id,
-              attempts: r.attempts,
-              updated: r.updated,
-              error: safeCode(r.last_error),
-              detail: JSON.parse(r.counts ?? "null")?.failure,
+              ...r,
               journal: j.label,
-              key: j.key,
-              stage: "Run delivery",
+              stage: "Database preflight",
             });
-        });
-      } catch {
-        warnings.push(j.label);
-      }
+        }
+        for (const r of db
+          .prepare(
+            `SELECT run_id,attempts,updated,last_error,counts FROM deliveries
+              WHERE target=? AND last_error IS NOT NULL AND json_extract(counts,'$.resolution') IS NULL`,
+          )
+          .all(DEV_TARGET))
+          failures.push({
+            run_id: r.run_id,
+            attempts: r.attempts,
+            updated: r.updated,
+            error: safeCode(r.last_error),
+            detail: JSON.parse(r.counts ?? "null")?.failure,
+            journal: j.label,
+            key: j.key,
+            stage: "Run delivery",
+          });
+      });
+    } catch {
+      warnings.push(j.label);
     }
-    return {
-      failures: failures.sort((a, b) => b.updated - a.updated),
-      warnings,
-      journals: roots
-        .map(({ label, key }) => ({ label, key }))
-        .sort((a, b) => a.label.localeCompare(b.label)),
-    };
   }
-  const [, key, runId] = route.split("/");
+  return {
+    failures: failures.sort((a, b) => b.updated - a.updated),
+    warnings,
+    journals: roots
+      .map(({ label, key }) => ({ label, key }))
+      .sort((a, b) => a.label.localeCompare(b.label)),
+  };
+}
+function journalData(roots, key, runId, params) {
   const j = roots.find((j) => j.key === key);
   if (!j) throw Object.assign(new Error("Journal not found"), { status: 404 });
   const offset = Number(params.get("offset") || 0);
@@ -195,4 +190,43 @@ export async function localResearch(root, route, params) {
       },
     };
   });
+}
+
+export async function localPage(root, view, params) {
+  if (view === "previews" || view === "preview") {
+    const dir = join(root, "manual-refresh", "reports");
+    const reports = await reportList(dir);
+    const selected =
+      (view === "preview" ? params.get("report") : reports[0]) ?? null;
+    return {
+      reports,
+      selected,
+      report: selected ? await readReport(dir, reports, selected) : null,
+    };
+  }
+  const roots = await journals(root);
+  const key = params.get("journal");
+  if (view === "local-run")
+    return journalData(roots, key, params.get("run"), params);
+  const overview = journalOverview(roots);
+  if (view === "journal") {
+    overview.selected = key;
+    overview.runs = journalData(roots, key, null, params);
+  }
+  return overview;
+}
+
+// Existing resource endpoints retain their individual response shapes.
+export async function localResearch(root, route, params) {
+  if (route === "previews" || route.startsWith("previews/")) {
+    const dir = join(root, "manual-refresh", "reports");
+    const reports = await reportList(dir);
+    return route === "previews"
+      ? reports
+      : readReport(dir, reports, route.slice(9));
+  }
+  const roots = await journals(root);
+  if (route === "local") return journalOverview(roots);
+  const [, key, runId] = route.split("/");
+  return journalData(roots, key, runId, params);
 }
