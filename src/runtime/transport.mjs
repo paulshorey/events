@@ -327,7 +327,7 @@ export class Transport {
         task,
         body,
         response.url(),
-        httpDetail ? "html" : "json",
+        httpDetail || this.run.config.apiFormat === "tulane-drupal" ? "html" : "json",
       );
       try {
         // Playwright follows HTTP redirects. The effective page must still

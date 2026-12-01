@@ -1,3 +1,4 @@
+import { parseTulaneList } from "./tulane.mjs";
 // Documented public machine feeds that are not The Events Calendar REST API.
 // Each parser is deterministic and conservative: it reads only fields the
 // publisher supplies, keeps unknown fields unknown, and never expands
@@ -422,6 +423,7 @@ export function parseEventSitemap(body, url, config) {
 }
 
 export const feedParsers = {
+  "tulane-drupal": parseTulaneList,
   "gatech-rss": parseGeorgiaTech,
   "live-json": parseLiveJson,
   ics: parseIcs,

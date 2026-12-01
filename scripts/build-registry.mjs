@@ -768,6 +768,41 @@ configs.push({
   },
   script: "scrapers/url-100.mjs",
 });
+configs.push({
+  id: "url-102",
+  url: "https://events.tulane.edu/",
+  sourceKey: "events.tulane.edu",
+  rateKey: "events.tulane.edu",
+  group: "New Orleans",
+  origin: "university-calendar-research",
+  cityMarket: "New Orleans",
+  timeZone: "America/Chicago",
+  categoryHints: [],
+  enabled: false,
+  intervalHours: 24,
+  adapter: "structured",
+  apiFormat: "tulane-drupal",
+  defaultTransport: "api",
+  detailTransport: "http",
+  entrypoints: [{
+    kind: "api",
+    url: "https://events.tulane.edu/?field_smart_date_value_1%5Bmin%5D={asOf}&field_smart_date_value_1%5Bmax%5D={asOf}",
+  }],
+  coverage: "verified-list",
+  scopeBasis: "all pages of the public Upcoming Events Drupal calendar filtered to the single requested as-of day, including campus-audience listings",
+  role: "university calendar",
+  maxDepth: 1,
+  allowedHosts: ["events.tulane.edu"],
+  defaultMaxPages: 80,
+  defaultMaxRuntimeMs: 360000,
+  quality: {
+    scope: "tulane-drupal-day-v1",
+    minRecords: 1,
+    minCoverage: { startBoundary: 1 },
+    maxRejectedRate: 0,
+  },
+  script: "scrapers/url-102.mjs",
+});
 // Entries maintained directly in sources/registry.json (ordinary parser repairs,
 // validation contracts) are pinned verbatim so regeneration cannot revert them.
 // Refresh with `npm run registry:pin` after editing sources/registry.json.

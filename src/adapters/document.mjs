@@ -1,3 +1,4 @@
+import { parseTulaneDetail } from "./tulane.mjs";
 import { load } from "cheerio";
 import { inspectedAdapters, parseInspected } from "./inspected.mjs";
 import { parsePlazaExpo } from "./plaza-expo.mjs";
@@ -71,6 +72,8 @@ export function parseDocument({
   task = { depth: 0, kind: "listing", meta: {} },
   interaction,
 }) {
+  if (task.kind === "detail" && config.apiFormat === "tulane-drupal")
+    return parseTulaneDetail(html, url, config, task);
   if (task.kind === "detail") return parseDetail({ html, url, config });
   if (config.adapter === "plaza-expo") return parsePlazaExpo(html, url, config);
   if (config.adapter === "cityguide")
