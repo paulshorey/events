@@ -65,8 +65,16 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
     );
     for (const [i, hash] of hashes.entries())
       await db.query(
-        "INSERT INTO run_pages(run_id,page_id,url,kind,depth,state,tries,meta,content_hash) VALUES($1,$2,$3,'listing',0,'done',1,'{}',$4)",
-        [id, i + 1, `https://example.org/p/${i}`, hash],
+        "INSERT INTO run_pages(run_id,page_id,url,kind,depth,state,tries,meta,content_hash,result) VALUES($1,$2,$3,'listing',0,'done',1,'{}',$4,$5)",
+        [
+          id,
+          i + 1,
+          `https://example.org/p/${i}`,
+          hash,
+          i === 1
+            ? { acquisition: { url: "https://example.org/detail" } }
+            : null,
+        ],
       );
     for (const row of rows)
       await db.query(
@@ -86,7 +94,10 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
   await run(events[0], "2026-11-29", "partial", []);
   assert.equal((await feed())[0].claims[0].run, first);
   const revised = await run(events[0], "2026-11-30", "complete", [
-    claim("m", "2026-12-03", { warnings: ["source_marks_event_canceled"] }),
+    claim("m", "2026-12-03", {
+      warnings: ["source_marks_event_canceled"],
+      startLocal: "2026-12-03T10:00:00-05:00",
+    }),
     claim("new", "2026-12-03"),
     claim("sessions", "2026-12-04"),
     claim("virtual", "2026-12-04", { location: { streetAddress: "Virtual" } }),
@@ -95,7 +106,10 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
     }),
   ]);
   const second = await run(events[1], "2026-12-01", "complete", [
-    claim("alias", "2026-12-03"),
+    claim("alias", "2026-12-03", {
+      startLocal: "2026-12-03T11:00:00",
+      timeZoneLabel: "Eastern",
+    }),
     claim("different", "2026-12-03"),
   ]);
   await db.query(
@@ -126,7 +140,10 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
   assert.ok(
     rows.some(
       (r) =>
-        r.title === "Detail title" && r.claims[0].capture_hash === hashes[1],
+        r.title === "Detail title" &&
+        r.claims[0].capture_hash === hashes[1] &&
+        r.claims[0].capture_page === "https://example.org/detail" &&
+        r.claims[0].listing_page === "https://example.org/p/0",
     ),
   );
   assert.equal(
@@ -163,6 +180,17 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
     new Set([revised, second]),
   );
   assert.equal(grouped.status, "check_publisher_status");
+  assert.equal(grouped.start_local, null);
+  assert.deepEqual(
+    grouped.claims.map(({ start_local, zone_label }) => [
+      start_local,
+      zone_label,
+    ]),
+    [
+      ["2026-12-03T11:00:00", "Eastern"],
+      ["2026-12-03T10:00:00-05:00", null],
+    ],
+  );
   await db.query(
     "UPDATE evidence_objects SET content_gzip=null WHERE content_hash=$1",
     [hashes[1]],

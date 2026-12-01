@@ -22,6 +22,8 @@ article {display:grid;grid-template-columns:8rem 1fr;gap:1.25rem;padding:1.3rem 
 h3 {margin:0 0 .5rem;font:600 1.4rem/1.25 Georgia,serif}
 p {line-height:1.45;margin:.35rem 0}
 .meta,details {font-size:.9rem;color:#41544f}
+.claim {margin:.65rem 0 .85rem;padding-left:.65rem;border-left:2px solid #cfd8d3}
+.capture {overflow-wrap:anywhere}
 a {color:#105b4e;text-underline-offset:.15em;overflow-wrap:anywhere}
 summary {cursor:pointer;width:fit-content}
 .status {font-weight:bold;color:#993e27}
@@ -65,12 +67,14 @@ function day(date) {
   if(!date)return "Date unconfirmed";
   return new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"}).format(new Date(date+"T12:00:00Z"));
 }
-function clock(value) {
+function clock(value,zone,label) {
   if(!value)return "";
-  const match=/T(\d\d):(\d\d)/.exec(value);
+  const match=/T(\d\d):(\d\d)(?::\d\d(?:\.\d+)?)?(Z|[+-]\d\d:\d\d)?$/.exec(value);
   if(!match)return "";
-  const hour=Number(match[1]);
-  return (hour%12||12)+":"+match[2]+(hour<12?" AM":" PM");
+  const [, hours, minutes, offset]=match, hour=Number(hours);
+  const time=(hour%12||12)+":"+minutes+(hour<12?" AM":" PM");
+  const zoneText=offset ? "UTC"+(offset==="Z"?"":offset) : zone||label||"time zone unconfirmed";
+  return time+" "+zoneText;
 }
 function selected(){return data.cities.find(c=>c.id===city.value)}
 function changeCity() {
@@ -79,6 +83,7 @@ function changeCity() {
   for(const [key,name] of new Map(c.events.map(r=>[r.venue_id,r.venue])))
     venue.add(new Option(name,key));
   el("heading").textContent=c.name+" events";
+  el("snapshot").textContent=day(c.from_date)+" through "+day(c.through_date)+" · Exported "+day(data.exported.slice(0,10));
   render();
 }
 function render(){
@@ -94,7 +99,7 @@ function render(){
     const article=append(list,"article"), dates=append(article,"div",null,"when");
     append(dates,"div",day(r.start_date));
     if(r.end_date&&r.end_date!==r.start_date)append(dates,"div","Through "+day(r.end_date));
-    if(r.start_local)append(dates,"p",clock(r.start_local)+" · "+(r.time_zone||"local time"),"meta");
+    if(r.start_local)append(dates,"p",clock(r.start_local,r.time_zone,r.time_zone_label),"meta");
     const body=append(article,"div");append(body,"h3",r.title);
     if(r.status!=="listed")append(body,"p",r.status==="cancellation_reported"?"Cancellation reported":"Publishers disagree on status","status");
     const place=append(body,"p");link(place,r.venue,r.venue_reference);
@@ -102,16 +107,32 @@ function render(){
     append(body,"p","Last verified "+day(new Date(r.last_verified_at).toISOString().slice(0,10))+" (UTC)","meta");
     const details=append(body,"details");append(details,"summary","Publisher details");
     for(const c of r.claims){
-      const p=append(details,"p");link(p,c.publisher,c.url);
-      p.append(" · "+day(c.start_date)+(c.end_date&&c.end_date!==c.start_date?" – "+day(c.end_date):""));
+      const claim=append(details,"div",null,"claim");
+      const p=append(claim,"p",c.publisher);
+      if(c.title&&c.title!==r.title)p.append(" · "+c.title);
       if(c.cancellation_claim)p.append(" · Cancellation reported");
+      if(c.url){p.append(" · ");link(p,"Event link",c.url);}
+      const startTime=clock(c.start_local,c.zone,c.zone_label), endTime=clock(c.end_local,c.zone,c.zone_label);
+      const startDate=day(c.start_date)+(startTime?" at "+startTime:"");
+      const endDate=c.end_date&&(c.end_date!==c.start_date||endTime)
+        ? " through "+day(c.end_date)+(endTime?" at "+endTime:"") : "";
+      append(claim,"p",startDate+endDate);
+      if(c.verified_at)append(claim,"p","Verified "+day(new Date(c.verified_at).toISOString().slice(0,10))+" (UTC)");
+      if(c.listing_page&&c.listing_hash){
+        const listing=append(claim,"p",null,"capture");link(listing,"Listing source",c.listing_page);
+        listing.append(" · SHA-256 "+c.listing_hash);
+      }
+      if(c.capture_page&&c.capture_hash&&c.projection!=="listing"){
+        const capture=append(claim,"p",null,"capture");link(capture,"Detail source",c.capture_page);
+        capture.append(" · SHA-256 "+c.capture_hash);
+      }
+      if(c.edition_reference)link(append(claim,"p"),"Edition review",c.edition_reference);
     }
   }
 }
 for(const c of data.cities)city.add(new Option(c.name,c.id));
 city.addEventListener("change",changeCity);
 for(const id of ["venue","from","through","cancelled"])el(id).addEventListener("input",render);
-el("snapshot").textContent="90-day discovery catalogue · Snapshot "+day(data.exported.slice(0,10));
 if(data.cities.length)changeCity();else el("count").textContent="No cities available.";
 </script>
 </html>

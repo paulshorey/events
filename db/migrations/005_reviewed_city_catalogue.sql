@@ -33,7 +33,11 @@ INSERT INTO catalogue_venues VALUES
  ('palmer-street-workshop','boston-ma-us','7 Palmer Street','7 Palmer Street','https://www.boston.gov/calendar/digital-literacy-workshop'),
  ('codman-square-library','boston-ma-us','Codman Square Branch Library','690 Washington Street','https://www.bpl.org/locations/codman-square/'),
  ('paul-revere-house','boston-ma-us','The Paul Revere House','19 North Square','https://www.paulreverehouse.org/hours-prices/'),
- ('houston-city-hall','houston-tx-us','Houston City Hall','901 Bagby','https://www.houstontx.gov/mayor/map');
+ ('houston-city-hall','houston-tx-us','Houston City Hall','901 Bagby','https://www.houstontx.gov/mayor/map'),
+ ('wortham-theater-center','houston-tx-us','Wortham Theater Center','501 Texas Avenue','https://www.houstonfirst.com/static/media/uploads/attachments/operations_and_maintenance_services_rfp_%28083120%29.pdf#page=7'),
+ ('jones-hall','houston-tx-us','Jones Hall for the Performing Arts','615 Louisiana Street','https://www.houstonfirst.com/static/media/uploads/attachments/operations_and_maintenance_services_rfp_%28083120%29.pdf#page=7'),
+ ('hobby-center','houston-tx-us','The Hobby Center for the Performing Arts','800 Bagby Street','https://www.thehobbycenter.org/contact/'),
+ ('houston-toyota-center','houston-tx-us','Toyota Center','1510 Polk Street','https://www.toyotacenter.com/venues/detail/venue-main-name');
 INSERT INTO catalogue_venue_aliases VALUES
  ('url-054','boston.gov','{"region":"MA","country":"United States","locality":"Jamaica Plain","postalCode":"02130","streetAddress":"Boston Public Library - Jamaica Plain Branch 30 South Street","formattedAddress":"Boston Public Library - Jamaica Plain Branch 30 South Street"}','jamaica-plain-library'),
  ('url-054','boston.gov','{"region":"MA","country":"United States","locality":"Roxbury","postalCode":"02119","streetAddress":"7 palmer street","formattedAddress":"7 palmer street"}','palmer-street-workshop'),
@@ -42,7 +46,11 @@ INSERT INTO catalogue_venue_aliases VALUES
  ('url-054','boston.gov','{"streetAddress":"Boston Public Library - Codman Square Branch 690 Washington Street","formattedAddress":"Boston Public Library - Codman Square Branch 690 Washington Street","locality":"Dorchester","region":"MA","country":"United States","postalCode":"02124"}','codman-square-library'),
  ('url-099','paulreverehouse.org','{"venue":"The Paul Revere House","streetAddress":"19 N Square","formattedAddress":"19 N Square","locality":"Boston","region":"MA","postalCode":"02113"}','paul-revere-house'),
  ('url-045','houstontx.gov','{"venue":"City Hall","formattedAddress":"City Hall, 901 Bagby"}','houston-city-hall'),
- ('url-045','houstontx.gov','{"venue":"City Hall","formattedAddress":"City Hall, 901 Bagby – https://goo.gl/maps/ENCqL9kwZXw1JS6d6"}','houston-city-hall');
+ ('url-045','houstontx.gov','{"venue":"City Hall","formattedAddress":"City Hall, 901 Bagby – https://goo.gl/maps/ENCqL9kwZXw1JS6d6"}','houston-city-hall'),
+ ('url-045','houstontx.gov','{"venue":"Wortham Center","formattedAddress":"Wortham Center, 501 Texas Avenue"}','wortham-theater-center'),
+ ('url-045','houstontx.gov','{"venue":"Jones Hall","formattedAddress":"Jones Hall, 615 Louisiana"}','jones-hall'),
+ ('url-045','houstontx.gov','{"venue":"Hobby Center","formattedAddress":"Hobby Center, 800 Bagby Street"}','hobby-center'),
+ ('url-045','houstontx.gov','{"venue":"Toyota Center","formattedAddress":"Toyota Center, 1510 Polk Street"}','houston-toyota-center');
 
 CREATE VIEW catalogue_claims AS
 WITH latest AS (
@@ -54,9 +62,10 @@ WITH latest AS (
   ORDER BY r.collection_id,r.journal_updated_at DESC,r.created_at DESC,r.id DESC
 ), projected AS (
   SELECT l.*, r.record_key,r.listing_key,r.projection,r.payload, p.content_hash AS listing_hash,
-         p.url AS listing_page,
+         coalesce(p.result->'acquisition'->>'url',p.url) AS listing_page,
          CASE WHEN r.projection='listing' THEN p.content_hash ELSE dp.content_hash END AS capture_hash,
-         CASE WHEN r.projection='listing' THEN p.url ELSE dp.url END AS capture_page
+         CASE WHEN r.projection='listing' THEN coalesce(p.result->'acquisition'->>'url',p.url)
+              ELSE coalesce(dp.result->'acquisition'->>'url',dp.url) END AS capture_page
   FROM latest l JOIN run_records r ON r.run_id=l.id AND r.collection_id=l.collection_id
   JOIN source_observations o ON o.run_id=l.id AND o.record_key=r.listing_key
   JOIN run_pages p ON p.run_id=l.id AND p.page_id=o.page_id
@@ -74,16 +83,24 @@ SELECT p.collection_id,p.publisher,p.id AS run_id,p.record_key,p.listing_key,p.p
        p.payload->>'title' AS title,p.payload->>'url' AS event_url,p.payload->'location' AS source_location,
        (p.payload->>'startDate')::date AS start_date,(p.payload->>'endDate')::date AS end_date,
        p.payload->>'startLocal' AS start_local,p.payload->>'endLocal' AS end_local,
-       p.payload->>'timeZone' AS time_zone,p.payload->'dateTimePrecision' AS precision,
+       p.payload->>'timeZone' AS time_zone,p.payload->>'timeZoneLabel' AS time_zone_label,
+       p.payload->'dateTimePrecision' AS precision,
        (coalesce(p.payload->'warnings' ? 'source_marks_event_canceled',false)
          OR (p.publisher='boston.gov' AND coalesce(p.payload->>'title','') ILIKE 'Canceled: %')) AS cancellation_claim,
        v.city_id,v.id AS venue_id,v.name AS venue,v.street_address,v.reference_url,
        CASE WHEN NOT EXISTS (SELECT 1 FROM evidence_objects e WHERE e.content_hash=p.capture_hash AND e.content_gzip IS NOT NULL)
                   OR NOT EXISTS (SELECT 1 FROM evidence_objects e WHERE e.content_hash=p.listing_hash AND e.content_gzip IS NOT NULL)
                  THEN 'missing_capture'
-            WHEN v.id IS NOT NULL THEN 'reviewed_venue'
+            WHEN (p.collection_id,p.publisher)=('url-054','boston.gov')
+                 AND upper(trim(p.payload->'location'->>'streetAddress'))='BY PHONE ONLY'
+                 THEN 'remote_without_city_evidence'
             WHEN upper(trim(p.payload->'location'->>'locality'))='VIA ZOOM'
-                 OR upper(trim(p.payload->'location'->>'streetAddress'))='VIRTUAL' THEN 'online_without_city_evidence'
+                 OR upper(trim(p.payload->'location'->>'streetAddress'))='VIRTUAL'
+                 OR (p.payload->>'location' IS NULL AND p.payload->'warnings' ? 'virtual_location_present')
+                 OR ((p.collection_id,p.publisher)=('url-054','boston.gov') AND
+                     upper(trim(p.payload->'location'->>'streetAddress')) IN ('ZOOM','ONLINE','VIRTUAL VISIT BIT.LY/BPLWESTEND'))
+                 THEN 'online_without_city_evidence'
+            WHEN v.id IS NOT NULL THEN 'reviewed_venue'
             WHEN p.payload->'location'->>'locality' IS NULL THEN 'unresolved_locality'
             ELSE 'unreviewed_venue' END AS resolution,
        CASE WHEN m.edition_key IS NULL THEN jsonb_build_array(p.publisher,p.collection_id,p.record_key)

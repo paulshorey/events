@@ -8,7 +8,7 @@ npm run --silent preview:cities -- --from-date 2026-12-01
 
 The [city query](../db/queries/city_occurrences.sql) reads the most recent delivered, complete, quality-passing, default-access snapshot for each participating scope. Each row links to publisher claims, the listing and projected capture hashes, and the venue review reference. The preview shows source links and verification dates. Its initial view hides explicit cancellations. It includes factual listing fields. Reuse of images and editorial material still needs publisher-specific review.
 
-The [dev migration](../db/migrations/005_reviewed_city_catalogue.sql) seeds five Boston places and Houston City Hall. A reviewed alias matches an exact location signature within its publisher and scope. A changed signature returns to review. An explicit edition mapping can combine independently supported records at the same venue. Without that review the feed retains separate occurrences. When publishers disagree, their dates and status remain visible in the claim details. Inspect exclusions for any date window with the read-only role:
+The [dev migration](../db/migrations/005_reviewed_city_catalogue.sql) seeds five venues in each city. A reviewed alias matches an exact location signature within its publisher and scope. A changed signature returns to review. An explicit edition mapping can combine independently supported records at the same venue. Without that review the feed retains separate occurrences. When publishers disagree, their dates, times and status remain visible in the claim details. Inspect exclusions for any date window with the read-only role:
 
 ```sql
 SELECT collection_id, resolution, count(*)
@@ -18,9 +18,13 @@ WHERE start_date < DATE '2026-12-01' + 90
 GROUP BY collection_id,resolution ORDER BY collection_id,resolution;
 ```
 
-On December 1 the Boston audit found online events with a Boston mailing address and recurring digital literacy workshops whose publisher explicitly prefixed their titles with “Canceled”. The venue rules and status display cover both cases. The Paul Revere House supplies an independent Boston calendar. Houston City Hall tests the same query and preview with an iCalendar publisher. [Boston workshop](https://content.boston.gov/calendar/digital-literacy-workshop-1) · [Paul Revere House calendar](https://www.paulreverehouse.org/events/list/) · [Houston City Hall](https://www.houstontx.gov/mayor/map)
+On December 1 the Boston audit found online events with a Boston mailing address and recurring digital literacy workshops whose publisher explicitly prefixed their titles with “Canceled”. The venue rules and status display cover both cases. The Paul Revere House supplies an independent Boston calendar. Houston's iCalendar feed tests the same query and preview with five reviewed venue addresses. [Boston workshop](https://content.boston.gov/calendar/digital-literacy-workshop-1) · [Paul Revere House calendar](https://www.paulreverehouse.org/events/list/) · [Houston City Hall](https://www.houstontx.gov/mayor/map)
+
+The December 1, 2026 read-only audit covered 90 calendar days through February 28, 2027. It found 24 listed Boston occurrences, 38 with explicit cancellations and 30 listed Houston occurrences. The three participating scopes also held 44 Boston online and two phone-only claims without city evidence, 8 Boston and 5 Houston claims with unresolved locality, and 36 Boston claims awaiting venue review. All claims evaluated in the window had capture bytes in development. Eight claims sampled across the initial review groups matched their publisher capture and stored capture hash.
 
 Helsinki Linked Events remains a first-party lead. Its default access check redirected from api.hel.fi/robots.txt to dev.hel.fi, which refused the connection. Retry the robots check when the upstream host recovers, then test event and place identity and paging in a bounded probe. The dataset's CC BY 4.0 description has exceptions for images. [Publisher dataset](https://avoindata.suomi.fi/data/en_GB/dataset/linked-events-tapahtumarajapinta)
+
+The [next-market research queue](next_market_sources.md) records the first bounded probes for Atlanta, Denver and New Orleans.
 
 ## Worker recovery and delivery
 

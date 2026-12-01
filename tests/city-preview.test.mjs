@@ -15,6 +15,8 @@ test("local city preview filters a second city, overlapping dates and source can
     title: "Factual listing",
     start_date: "2026-12-02",
     end_date: null,
+    start_local: "2026-12-02T22:00:00Z",
+    time_zone: "America/New_York",
     status: "listed",
     venue_id: "library",
     venue: "Library",
@@ -24,8 +26,13 @@ test("local city preview filters a second city, overlapping dates and source can
     claims: [
       {
         start_date: "2026-12-02",
+        start_local: "2026-12-02T22:00:00Z",
+        verified_at: "2026-12-01T00:00:00Z",
+        zone: "America/New_York",
         publisher: "City",
         url: "https://example.org/event",
+        listing_page: "https://example.org/calendar",
+        listing_hash: "a".repeat(64),
       },
     ],
   };
@@ -35,6 +42,8 @@ test("local city preview filters a second city, overlapping dates and source can
       {
         name: "Boston",
         id: "boston",
+        from_date: "2026-12-01",
+        through_date: "2027-02-28",
         events: [
           fixture,
           {
@@ -44,11 +53,34 @@ test("local city preview filters a second city, overlapping dates and source can
           },
         ],
       },
-      { name: "Houston", id: "houston", events: [] },
+      {
+        name: "Houston",
+        id: "houston",
+        from_date: "2026-11-30",
+        through_date: "2027-02-27",
+        events: [],
+      },
     ],
   };
   await page.setContent(html.replace("<!--CATALOGUE-->", JSON.stringify(data)));
   assert.equal(await page.locator("article").count(), 1);
+  assert.match(
+    await page.locator("#snapshot").textContent(),
+    /Dec 1, 2026 through Feb 28, 2027/,
+  );
+  assert.match(await page.locator(".when").textContent(), /10:00 PM UTC/);
+  await page.getByText("Publisher details").click();
+  const publisher = page.locator(".claim");
+  assert.match(
+    await publisher.textContent(),
+    /10:00 PM UTC.*Verified Dec 1, 2026.*SHA-256/,
+  );
+  assert.equal(
+    await publisher
+      .getByRole("link", { name: "Listing source" })
+      .getAttribute("href"),
+    "https://example.org/calendar",
+  );
   await page.getByLabel("Include cancellations").check();
   assert.equal(await page.locator("article").count(), 2);
   await page.getByLabel("From", { exact: true }).fill("2026-12-03");
@@ -59,6 +91,10 @@ test("local city preview filters a second city, overlapping dates and source can
   await page.getByLabel("From", { exact: true }).fill("");
   await page.getByLabel("City", { exact: true }).selectOption("houston");
   assert.equal(await page.locator("h1").textContent(), "Houston events");
+  assert.match(
+    await page.locator("#snapshot").textContent(),
+    /Nov 30, 2026 through Feb 27, 2027/,
+  );
   assert.equal(await page.locator("#count").textContent(), "0 events");
   assert.ok(
     await page.evaluate(
