@@ -10,7 +10,7 @@ import os
 import sqlite3
 import subprocess
 import sys
-from contextlib import closing
+from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -184,13 +184,20 @@ def comparison(base, current, scope, as_of, missing):
     return {"state": "compared", **meta, **compare(base["records"], current, as_of)}
 
 
+@contextmanager
+def open_preview_journal(path):
+    # The preview holds its own lock. Let SQLite manage WAL sidecars when
+    # Apple's bundled SQLite needs them, and block writes through this connection.
+    with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=rw", uri=True)) as db:
+        db.execute("PRAGMA query_only=ON")
+        yield db
+
+
 def collect(source, directory, dev, dev_error):
     journal = directory / "journal.sqlite"
     previous = None
     if journal.exists():
-        with closing(
-            sqlite3.connect(journal.resolve().as_uri() + "?mode=ro", uri=True)
-        ) as db:
+        with open_preview_journal(journal) as db:
             previous = baseline(db, source)
     # Restrict this preview to the three qualified single-request feeds. Framework
     # handles leases, cooldowns, capture persistence, recovery and quality gates.
@@ -226,9 +233,7 @@ def collect(source, directory, dev, dev_error):
         reason=(run.get("error") or {}).get("code")
         or (run.get("result") or {}).get("stopReason"),
     )
-    with closing(
-        sqlite3.connect(journal.resolve().as_uri() + "?mode=ro", uri=True)
-    ) as db:
+    with open_preview_journal(journal) as db:
         options, revision = db.execute(
             "SELECT options,revision FROM runs WHERE id=?", (report["run"],)
         ).fetchone()

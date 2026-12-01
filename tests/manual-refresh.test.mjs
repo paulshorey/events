@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 
 test("manual comparison preserves publisher identity, changed fields, expiry and absence", () => {
   const script = `
@@ -40,5 +44,38 @@ with sqlite3.connect(':memory:') as db:
     assert base['run']=='a' and base['records']['stable']['title']=='Last verified'
 `;
   const result = spawnSync("python3", ["-c", script], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("preview reads a closed WAL journal while rejecting writes", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "events-preview-wal-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const path = join(directory, "journal.sqlite");
+  const db = new DatabaseSync(path);
+  db.exec(`PRAGMA journal_mode=WAL;
+    CREATE TABLE fixture (id INTEGER);
+    INSERT INTO fixture VALUES (1);`);
+  db.close();
+  const script = `
+import runpy
+import sqlite3
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+assert not path.with_name(path.name + '-wal').exists()
+open_journal = runpy.run_path('scripts/manual-refresh.py')['open_preview_journal']
+with open_journal(path) as journal:
+    assert journal.execute('SELECT id FROM fixture').fetchall() == [(1,)]
+    try:
+        journal.execute('INSERT INTO fixture VALUES (2)')
+    except sqlite3.OperationalError as error:
+        assert 'readonly database' in str(error)
+    else:
+        raise AssertionError('Preview journal accepted a write')
+`;
+  const result = spawnSync("python3", ["-c", script, path], {
+    encoding: "utf8",
+  });
   assert.equal(result.status, 0, result.stderr);
 });
