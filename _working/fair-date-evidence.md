@@ -10,6 +10,8 @@ Four of five rejected listings have organizer-supported event dates. Jackson Cou
 | 4621 · Freeborn County Fair, Albert Lea, MN | 2027-09-03 → 2027-08-08 | The county fair page now reads `August 3 - August 8, 2027`. The earlier search-engine copy displayed the 2026 edition. [County fair office](https://freeborncountymn.gov/490/Freeborn-County-Fair) | August 3–8, 2027 |
 | 4675 · Jackson County Fair, Jackson, MN | 2027-08-27 → 2027-07-31 | The organizer still prints `July 28-August 1, 2026`. Another header group shows `July 27 - July 31` alongside a countdown targeted to `2027-07-27`. Its displayed range lacks a year. [Fair organizer](https://www.jacksoncountyfairmn.com/) | Unresolved. Recheck once the organizer explicitly dates the 2027 range. |
 
+The Minnesota directory row for Magic of Lights links to the organizer’s Viking Lakes location page. The organizer confirms its 2026–27 season there. Which season the directory intended remains uncertain. The review retains both claims.
+
 ## Date precision
 
 Each confirmed range has calendar-day precision. Magic of Lights gives separate operating hours by weekday. The Tulsa ticket listing shows June 26 at 10 a.m. and June 27 at 5 p.m. CDT. The organizer's embedded tour feed agrees on both local dates and gives a different closing instant. Use the dates alone for the correction. The schedule page identifies the widget's artist as `1f266042-a39d-4e3a-9be3-d451b13ac1cb`. Its Tulsa tour event is `e57cd95a-197d-4cd2-9a78-786283703522`. [Organizer's tour feed](https://cdn.seated.com/api/tour/1f266042-a39d-4e3a-9be3-d451b13ac1cb?include=tour-events)
