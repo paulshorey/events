@@ -1,6 +1,8 @@
 # Framework review and next steps
 
-## Implementation plan, November 26,
+The [December 1 city catalogue roadmap](city_catalogue_roadmap.md) tracks the current implementation sequence. Earlier decisions and validation procedures follow.
+
+## Implementation plan, November 26
 
 The next milestone is a repeatable manual dev collection batch. An operator should be able to pick a publisher, explain its value, run a bounded collection, and show exactly which upcoming occurrences reached dev. Measure growth by additional publishers, geographic coverage and evidence-backed occurrences. A second URL for the same publisher can add events, but it does not add a publisher.
 

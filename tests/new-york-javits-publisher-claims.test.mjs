@@ -145,6 +145,13 @@ test("the reviewed Boat Show edition and the same-day TravMedia event remain tra
     );
     const edition = (await report()).find((r) => r.publishers === "2");
     assert.equal(edition.end_date, null);
+    if (end === "2027-01-25") {
+      const boundary = query.replace("DATE '2026-11-24'", "DATE '2027-01-25'");
+      const { rows } = await db.query(boundary);
+      assert.equal(rows.length, 1);
+      assert.deepEqual(rows[0].source_claims, edition.source_claims);
+      assert.equal(rows[0].end_date, null);
+    }
     assert.deepEqual(
       edition.source_claims.map((c) => c.end_date),
       ["2027-01-24", end],

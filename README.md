@@ -2,7 +2,25 @@
 
 A deterministic Node.js CLI framework for collecting event observations from the supplied websites. Each of the **97 supplied URLs** has a runnable Playwright entry point and a registry record. The registry also contains a supplemental venue source, the Plaza’s Downtown Christmas Expo (url-098). All entries share browser operations, parsers, validation, persistence, and repair handling. Many sources still need source-specific development; having an entry point does not mean a complete crawler has been validated.
 
-No model calls occur during extraction. AI agents or engineers improve the code using captured evidence and regression tests. The local SQLite journal remains operational storage. Terminal runs are delivered to the dev Railway PostgreSQL database as append-only source observations with their evidence (see [Deliver observations to PostgreSQL](#deliver-observations-to-postgresql)); production has no schema yet. Canonical events and normalization are not implemented. Railway hosts passive dev and production services, with all collection schedules disabled. See [.railway/README.md](.railway/README.md) for infrastructure operations and [_working/review_and_next_steps.md](_working/review_and_next_steps.md) for the review and next milestones.
+No model calls occur during extraction. AI agents or engineers improve the code using captured evidence and regression tests. The local SQLite journal remains operational storage. Terminal runs are delivered to the dev Railway PostgreSQL database as append-only source observations with their evidence (see [Deliver observations to PostgreSQL](#deliver-observations-to-postgresql)); production has no schema yet. Canonical events and normalization are not implemented. Railway hosts passive dev and production services. Registry defaults are disabled. The local Mac pilot refreshes Boston.gov and NYC Tourism from its own journal. See [.railway/README.md](.railway/README.md) for infrastructure operations and [_working/review_and_next_steps.md](_working/review_and_next_steps.md) for the review and next milestones.
+
+## Source inventory and implementation roadmap
+
+The [city catalogue roadmap](_working/city_catalogue_roadmap.md) sets the delivery order, identifies the first publishers, and defines the Boston pilot.
+
+From the primary checkout, generate the read-only JSON inventory with Python 3.9+ and the installed `~/.agents/bin/agents-sql` helper. The command selects `events-dev` and reads the local pilot journal when present.
+
+```sh
+npm run --silent report:sources -- --from-date 2026-12-01 > /tmp/events-inventory.json
+jq '.summary' /tmp/events-inventory.json
+jq '.scopes[] | select(.collection_id == "url-039")' /tmp/events-inventory.json
+```
+
+Omit `--from-date` for a 90-day window starting today in UTC. The date selects event dates. Run states, age in UTC calendar days and schedule settings reflect the time of inspection. In a worktree, pass `--journal /absolute/path/to/journal.sqlite` to read the pilot journal. A missing default journal or absent collection row yields a null schedule. An explicit unreadable journal fails the command. Enabled settings describe the journal; the launcher's latest tick shows execution.
+
+Each scope includes its latest delivered attempt, last complete run and last complete run that explicitly passed quality under default access. A missing robots flag is unknown. All upcoming counts use the last complete snapshot regardless of its access policy or quality setting. A zero indicates that no dated listing rows in that snapshot overlap the window. A null indicates that the scope has no complete snapshot. Locality and venue counts measure nonempty original listing fields.
+
+Publisher totals group by the publisher key (`sourceKey`) of the frozen configuration and count distinct extracted occurrence IDs across overlapping views. Run metadata includes the transport pacing key separately as `rate_key`. Older configurations without a publisher key fall back to that pacing key. The report lists claims without IDs separately. Enrichments, expanded sessions and cross-publisher edition matching belong to the city feed. `summary.upcoming_claims` covers current registry scopes. Publisher totals also include `summary.outside_registry_upcoming_claims`, from the scopes named in `delivered_outside_registry`. The [SQL report](db/queries/source_inventory.sql) also runs directly under the dev reporting role.
 
 ## Hosting
 
@@ -118,7 +136,7 @@ Partial runs retain their frontier. Repeating `run` after a terminal partial res
 - A ticket closes when its own evidence run completes, for example a budget-stopped run resumed with a larger budget. Claimed and probation tickets keep the two-run gate, and so does a ticket that a failed probation run reopened.
 - A hold always comes from an unclosed ticket about the source. Health names the reason and holds nothing on its own, so sources that earlier builds held for a stop or a build change (`worker_stopping`, `adapter_build_changed`) are scheduled again even though that run's health value is still recorded. `due` shows the code on `lastAttempt`.
 
-The shared journal uses SQLite WAL on **one host**. Put it on a local disk, not a network filesystem shared across machines. Run `schedule` periodically under a future process supervisor and `work` under separately supervised worker processes. `tick` combines due selection and a bounded worker pass for local testing. No persistent supervisor was installed here.
+The shared journal uses SQLite WAL on **one host**. Put it on a local disk, not a network filesystem shared across machines. The Mac pilot runs a bounded `tick` hourly under a user LaunchAgent. Its frozen release and journal are under `.artifacts/local-ingestion/`. The installed release changes independently of this checkout. For a future persistent worker host, run `schedule` periodically and supervise `work` processes independently.
 
 ```sh
 # Deliberate opt-in after validating a source. Not needed for manual collection.
