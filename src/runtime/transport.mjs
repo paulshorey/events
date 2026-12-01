@@ -17,7 +17,7 @@ export async function saveCapture(root, run, task, body, url, kind) {
   await mkdir(dir, { recursive: true });
   const extension =
     kind === "json"
-      ? ({ ics: "ics", sitemap: "xml" }[run.config?.apiFormat] ?? "json")
+      ? ({ ics: "ics", sitemap: "xml", "gatech-rss": "xml" }[run.config?.apiFormat] ?? "json")
       : "html";
   const path = `${dir}/page-${task.id}.${extension}`;
   await writeFile(path, body, { flag: "wx" });

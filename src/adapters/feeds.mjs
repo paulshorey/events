@@ -2,6 +2,7 @@
 // Each parser is deterministic and conservative: it reads only fields the
 // publisher supplies, keeps unknown fields unknown, and never expands
 // recurrence rules it has not been asked to understand.
+import { parseGeorgiaTech } from "./gatech.mjs";
 import { createHash } from "node:crypto";
 import { eventRecord, text, validDate } from "../records.mjs";
 
@@ -421,6 +422,7 @@ export function parseEventSitemap(body, url, config) {
 }
 
 export const feedParsers = {
+  "gatech-rss": parseGeorgiaTech,
   "live-json": parseLiveJson,
   ics: parseIcs,
   sitemap: parseEventSitemap,

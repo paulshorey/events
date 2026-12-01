@@ -266,7 +266,7 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
   for (const [i, opts] of [
     { receipt: false },
     { quality: "unconfigured" },
-    { ignoreRobots: true },
+    { ignoreRobots: null },
   ].entries()) {
     await run(
       events[0],

@@ -726,7 +726,8 @@ configs.push({
   detailPattern: "/event/",
   allowedHosts: ["www.paulreverehouse.org"],
   maxDepth: 0,
-  notes: "Publisher's public TEC calendar from the requested start date. The discovery pilot uses factual dates and venue claims with links back to the museum.",
+  notes:
+    "Publisher's public TEC calendar from the requested start date. The discovery pilot uses factual dates and venue claims with links back to the museum.",
   quality: {
     scope: "paul-revere-house-tec-start-date-v1",
     minRecords: 1,
@@ -734,6 +735,38 @@ configs.push({
     maxRejectedRate: 0,
   },
   script: "scrapers/url-099.mjs",
+});
+configs.push({
+  id: "url-100",
+  url: "https://calendar.gatech.edu/taxonomy/term/12/feed",
+  sourceKey: "calendar.gatech.edu",
+  rateKey: "calendar.gatech.edu",
+  group: "Atlanta",
+  origin: "university-calendar-research",
+  cityMarket: "Atlanta",
+  timeZone: "America/New_York",
+  categoryHints: [],
+  enabled: false,
+  intervalHours: 24,
+  adapter: "structured",
+  apiFormat: "gatech-rss",
+  defaultTransport: "api",
+  entrypoints: [
+    { kind: "api", url: "https://calendar.gatech.edu/taxonomy/term/12/feed" },
+  ],
+  coverage: "api-query",
+  scopeBasis:
+    "all items in the published Arts and Performance RSS document, excluding events ended before the as-of date",
+  role: "university category feed",
+  maxDepth: 0,
+  allowedHosts: ["calendar.gatech.edu"],
+  quality: {
+    scope: "gatech-arts-rss-v1",
+    minRecords: 1,
+    minCoverage: { startBoundary: 1, endBoundary: 1 },
+    maxRejectedRate: 0,
+  },
+  script: "scrapers/url-100.mjs",
 });
 // Entries maintained directly in sources/registry.json (ordinary parser repairs,
 // validation contracts) are pinned verbatim so regeneration cannot revert them.

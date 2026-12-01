@@ -354,8 +354,8 @@ test("browser recovery stops at the runtime boundary and preserves its pending t
   const url = `http://127.0.0.1:${server.address().port}/events/`;
   const config = {
     ...(await registry()).find((c) => c.id === "url-024"),
-      // The browser pagination contract is exercised; the live default is the search API.
-      defaultTransport: "browser",
+    // The browser pagination contract is exercised; the live default is the search API.
+    defaultTransport: "browser",
     url,
     allowedHosts: ["127.0.0.1"],
     sourceKey: "fixture",
@@ -483,8 +483,8 @@ test("ordinary NYC task finishes when pacing crosses the runtime boundary", asyn
   t.after(() => new Promise((resolve) => server.close(resolve)));
   const config = {
     ...(await registry()).find((c) => c.id === "url-024"),
-      // The browser pagination contract is exercised; the live default is the search API.
-      defaultTransport: "browser",
+    // The browser pagination contract is exercised; the live default is the search API.
+    defaultTransport: "browser",
     url: `http://127.0.0.1:${server.address().port}/events/`,
     allowedHosts: ["127.0.0.1"],
     sourceKey: "fixture",
@@ -563,8 +563,8 @@ for (const mode of ["fetch", "xhr", "navigation"]) {
       t.after(() => new Promise((resolve) => server.close(resolve)));
       const config = {
         ...(await registry()).find((c) => c.id === "url-024"),
-      // The browser pagination contract is exercised; the live default is the search API.
-      defaultTransport: "browser",
+        // The browser pagination contract is exercised; the live default is the search API.
+        defaultTransport: "browser",
         url: `http://127.0.0.1:${server.address().port}/events/`,
         allowedHosts: ["127.0.0.1"],
         sourceKey: "fixture",
@@ -578,7 +578,11 @@ for (const mode of ["fetch", "xhr", "navigation"]) {
       j.register([config]);
       const q = j.enqueue(
         config.id,
-        optionsFor(config, { asOf: "2026-10-16" }, "test-build"),
+        optionsFor(
+          config,
+          { asOf: "2026-10-16", ignoreRobots: false },
+          "test-build",
+        ),
       );
       const result = await work(j, {
         root: dir,
@@ -643,8 +647,8 @@ for (const mode of ["fetch", "fetch-stalled", "navigation"]) {
       t.after(() => new Promise((resolve) => server.close(resolve)));
       const config = {
         ...(await registry()).find((c) => c.id === "url-024"),
-      // The browser pagination contract is exercised; the live default is the search API.
-      defaultTransport: "browser",
+        // The browser pagination contract is exercised; the live default is the search API.
+        defaultTransport: "browser",
         url: `http://127.0.0.1:${server.address().port}/events/`,
         allowedHosts: ["127.0.0.1"],
         sourceKey: "fixture",
@@ -712,7 +716,9 @@ for (const mode of ["allowed", "denied", "denied before click"]) {
     let monthRequests = 0;
     const server = createServer((req, res) => {
       if (req.url === "/robots.txt") {
-        return res.end(`User-agent: *\n${allowed ? "Allow" : "Disallow"}: ${monthPath}`);
+        return res.end(
+          `User-agent: *\n${allowed ? "Allow" : "Disallow"}: ${monthPath}`,
+        );
       }
       if (req.url === `${monthPath}?month=2`) {
         monthRequests++;
@@ -754,7 +760,10 @@ for (const mode of ["allowed", "denied", "denied before click"]) {
       page.route = async (...args) => {
         await registerRoute(...args);
         // A background request can be intercepted while the guard is installed.
-        await page.evaluate((path) => fetch(path).catch(() => {}), `${monthPath}?month=2`);
+        await page.evaluate(
+          (path) => fetch(path).catch(() => {}),
+          `${monthPath}?month=2`,
+        );
       };
       page.unroute = async () => {
         throw new Error("Simulated failure removing the route");
@@ -769,12 +778,16 @@ for (const mode of ["allowed", "denied", "denied before click"]) {
     if (allowed) {
       const result = await second;
       assert.equal(result.status, 200);
-      assert.equal(await readFile(result.capture.path, "utf8"), '{"events":[]}');
+      assert.equal(
+        await readFile(result.capture.path, "utf8"),
+        '{"events":[]}',
+      );
       assert.equal(monthRequests, 1);
     } else {
       await assert.rejects(second, { code: "robots_disallowed" });
       assert.equal(monthRequests, 0);
-      if (mode === "denied before click") assert.equal(transport.listingPage, null);
+      if (mode === "denied before click")
+        assert.equal(transport.listingPage, null);
     }
   });
 }
@@ -963,7 +976,7 @@ test("reveal probe distinguishes unhiding rows from loading rows", async (t) => 
   assert.ok(widget.interaction.ignoredRequests >= 1);
 });
 
-test("ignoreRobots is an explicit per-run opt-out; the default still refuses disallowed paths", async (t) => {
+test("frozen strict runs enforce robots and private research skips the robots request", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "events-ignore-robots-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   let robotsHits = 0;
