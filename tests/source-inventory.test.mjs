@@ -115,7 +115,12 @@ test("source inventory keeps a failed latest attempt, an older complete snapshot
 
 test("report CLI includes undelivered registry scopes and reads only the explicitly selected journal", async (t) => {
   const home = await mkdtemp(join(tmpdir(), "events-inventory-"));
-  t.after(() => rm(home, { recursive: true, force: true }));
+  const path = join(home, "journal.sqlite");
+  const journal = new DatabaseSync(path);
+  t.after(async () => {
+    journal.close();
+    await rm(home, { recursive: true, force: true });
+  });
   const bin = join(home, ".agents", "bin");
   await mkdir(bin, { recursive: true });
   // The database contains one delivered scope absent from this registry.
@@ -129,12 +134,10 @@ printf '%s\\n' 'kind,data' 'scope,"{ ""collection_id"": ""url-outside"", ""upcom
 `,
     { mode: 0o700 },
   );
-  const path = join(home, "journal.sqlite");
-  const journal = new DatabaseSync(path);
+  // Keep the active WAL sidecars available for Apple's read-only SQLite reader.
   journal.exec(`PRAGMA journal_mode = WAL;
     CREATE TABLE collections(id TEXT,enabled INTEGER,health TEXT,config TEXT,next_due INTEGER);
     INSERT INTO collections VALUES ('url-001', 1, 'healthy', '{"intervalHours":12}', 0)`);
-  journal.close();
   const registry = JSON.parse(
     await readFile(new URL("../sources/registry.json", import.meta.url)),
   );
@@ -177,4 +180,15 @@ printf '%s\\n' 'kind,data' 'scope,"{ ""collection_id"": ""url-outside"", ""upcom
   assert.equal(absentJournal.status, 2);
   assert.equal(absentJournal.stdout, "");
   assert.match(absentJournal.stderr, /cannot read scheduler journal/);
+
+  const conflictingOptions = spawnSync(
+    "python3",
+    ["scripts/source-inventory.py", "--journal", path, "--no-journal"],
+    { env: { ...process.env, HOME: home }, encoding: "utf8" },
+  );
+  assert.equal(conflictingOptions.status, 2);
+  assert.match(
+    conflictingOptions.stderr,
+    /not allowed with argument --journal/,
+  );
 });
