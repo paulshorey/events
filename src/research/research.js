@@ -218,7 +218,7 @@ function eventHistory({ event: e, history, pagination }) {
 function runs(result) {
   title(
     "Collection runs",
-    "Inspect a stopped or partial run, including its attempts, rejected candidates and saved evidence.",
+    "Inspect delivered runs, local collection activity and saved evidence.",
   );
   form(
     scopeSelect(result.sources, result.filters.source),
@@ -226,13 +226,54 @@ function runs(result) {
       "Outcome",
       "all",
       [
-        ["", "Incomplete runs"],
         ["1", "All outcomes"],
+        ["0", "Incomplete runs"],
       ],
-      result.filters.all ? "1" : "",
+      result.filters.all ? "1" : "0",
     ),
   );
-  if (!result.rows.length) output.append(el("p", "No matching runs."));
+  const p = result.pilot;
+  if (p) {
+    output.append(
+      el("h2", "Local ingestion pilot"),
+      pairs({
+        "Last tick started": time(p.tick?.started),
+        "Last tick finished": time(p.tick?.finished),
+        "Worker exit": p.tick?.workerExit,
+        "Enqueued last tick": p.tick?.enqueued,
+        "Delivery last tick": p.tick?.delivery
+          ?.map(
+            (d) =>
+              d.error ??
+              d.delivered +
+                " delivered, " +
+                d.skipped +
+                " skipped, " +
+                d.failed +
+                " failed",
+          )
+          .join(" · "),
+        "Worker error": p.tick?.error,
+        "Enabled sources": p.enabled,
+        "Ready to enqueue": p.due?.join(", ") || (p.due ? "None" : null),
+        "Next eligible": p.next
+          ? p.next.id + " · " + time(p.next.nextDueAt)
+          : null,
+        "Terminal runs awaiting a dev receipt": p.pendingDelivery,
+        "Retained delivery error": p.lastDeliveryFailure
+          ? p.lastDeliveryFailure.stage +
+            " · " +
+            p.lastDeliveryFailure.code +
+            " · " +
+            time(p.lastDeliveryFailure.at)
+          : null,
+      }),
+    );
+    for (const warning of p.warnings) output.append(el("p", warning));
+  }
+  output.append(el("h2", "Delivered runs"));
+  if (!result.rows.length && !result.sectionError)
+    output.append(el("p", "No matching runs."));
   else
     output.append(
       table(
@@ -259,7 +300,24 @@ function inspectRun({ run: r, attempts, pages, pagination }) {
       Reason: r.code ?? r.reason,
       Message: r.message,
       "Run issues": r.issue_codes?.join(", "),
+      "Collection scope": r.scope?.basis,
+      "Terminal listing page reached": r.enumeration?.terminal,
+      "Pages completed": r.pages_done,
+      "Pages pending": r.pages_pending,
+      "Pages failed": r.pages_failed,
+      "Publisher total": r.expected_total,
+      "Publisher total matched":
+        r.expected_total == null ? null : r.enumeration?.countMatches,
       Quality: r.quality,
+      "Listing candidates observed": r.quality_metrics?.observed,
+      "Listing candidates rejected": r.quality_metrics?.rejected,
+      "Repeated listing writes": r.record_accounting?.listingDuplicates,
+      "Duplicate candidates on a page":
+        r.record_accounting?.candidateBalance?.duplicates,
+      "Cards without a matching event link":
+        r.record_accounting?.candidateBalance?.unmatchedCards,
+      "Unexplained candidate balance":
+        r.record_accounting?.candidateBalance?.unexplained,
       "Observed records": r.observations,
       "Saved listing records": r.saved_listings,
       Requests: r.requests,

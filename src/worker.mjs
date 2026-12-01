@@ -213,7 +213,9 @@ export function evaluate(journal, run, stopReason) {
   const terminal = enumerationResults.some((p) => p.terminal);
   // Some publishers report source items, each of which may expand into
   // multiple occurrence records. Page results retain their publisher IDs.
-  const sourceItemIds = enumerationResults.flatMap((p) => p.sourceItemIds ?? []);
+  const sourceItemIds = enumerationResults.flatMap(
+    (p) => p.sourceItemIds ?? [],
+  );
   const countsSourceItems =
     enumerationResults.length > 0 &&
     enumerationResults.every((p) => Array.isArray(p.sourceItemIds));
@@ -270,6 +272,33 @@ export function evaluate(journal, run, stopReason) {
       countMatches,
     },
     quality,
+    recordAccounting: {
+      // A listing can expand into multiple normalized occurrences on a detail page.
+      // Only sum candidate balances for parsers with an explicit counting unit.
+      listingDuplicates:
+        results.length && results.every((p) => p.listingWrites)
+          ? results.reduce((n, p) => n + p.listingWrites.duplicates, 0)
+          : null,
+      candidateBalance:
+        enumerationResults.length &&
+        enumerationResults.every((p) => p.candidateAccounting)
+          ? Object.fromEntries(
+              [
+                "observed",
+                "rejected",
+                "unmatchedCards",
+                "duplicates",
+                "unexplained",
+              ].map((k) => [
+                k,
+                enumerationResults.reduce(
+                  (n, p) => n + p.candidateAccounting[k],
+                  0,
+                ),
+              ]),
+            )
+          : null,
+    },
     scope: {
       entrypoints: run.config.entrypoints ?? [run.config.url],
       asOf: run.options.asOf,

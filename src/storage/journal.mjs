@@ -642,12 +642,17 @@ export class Journal {
           .prepare("UPDATE runs SET expected_total=? WHERE id=?")
           .run(result.expectedTotal, id);
       }
+      const insert = this.db.prepare(
+        "INSERT INTO observations(run_id,record_key,payload,page_id) VALUES(?,?,?,?) ON CONFLICT(run_id,record_key) DO NOTHING",
+      );
+      let inserted = 0;
       for (const record of result.records)
-        this.db
-          .prepare(
-            "INSERT INTO observations(run_id,record_key,payload,page_id) VALUES(?,?,?,?) ON CONFLICT(run_id,record_key) DO NOTHING",
-          )
-          .run(id, record.sourceRecordId, JSON.stringify(record), page.id);
+        inserted += insert.run(
+          id,
+          record.sourceRecordId,
+          JSON.stringify(record),
+          page.id,
+        ).changes;
       for (const record of result.enrichments ?? []) {
         if (!page.meta.enrichRecordIds?.includes(record.sourceRecordId))
           throw new Error(
@@ -700,6 +705,11 @@ export class Journal {
           fp,
           JSON.stringify({
             ...result,
+            listingWrites: {
+              emitted: result.records.length,
+              inserted,
+              duplicates: result.records.length - inserted,
+            },
             records: undefined,
             enrichments: undefined,
             expansions: undefined,

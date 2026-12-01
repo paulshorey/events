@@ -24,8 +24,11 @@ filters and pagination. This command follows the shared URL to its JSON response
 curl -sSL --fail-with-body -H 'Accept: application/json' 'http://localhost:4700/?tab=runs&all=1'
 ```
 
-- **Recent collection runs.** `?tab=runs&all=1` includes all delivered outcomes.
-  `?tab=runs` defaults to incomplete runs.
+- **Recent collection runs.** `?tab=runs` includes all delivered outcomes and the local pilot's last tick,
+  eligibility and pending development receipts. Use `?tab=runs&all=0` for incomplete runs.
+  A tick that enqueued zero may have found no eligible sources. Inspect the next eligible time.
+  An unavailable receipt count is unknown. Compare page coverage, rejected candidates, saved
+  observations and receipts on the run page before choosing a parser or delivery repair.
 - **Troubleshooting.** Open `?tab=runs&run=RUN_UUID` for the stop reason, saved
   listing count, attempts, problem pages, capture hashes and available replay
   commands. Use `?tab=local` for delivery failures before a receipt, then select

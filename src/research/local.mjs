@@ -159,10 +159,21 @@ function journalData(roots, key, runId, params) {
       json_extract(error,'$.code') AS code,json_extract(error,'$.message') AS message, json_extract(error,'$.capture.hash') AS capture_hash,json_extract(options,'$.buildId') AS build_id,requests,
       json_extract(result,'$.stopReason') AS reason,json_extract(result,'$.observedRecords') AS observations,
       (SELECT count(*) FROM observations WHERE run_id=r.id) AS saved_listings,
+      json_extract(result,'$.recordAccounting') AS record_accounting,json_extract(result,'$.scope') AS scope,
+      json_extract(result,'$.quality.metrics') AS quality_metrics,json_extract(result,'$.enumeration') AS enumeration,
+      json_extract(result,'$.expectedTotal') AS expected_total,json_extract(result,'$.pagesDone') AS pages_done,
+      json_extract(result,'$.pendingPages') AS pages_pending,json_extract(result,'$.failedPages') AS pages_failed,
       json_extract(result,'$.quality.status') AS quality,updated AS journal_updated_at,created AS created_at FROM runs r WHERE id=?`,
       )
       .get(runId);
     if (!run) throw Object.assign(new Error("Run not found"), { status: 404 });
+    for (const key of [
+      "record_accounting",
+      "quality_metrics",
+      "enumeration",
+      "scope",
+    ])
+      run[key] = run[key] ? JSON.parse(run[key]) : null;
     run.journal = ".artifacts/" + j.label;
     const attempts = db
       .prepare(
@@ -210,10 +221,14 @@ export async function localPage(root, view, params) {
     if (selected) {
       try {
         const report = await readReport(dir, reports, selected);
-        if (!Array.isArray(report.sources)) throw new Error("Invalid report data");
+        if (!Array.isArray(report.sources))
+          throw new Error("Invalid report data");
         page.report = report;
       } catch (error) {
-        page.sectionError = partialReadError(error, "Saved preview unavailable");
+        page.sectionError = partialReadError(
+          error,
+          "Saved preview unavailable",
+        );
       }
     }
     return page;
@@ -228,7 +243,10 @@ export async function localPage(root, view, params) {
     try {
       overview.runs = journalData(roots, key, null, params);
     } catch (error) {
-      overview.sectionError = partialReadError(error, "Journal runs unavailable");
+      overview.sectionError = partialReadError(
+        error,
+        "Journal runs unavailable",
+      );
     }
   }
   return overview;

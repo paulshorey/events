@@ -19,7 +19,9 @@ function prefersJson(accept = "") {
     if (value >= 0 && value <= 1)
       quality.set(type, Math.max(quality.get(type) ?? 0, value));
   }
-  return (quality.get("application/json") ?? 0) > (quality.get("text/html") ?? 0);
+  return (
+    (quality.get("application/json") ?? 0) > (quality.get("text/html") ?? 0)
+  );
 }
 
 export function researchHandler({
@@ -27,8 +29,8 @@ export function researchHandler({
   poolFactory = devPool,
 } = {}) {
   let pool;
-  const query = (route, params) =>
-    queryResearch((pool ??= poolFactory()), route, params);
+  const db = () => (pool ??= poolFactory());
+  const query = (route, params) => queryResearch(db(), route, params);
   async function handle(url, request, response) {
     const asset = assets.get(url.pathname);
     const pageApi = url.pathname.startsWith("/api/pages/");
@@ -66,6 +68,7 @@ export function researchHandler({
           url.searchParams,
           query,
           root,
+          db,
         );
         if (page.sectionError) response.statusCode = page.sectionError.status;
         body = JSON.stringify(page);
