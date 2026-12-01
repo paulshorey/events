@@ -38,6 +38,9 @@ curl -sSL --fail-with-body -H 'Accept: application/json' 'http://localhost:4700/
   listing count, attempts, problem pages, capture hashes and available replay
   commands. Use `?tab=local` for delivery failures before a receipt, then select
   a journal to see its runs.
+- **Organizer date reviews.** On a delivered run, expand a rejected page or inspect
+  `pages.rows[].organizer_reviews`. The original range, reviewed range (null when unresolved),
+  observation time, URL and both evidence hashes identify the claims. [Operator workflow](_working/research-followups.md).
 - **Recent event arrivals.** `?recent=1` shows records first ingested in the past
   24 hours. Follow `pagination.next` with the same Accept header to continue a list.
 

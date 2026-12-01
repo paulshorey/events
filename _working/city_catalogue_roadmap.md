@@ -2,6 +2,8 @@
 
 The first product milestone is a 90-day Boston feed in development. Each occurrence needs a source-supported date, a defensible connection to Boston, a source link, and a last verification time. A reader should be able to follow the evidence behind a venue match or a changed date. Use the same contract for the next city after the Boston pilot has handled real refreshes.
 
+The [organizer and university follow-up plan](research-followups.md) tracks corrections, Tulane busy-day coverage, and Chicago occurrence quality.
+
 ## 1. Measure the starting inventory
 
 The first implementation delivers the [source report](../db/queries/source_inventory.sql), its [registry and scheduler join](../scripts/source-inventory.py), and the Javits date-window regression fix. Run the command in the [README](../README.md#source-inventory-and-implementation-roadmap) before selecting each batch. Keep the dated output with the campaign evidence so later deliveries can be compared against the same event window.

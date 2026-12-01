@@ -411,7 +411,15 @@ function inspectRun({ run: r, attempts, pages, pagination, review }) {
     const archived = (value) =>
       value == null ? "Unknown" : value ? "Yes" : "Metadata only";
     const entry = details(
-      "Page " + p.page_id + " · " + p.kind + " · " + (p.code ?? p.state),
+      "Page " +
+        p.page_id +
+        " · " +
+        p.kind +
+        " · " +
+        (p.code ?? p.state) +
+        (p.organizer_reviews?.length
+          ? " · " + p.organizer_reviews.length + " organizer date review(s)"
+          : ""),
       pairs({
         URL: p.url,
         Tries: p.tries,
@@ -439,6 +447,25 @@ function inspectRun({ run: r, attempts, pages, pagination, review }) {
           ),
         ),
       );
+    for (const claim of p.organizer_reviews ?? []) {
+      const organizer = el("a", claim.organizer_url);
+      organizer.href = claim.organizer_url;
+      entry.append(
+        el("h3", claim.title + " · " + claim.source_item_id),
+        pairs({
+          "Publisher date range":
+            claim.original_start + " – " + claim.original_end,
+          "Organizer date review": claim.reviewed_start
+            ? claim.reviewed_start + " – " + claim.reviewed_end
+            : "Unresolved",
+          "Organizer evidence": organizer,
+          Observed: time(claim.observed_at),
+          "Date evidence": claim.excerpt,
+          "Review basis": claim.basis,
+          "Organizer capture": claim.organizer_hash,
+        }),
+      );
+    }
     if (p.replay) entry.append(el("pre", p.replay));
     entry.open = pages.rows.length === 1;
     output.append(entry);

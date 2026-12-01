@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
 import pg from "pg";
+import { importDateReviews } from "../src/organizer-date-reviews.mjs";
 import { disposableDatabase } from "./helpers/postgres.mjs";
 import { createService } from "../src/server.mjs";
 import { Journal } from "../src/storage/journal.mjs";
@@ -55,7 +56,26 @@ test("every dashboard view renders exactly its advertised JSON response", async 
       {
         records: [...records, records[0]],
         excluded: [{ id: "7", reason: "out_of_scope" }],
-        issues: [{ code: "fixture_issue" }],
+        issues: [
+          { code: "fixture_issue" },
+          {
+            code: "records_require_parse_review",
+            examples: [
+              {
+                sourceItemId: "fair-A",
+                reason: "end_before_start",
+                startDate: "2027-08-01",
+                endDate: "2027-07-30",
+              },
+              {
+                sourceItemId: "fair-B",
+                reason: "end_before_start",
+                startDate: "2027-09-01",
+                endDate: "2027-07-10",
+              },
+            ],
+          },
+        ],
         rejected: 1,
         nextRequests: [
           { kind: "listing", url: config.url + "continued", depth: 0 },
@@ -91,6 +111,69 @@ test("every dashboard view renders exactly its advertised JSON response", async 
     journal.close();
   }
   await deliver({ url, roots: [dir], applyMigrations: true });
+  const organizerBody = "<h1>Example Fair</h1><p>July <b>27</b> – 30, 2027</p>";
+  await writeFile(join(root, "organizer.html"), organizerBody);
+  const claim = {
+    sourceItemId: "fair-A",
+    title: "Example Fair",
+    url: "https://organizer.test/schedule",
+    observedAt: "2026-12-01T21:00:00Z",
+    file: "organizer.html",
+    sha256: createHash("sha256").update(organizerBody).digest("hex"),
+    excerpt: "July 27 – 30, 2027",
+    basis: "Fair board schedule for the named edition",
+    startDate: "2027-07-27",
+    endDate: "2027-07-30",
+  };
+  const client = new pg.Client(clientConfig(url));
+  await client.connect();
+  try {
+    const review = (entries, apply) =>
+      importDateReviews(client, { runId, directory: root, entries, apply });
+    assert.equal((await review([claim], false))[0].action, "would_insert");
+    await assert.rejects(
+      review([claim, { ...claim, sourceItemId: "unknown" }], true),
+      /one archived/,
+    );
+    assert.equal(
+      (
+        await client.query(
+          "SELECT count(*)::int AS n FROM organizer_date_reviews",
+        )
+      ).rows[0].n,
+      0,
+    );
+    await assert.rejects(
+      review([{ ...claim, sha256: "bad" }], true),
+      /hash mismatch/,
+    );
+    await assert.rejects(
+      review([{ ...claim, excerpt: "Invented month" }], true),
+      /excerpt absent/,
+    );
+    const unresolved = {
+      ...claim,
+      sourceItemId: "fair-B",
+      title: "Unconfirmed fair",
+      startDate: null,
+      endDate: null,
+      basis: "No dates for this edition.",
+    };
+    assert.deepEqual(
+      (await review([claim, unresolved], true)).map((r) => r.action),
+      ["inserted", "inserted"],
+    );
+    assert.deepEqual(
+      (await review([claim, unresolved], true)).map((r) => r.action),
+      ["existing", "existing"],
+    );
+    await assert.rejects(
+      review([{ ...claim, startDate: "2027-07-28" }], true),
+      /Conflicting review/,
+    );
+  } finally {
+    await client.end();
+  }
   const reports = join(root, "manual-refresh", "reports");
   const report = "2026-12-01T123456Z-abcd1234";
   await mkdir(reports);
@@ -190,7 +273,7 @@ test("every dashboard view renders exactly its advertised JSON response", async 
     "collection",
     "Page failures and extraction issues",
   );
-  await page.getByText("Page 1 · listing · done", { exact: true }).click();
+  await page.getByText(/^Page 1 · listing · done/).click();
   await page.getByText("fixture_issue", { exact: true }).waitFor();
   assert.equal(Number(collected.run.saved_listings), 42);
   assert.deepEqual(
@@ -199,6 +282,17 @@ test("every dashboard view renders exactly its advertised JSON response", async 
   );
   assert.ok(collected.review[0].event_id);
   assert.equal(collected.pages.rows[0].exclusions[0].reason, "out_of_scope");
+  const reviews = collected.pages.rows[0].organizer_reviews;
+  assert.equal(reviews.length, 2);
+  assert.equal(
+    reviews.find((r) => r.source_item_id === "fair-A").reviewed_start,
+    "2027-07-27",
+  );
+  assert.equal(
+    reviews.find((r) => r.source_item_id === "fair-B").reviewed_start,
+    null,
+  );
+  await page.getByText("2027-07-27 – 2027-07-30", { exact: true }).waitFor();
   assert.deepEqual(collected.pages.rows[1].exclusions, {
     privatePlaceholders: 3,
   });
