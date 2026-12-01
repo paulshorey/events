@@ -37,6 +37,14 @@ function page(n) {
 }
 const parse = (data, endpoint = url) =>
   parseApi(JSON.stringify(data), endpoint, config, {});
+test("Denver defaults the query date to the publisher's local day", (t) => {
+  t.mock.timers.enable({
+    apis: ["Date"],
+    now: new Date("2026-12-01T06:30:00Z"),
+  });
+  assert.equal(config.timeZone, "America/Denver");
+  assert.equal(optionsFor(config, {}).asOf, "2026-11-30");
+});
 test("Denver seeds the bounded query and conserves source identities across pages and exclusions", () => {
   const journal = new Journal(":memory:");
   try {

@@ -28,6 +28,8 @@ The [Paul Revere House calendar](https://www.paulreverehouse.org/events/list/) s
 
 **Helsinki access hold.** The [city's production endpoint](https://github.com/City-of-Helsinki/palvelutarjotin) redirects its robots request from api.hel.fi to dev.hel.fi. That HTTPS connection returned `ECONNREFUSED` during qualification. A second client independently reproduced the redirect and refusal. The [official dataset catalogue](https://avoindata.suomi.fi/data/en_GB/dataset/linked-events-tapahtumarajapinta) identifies CC BY 4.0 and image-specific restrictions. Recheck default access or a publisher-documented replacement before registering live data.
 
+The [December 1 collection follow-up](2026-12-01-collection-feedback.md) records the Denver and Tulane qualifications alongside Network.Vegas, San Diego, and Countyfairgrounds.
+
 ## 3. Build the Boston feed in dev
 
 Audit Boston.gov using the pilot's existing captures and start the search for an independent Boston calendar while the three-publisher batch runs.

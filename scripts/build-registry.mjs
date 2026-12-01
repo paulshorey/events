@@ -776,6 +776,7 @@ configs.push({
   group: "Denver",
   origin: "university-calendar-research",
   cityMarket: "Denver",
+  timeZone: "America/Denver",
   categoryHints: [],
   enabled: false,
   intervalHours: 24,
