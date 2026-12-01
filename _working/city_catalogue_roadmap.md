@@ -44,3 +44,5 @@ The feed is ready for client development when a new event, a date change, an exp
 Measure age of the last quality-passing default-policy run, pending deliveries, request cost, capture availability and time in cooldown. Rehearse supervisor restart on the intended persistent worker host with a disposable journal and two-page publisher. Confirm the first checkpoint survives, the old lease is fenced, and final delivery is idempotent. The [existing restore rehearsal](tise-and-recovery.md) provides the baseline.
 
 Build the first read-only Boston page on the feed contract. Offer a date window, venue, source link and last verification. Exercise unknown times, ongoing events and changed dates in the UI. Use the same feed query for a second city before generalizing the interface. Expand refresh schedules and promote the production schema through their separate owner-authorized releases.
+
+The [Boston and Houston pilot](city_pilot.md) documents the development feed, local preview, remaining Helsinki access check, and Mac worker recovery results.

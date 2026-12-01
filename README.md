@@ -177,3 +177,7 @@ Raw evidence is ignored under `.artifacts/framework/runs/RUN_ID/ATTEMPT_ID/`. SQ
 Records are observations with source identity, title, dates, exact upstream timestamps where present, location claims, market city, category hints, and capture evidence. They are not publication-ready canonical events. Source locality and city-market labels stay separate. Cross-source deduplication, recurrence modeling, geocoding, category normalization, cancellation propagation, and reviewed publication belong in the database pipeline. A completed run means the **declared interface/query** was enumerated with its tested parser. It does not promise all events on a domain, all categories/cities, or an upstream atomic snapshot.
 
 The original three prototypes remain runnable through `npm run mine` and their tests remain in the suite. Their `.artifacts/runs/` and `.artifacts/latest/` outputs are legacy sample evidence, separate from the new framework journal. `npm run status` is that older preview; use `npm run framework -- status` for durable framework state.
+
+## Preview city events
+
+Generate the read-only Boston and Houston preview from development with `npm run --silent preview:cities`. Open the HTML path printed by the command. The [pilot notes](_working/city_pilot.md) describe its 90-day window, supported venues, source evidence, and review queue.
