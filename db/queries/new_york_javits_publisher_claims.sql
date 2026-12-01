@@ -26,9 +26,7 @@ WITH window_start AS (
   LEFT JOIN reviewed m ON m.collection_id = o.collection_id
     AND m.native_id = o.payload->>'sourceRecordId' AND m.event_url = o.event_url
     AND extract(year FROM o.start_date) = 2027
-  CROSS JOIN window_start w
-  WHERE o.start_date < w.from_date + 90 AND coalesce(o.end_date, o.start_date) >= w.from_date
-    AND o.payload->'location'->>'venue' = s.venue
+  WHERE o.payload->'location'->>'venue' = s.venue
     AND o.payload->'location'->>'locality' IN ('New York','New York City')
     AND o.payload->'location'->>'region' = 'NY' AND o.payload->'location'->>'country' = 'US'
     AND p.content_hash IS NOT NULL
@@ -45,6 +43,7 @@ SELECT occurrence, min(title) AS title,
          'run', run_id, 'ignore_robots', ignore_robots, 'record', record_key, 'page', page_id, 'task_url', task_url,
          'capture_url', coalesce(payload->'evidence'->>'url',task_url), 'sha256', content_hash
        ) ORDER BY collection_id, record_key) AS source_claims
-FROM claims
+FROM claims CROSS JOIN window_start w
 GROUP BY occurrence
+HAVING bool_or(start_date < w.from_date + 90 AND coalesce(end_date, start_date) >= w.from_date)
 ORDER BY min(start_date), min(title), occurrence;
