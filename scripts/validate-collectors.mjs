@@ -5,11 +5,14 @@ import {
   writeFile,
   rename,
   realpath,
-  symlink,
+  readdir,
+  readlink,
+  rm,
 } from "node:fs/promises";
 import { parseArgs } from "node:util";
-import { resolve, join, dirname, basename, sep } from "node:path";
+import { resolve, join, dirname, basename, sep, isAbsolute } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
+import { constants } from "node:fs";
 import { randomUUID } from "node:crypto";
 const { values } = parseArgs({
   options: {
@@ -53,29 +56,66 @@ if (
 const concurrency = Number(values.concurrency);
 if (!Number.isSafeInteger(concurrency) || concurrency < 1 || concurrency > 3)
   throw new Error("Use --concurrency 1..3");
-const snapshot = join(root, "candidates", randomUUID());
-await mkdir(snapshot, { recursive: true });
-for (const path of [
-  "src",
-  "examples",
-  "sources/registry.json",
-  "package.json",
-]) {
-  await mkdir(join(snapshot, path, ".."), { recursive: true });
-  await cp(new URL(`../${path}`, import.meta.url), join(snapshot, path), {
+const candidateId = randomUUID();
+const snapshot = join(root, "candidates", candidateId);
+const staging = join(root, `.candidate-${candidateId}.tmp`);
+await mkdir(dirname(snapshot), { recursive: true });
+await mkdir(staging);
+try {
+  for (const path of [
+    "src",
+    "examples",
+    "sources/registry.json",
+    "package.json",
+    "package-lock.json",
+  ]) {
+    await mkdir(join(staging, path, ".."), { recursive: true });
+    await cp(new URL(`../${path}`, import.meta.url), join(staging, path), {
+      recursive: true,
+      errorOnExist: true,
+      force: false,
+    });
+  }
+  // Archive the actual installed packages before the temporary worktree is removed.
+  // Reflinks avoid copying data blocks on filesystems that support them.
+  const dependencies = join(staging, "node_modules");
+  await cp(
+    await realpath(new URL("../node_modules", import.meta.url)),
+    dependencies,
+    {
+      recursive: true,
+      verbatimSymlinks: true,
+      mode: constants.COPYFILE_FICLONE,
+    },
+  );
+  const frozenRoot = (await realpath(dependencies)) + sep;
+  for (const entry of await readdir(dependencies, {
     recursive: true,
-    errorOnExist: true,
-    force: false,
-  });
+    withFileTypes: true,
+  })) {
+    if (!entry.isSymbolicLink()) continue;
+    const link = join(entry.parentPath, entry.name);
+    const resolved = isAbsolute(await readlink(link))
+      ? null
+      : await realpath(link).catch((error) => {
+          if (error.code === "ENOENT") return null;
+          throw error;
+        });
+    if (!resolved?.startsWith(frozenRoot))
+      throw new Error(`Runtime dependency link cannot be archived: ${link}`);
+  }
+  await rename(staging, snapshot);
+} catch (error) {
+  try {
+    await rm(staging, { recursive: true, force: true });
+  } catch (cleanupError) {
+    throw new AggregateError(
+      [error, cleanupError],
+      `Could not archive the candidate or remove ${staging}`,
+    );
+  }
+  throw error;
 }
-// Copied ESM modules resolve bare package imports from their own location.
-// External validation storage has no checkout node_modules ancestor, so give
-// every candidate the same installed runtime dependencies explicitly.
-await symlink(
-  await realpath(new URL("../node_modules", import.meta.url)),
-  join(snapshot, "node_modules"),
-  "dir",
-);
 const { Journal, hash } = await import(
   pathToFileURL(join(snapshot, "src/storage/journal.mjs"))
 );
