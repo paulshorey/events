@@ -1,0 +1,198 @@
+import { DatabaseSync } from "node:sqlite";
+import { readdir, readFile } from "node:fs/promises";
+import { join, relative } from "node:path";
+import { createHash } from "node:crypto";
+import { DEV_TARGET, badInput } from "./data.mjs";
+
+const skip = new Set([
+  "runs",
+  "exports",
+  "captures",
+  "backups",
+  "node_modules",
+  ".git",
+  "reports",
+]);
+async function journals(root) {
+  const found = [];
+  async function visit(dir) {
+    let entries;
+    try {
+      entries = await readdir(dir, { withFileTypes: true });
+    } catch (e) {
+      if (e.code === "ENOENT") return;
+      throw e;
+    }
+    if (entries.some((e) => e.name === "journal.sqlite" && e.isFile())) {
+      const label = relative(root, dir);
+      found.push({
+        dir,
+        label,
+        key: createHash("sha256").update(label).digest("hex").slice(0, 24),
+        outbox: entries.some((e) => e.name === "delivery.sqlite" && e.isFile()),
+      });
+    }
+    for (const entry of entries)
+      if (entry.isDirectory() && !skip.has(entry.name))
+        await visit(join(dir, entry.name));
+  }
+  await visit(root);
+  return found;
+}
+function readDb(path, callback) {
+  const db = new DatabaseSync(path, { readOnly: true, timeout: 500 });
+  try {
+    return callback(db);
+  } finally {
+    db.close();
+  }
+}
+const reportKey = /^\d{4}-\d\d-\d\dT\d{6}Z-[0-9a-f]{8}$/;
+const safeCode = (message) =>
+  /^[A-Za-z0-9_]{2,40}:/.exec(message ?? "")?.[0].slice(0, -1) ||
+  "delivery_failed";
+export async function localResearch(root, route, params) {
+  const reports = join(root, "manual-refresh", "reports");
+  if (route === "previews") {
+    try {
+      return (await readdir(reports, { withFileTypes: true }))
+        .filter(
+          (e) =>
+            e.isFile() &&
+            e.name.endsWith(".json") &&
+            reportKey.test(e.name.slice(0, -5)),
+        )
+        .map((e) => e.name.slice(0, -5))
+        .sort()
+        .reverse();
+    } catch (e) {
+      if (e.code === "ENOENT") return [];
+      throw e;
+    }
+  }
+  if (route.startsWith("previews/")) {
+    const key = route.slice(9);
+    if (!reportKey.test(key)) throw badInput();
+    const files = await localResearch(root, "previews", params);
+    if (!files.includes(key))
+      throw Object.assign(new Error("Report not found"), { status: 404 });
+    const { started_at, dev_error, sources } = JSON.parse(
+      await readFile(join(reports, key + ".json"), "utf8"),
+    );
+    return {
+      started_at,
+      dev_error,
+      sources,
+      journal: createHash("sha256")
+        .update("manual-refresh/journal")
+        .digest("hex")
+        .slice(0, 24),
+    };
+  }
+  const roots = await journals(root);
+  if (route === "local") {
+    const failures = [],
+      warnings = [];
+    for (const j of roots.filter((j) => j.outbox)) {
+      try {
+        readDb(join(j.dir, "delivery.sqlite"), (db) => {
+          if (
+            db
+              .prepare(
+                "SELECT 1 FROM sqlite_master WHERE name='delivery_preflight'",
+              )
+              .get()
+          ) {
+            for (const r of db
+              .prepare(
+                "SELECT error,failed_at AS updated FROM delivery_preflight WHERE target=? AND recovered_at IS NULL",
+              )
+              .all(DEV_TARGET))
+              failures.push({
+                ...r,
+                journal: j.label,
+                stage: "Database preflight",
+              });
+          }
+          for (const r of db
+            .prepare(
+              `SELECT run_id,attempts,updated,last_error,counts FROM deliveries
+              WHERE target=? AND last_error IS NOT NULL AND json_extract(counts,'$.resolution') IS NULL`,
+            )
+            .all(DEV_TARGET))
+            failures.push({
+              run_id: r.run_id,
+              attempts: r.attempts,
+              updated: r.updated,
+              error: safeCode(r.last_error),
+              detail: JSON.parse(r.counts ?? "null")?.failure,
+              journal: j.label,
+              key: j.key,
+              stage: "Run delivery",
+            });
+        });
+      } catch {
+        warnings.push(j.label);
+      }
+    }
+    return {
+      failures: failures.sort((a, b) => b.updated - a.updated),
+      warnings,
+      journals: roots
+        .map(({ label, key }) => ({ label, key }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    };
+  }
+  const [, key, runId] = route.split("/");
+  const j = roots.find((j) => j.key === key);
+  if (!j) throw Object.assign(new Error("Journal not found"), { status: 404 });
+  const offset = Number(params.get("offset") || 0);
+  if (!Number.isSafeInteger(offset) || offset < 0) throw badInput();
+  return readDb(join(j.dir, "journal.sqlite"), (db) => {
+    if (!runId) {
+      const rows = db
+        .prepare(
+          `SELECT id,collection_id,status,updated,json_extract(error,'$.code') AS code,
+        json_extract(result,'$.stopReason') AS reason FROM runs ORDER BY updated DESC,id DESC LIMIT 41 OFFSET ?`,
+        )
+        .all(offset);
+      return { rows: rows.slice(0, 40), more: rows.length > 40 };
+    }
+    const run = db
+      .prepare(
+        `SELECT id,collection_id,status,revision AS config_revision,
+      json_extract(error,'$.code') AS code,json_extract(error,'$.message') AS message, json_extract(error,'$.capture.hash') AS capture_hash,json_extract(options,'$.buildId') AS build_id,requests,
+      json_extract(result,'$.stopReason') AS reason,json_extract(result,'$.observedRecords') AS observations,
+      (SELECT count(*) FROM observations WHERE run_id=r.id) AS saved_listings,
+      json_extract(result,'$.quality.status') AS quality,updated AS journal_updated_at,created AS created_at FROM runs r WHERE id=?`,
+      )
+      .get(runId);
+    if (!run) throw Object.assign(new Error("Run not found"), { status: 404 });
+    run.journal = ".artifacts/" + j.label;
+    const attempts = db
+      .prepare(
+        "SELECT number,started AS started_at,finished AS finished_at,outcome FROM attempts WHERE run_id=? ORDER BY number DESC LIMIT 30",
+      )
+      .all(runId);
+    const rows = db
+      .prepare(
+        `SELECT id AS page_id,url,kind,state,tries,content_hash,
+      json_extract(error,'$.code') AS code,json_extract(error,'$.message') AS message,
+      json_extract(result,'$.issues') AS issues,json_extract(result,'$.rejected') AS rejected,
+      json_extract(error,'$.capture.hash') AS error_capture_hash FROM pages WHERE run_id=? AND
+      (state='failed' OR error IS NOT NULL OR coalesce(json_extract(result,'$.issues'),'[]')<>'[]' OR coalesce(json_extract(result,'$.rejected'),0)>0)
+      ORDER BY (state='failed') DESC,id LIMIT 41 OFFSET ?`,
+      )
+      .all(runId, offset);
+    return {
+      run,
+      attempts,
+      pages: {
+        rows: rows
+          .slice(0, 40)
+          .map((r) => ({ ...r, issues: JSON.parse(r.issues || "[]") })),
+        more: rows.length > 40,
+      },
+    };
+  });
+}

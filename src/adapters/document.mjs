@@ -84,6 +84,7 @@ export function parseDocument({
     return parseJavitsMonth({ html, url, config, task });
   const $ = load(html),
     issues = [],
+    rejectedExamples = [],
     all = [],
     nextRequests = navigation($, url, config, task);
   let coverage = config.coverage,
@@ -138,7 +139,7 @@ export function parseDocument({
     const cards = $("[data-event-payload]");
     observedCount = cards.length;
     method = "festivalindex-payload";
-    cards.each((_, e) => {
+    cards.each((index, e) => {
       try {
         const v = JSON.parse($(e).attr("data-event-payload"));
         const r = eventRecord(
@@ -162,9 +163,23 @@ export function parseDocument({
           },
           { url, selector: "[data-event-payload]" },
         );
-        r ? all.push(r) : rejected++;
+        if (r) all.push(r);
+        else {
+          rejected++;
+          if (rejectedExamples.length < 5)
+            rejectedExamples.push({
+              candidate: index + 1,
+              reason: "invalid_event_fields",
+              publisherId: String(v.id ?? "").slice(0, 160),
+            });
+        }
       } catch {
         rejected++;
+        if (rejectedExamples.length < 5)
+          rejectedExamples.push({
+            candidate: index + 1,
+            reason: "invalid_card_payload",
+          });
       }
     });
   } else if (config.adapter === "dc-tourism" && $(".dcevent-wrapper").length) {
@@ -446,7 +461,7 @@ export function parseDocument({
           }
         }
       observedCount += roots.length;
-      for (const el of roots) {
+      for (const [index, el] of roots.entries()) {
         const c = $(el),
           a =
             el.tagName === "a"
@@ -572,7 +587,16 @@ export function parseDocument({
         if (r) {
           all.push(r);
           method = "semantic-event-cards";
-        } else rejected++;
+        } else {
+          rejected++;
+          if (rejectedExamples.length < 5)
+            rejectedExamples.push({
+              candidate: index + 1,
+              reason: "invalid_event_fields",
+              title: title.slice(0, 160),
+              href: href.slice(0, 300),
+            });
+        }
       }
     }
     if (config.adapter === "tribe") {
@@ -597,7 +621,11 @@ export function parseDocument({
     }
   }
   if (rejected)
-    issues.push({ code: "records_require_parse_review", count: rejected });
+    issues.push({
+      code: "records_require_parse_review",
+      count: rejected,
+      ...(rejectedExamples.length ? { examples: rejectedExamples } : {}),
+    });
   const paging = inspectedPagination($, url, config, task);
   if (paging) {
     const details = nextRequests.filter((r) => r.kind === "detail");

@@ -2,9 +2,10 @@ import { createServer } from "node:http";
 import { DatabaseSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
+import { researchHandler } from "./research/http.mjs";
 import { registry } from "./registry.mjs";
 
-export async function probeRuntime() {
+async function probeJournal() {
   const collections = await registry();
   const db = new DatabaseSync(":memory:");
   try {
@@ -12,23 +13,25 @@ export async function probeRuntime() {
   } finally {
     db.close();
   }
+  return { sqliteEngine: true, registeredCollections: collections.length };
+}
+
+export async function probeRuntime() {
+  const capabilities = await probeJournal();
   const browser = await chromium.launch({ headless: true, timeout: 15000 });
   try {
     await browser.newPage();
   } finally {
     await browser.close();
   }
-  return {
-    chromium: true,
-    sqliteEngine: true,
-    registeredCollections: collections.length,
-  };
+  return { chromium: true, ...capabilities };
 }
 
 // A passive deployment host. This module has no dispatch loop or mutation endpoints.
 export function createService({
   readiness = probeRuntime,
   environment = process.env,
+  research,
 } = {}) {
   let state = "starting",
     capabilities = null;
@@ -40,17 +43,39 @@ export function createService({
     collectionMode: "manual-only",
     schedulerRunning: false,
   };
-  const server = createServer((request, response) => {
+  const dashboard = researchHandler(research);
+  const server = createServer(async (request, response) => {
     response.setHeader("Content-Type", "application/json; charset=utf-8");
     response.setHeader("Cache-Control", "no-store");
     response.setHeader("X-Content-Type-Options", "nosniff");
-    const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
+    let url;
+    try {
+      url = new URL(request.url ?? "/", "http://localhost");
+    } catch {
+      response.writeHead(400).end();
+      return;
+    }
+    const pathname = url.pathname;
     let payload;
     if (!["GET", "HEAD"].includes(request.method)) {
       response.statusCode = 405;
       response.setHeader("Allow", "GET, HEAD");
       payload = { error: "method_not_allowed" };
     } else if (!["/api/health", "/healthz"].includes(pathname)) {
+      // Only a loopback-bound service may serve private research. The managed
+      // proxy forwards the machine's configured private hostname.
+      const loopback = ["127.0.0.1", "::1", "localhost"];
+      const host = (request.headers.host ?? "")
+        .replace(/:\d+$/, "")
+        .replace(/^\[|\]$/g, "");
+      if (
+        loopback.includes(server.address()?.address) &&
+        (loopback.includes(host) ||
+          (environment.TAILSCALE_DEV_HOST &&
+            host === environment.TAILSCALE_DEV_HOST)) &&
+        (await dashboard.handle(url, request, response))
+      )
+        return;
       response.statusCode = 404;
       payload = { error: "not_found" };
     } else {
@@ -89,19 +114,22 @@ export function createService({
       );
     } finally {
       clearTimeout(force);
+      await dashboard.close();
     }
   };
   return { server, ready, close };
 }
 
-export async function startService() {
-  const port = Number(process.env.PORT ?? 4500);
+export async function startService({ dashboard = false } = {}) {
+  const port = Number(process.env.PORT ?? (dashboard ? 4700 : 4500));
   if (!Number.isSafeInteger(port) || port < 1 || port > 65535)
     throw new Error("PORT must be between 1 and 65535");
-  const app = createService();
+  const app = createService({
+    readiness: dashboard ? probeJournal : probeRuntime,
+  });
   await new Promise((resolve, reject) => {
     app.server.once("error", reject);
-    app.server.listen(port, "0.0.0.0", resolve);
+    app.server.listen(port, dashboard ? "127.0.0.1" : "0.0.0.0", resolve);
   });
   const stop = () => {
     void app.close().catch((error) => {
@@ -131,8 +159,10 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  startService().catch((error) => {
-    console.error(error.message);
-    process.exitCode = 1;
-  });
+  startService({ dashboard: process.argv.includes("--dashboard") }).catch(
+    (error) => {
+      console.error(error.message);
+      process.exitCode = 1;
+    },
+  );
 }

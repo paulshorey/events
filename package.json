@@ -20,6 +20,7 @@
     "registry:build": "node scripts/build-registry.mjs",
     "registry:pin": "node scripts/pin-registry.mjs",
     "start": "node src/server.mjs",
+    "dashboard": "node src/server.mjs --dashboard",
     "railway:check": "tsc -p .railway/tsconfig.json",
     "railway:plan": "railway config plan --file .railway/railway.ts",
     "railway:apply": "railway config apply --file .railway/railway.ts",
