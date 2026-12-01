@@ -254,7 +254,10 @@ export function evaluate(journal, run, stopReason) {
   }
   const countMatches =
     run.expected_total == null || run.expected_total === observedTotal;
-  const previousId = journal.collection(run.collection_id).last_complete;
+  const previousId =
+    run.config.baselineWindow === "same-as-of"
+      ? journal.previousCompleteForDay(run)
+      : journal.collection(run.collection_id).last_complete;
   const previous =
     previousId && previousId !== run.id ? journal.run(previousId) : null;
   if (

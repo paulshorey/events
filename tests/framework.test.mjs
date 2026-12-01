@@ -420,6 +420,18 @@ test("structured event graphs preserve recurring dates, and generic discovery st
   assert.equal(parsed.terminal, false);
 });
 
+test("single-day baselines match the requested day even after an intervening day", t => {
+  const {j,advance}=setup(t,[{...config(),baselineWindow:"same-as-of"}]);
+  const first=complete(j,la.id,100);
+  advance(1000);
+  const next=j.enqueue(la.id,options({asOf:"2026-10-17"}));
+  const other=j.claim("test",60000,next.runId);
+  assert.equal(j.previousCompleteForDay(other),undefined);
+  j.finish(other.id,other.token,"complete",{observedRecords:2});
+  const same=j.run(j.enqueue(la.id,options()).runId);
+  assert.equal(j.previousCompleteForDay(same),first.id);
+});
+
 test("unexpected count collapse is quarantined instead of replacing a complete collection", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "events-collapse-"));
   t.after(() => rm(dir, { recursive: true, force: true }));

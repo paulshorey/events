@@ -480,6 +480,21 @@ export class Journal {
       return null;
     });
   }
+  previousCompleteForDay(run) {
+    return this.db
+      .prepare(
+        `SELECT id FROM runs WHERE collection_id=? AND revision=?
+      AND status='complete' AND id<>? AND json_extract(options,'$.asOf')=?
+      AND json_extract(options,'$.transport')=? ORDER BY updated DESC,id DESC LIMIT 1`,
+      )
+      .get(
+        run.collection_id,
+        run.revision,
+        run.id,
+        run.options.asOf,
+        run.options.transport,
+      )?.id;
+  }
   run(id) {
     const r = this.db.prepare("SELECT * FROM runs WHERE id=?").get(id);
     return r
