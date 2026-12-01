@@ -37,14 +37,14 @@ function pageNumber(link, seed) {
   return Number(u.searchParams.get("page"));
 }
 
-function utcMillis(value) {
+export function utcMillis(value) {
   if (value == null) return null;
   if (typeof value !== "string") return NaN;
   const iso = value.replace(" ", "T") + "Z";
   return validTimestamp(iso) ? Date.parse(iso) : NaN;
 }
 
-function publicPlace(item, warnings) {
+export function publicPlace(item, warnings) {
   const label = [text(item.location_title), text(item.location)]
     .filter(Boolean)
     .join(" ");
@@ -73,18 +73,11 @@ function publicPlace(item, warnings) {
   };
 }
 
-export function parseLiveWhaleWindow(body, url, config) {
-  let data;
-  try {
-    data = JSON.parse(body);
-  } catch {
-    changed("LiveWhale returned non-JSON");
-  }
-  const seed = liveWhaleWindowUrl(config, config.asOf);
-  const lastDate = endOfWindow(config.asOf, config.windowDays);
+// Freeze the path, negotiated page size, page number and terminal cursor. Both
+// university feeds return links for a specific query and an exact row count.
+export function liveWhalePage(data, url, seed, size, requiredFields) {
   const { meta, links } = data ?? {};
   const total = meta?.total_results;
-  const size = config.apiPageSize;
   const page = pageNumber(url, seed);
   const pages = Math.ceil(total / size);
   if (
@@ -97,7 +90,7 @@ export function parseLiveWhaleWindow(body, url, config) {
     meta.total_pages !== pages ||
     page > Math.max(1, pages) ||
     !Array.isArray(meta.response_fields) ||
-    !fields.every((f) => meta.response_fields.includes(f)) ||
+    !requiredFields.every((f) => meta.response_fields.includes(f)) ||
     !Array.isArray(data.data) ||
     data.data.length !== Math.min(size, total - (page - 1) * size) ||
     pageNumber(links?.self, seed) !== page ||
@@ -109,6 +102,25 @@ export function parseLiveWhaleWindow(body, url, config) {
       "LiveWhale scope, page totals, response fields or continuation changed",
     );
 
+  return { total, page, pages, links };
+}
+
+export function parseLiveWhaleWindow(body, url, config) {
+  let data;
+  try {
+    data = JSON.parse(body);
+  } catch {
+    changed("LiveWhale returned non-JSON");
+  }
+  const seed = liveWhaleWindowUrl(config, config.asOf);
+  const lastDate = endOfWindow(config.asOf, config.windowDays);
+  const { total, page, pages, links } = liveWhalePage(
+    data,
+    url,
+    seed,
+    config.apiPageSize,
+    fields,
+  );
   const records = [],
     sourceItemIds = [],
     excluded = [],

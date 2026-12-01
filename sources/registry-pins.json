@@ -2864,8 +2864,8 @@
       "article"
     ],
     "readySelector": null,
-    "notes": "Public JSON API linked from the calendar's feed page (/live/json/events). Default window is the next ~3 months of occurrences, 100 per page, links.next pagination, explicit local ISO timestamps and IANA time zone. Includes internal campus events; audience is kept as raw metadata. Inspected November 5, 2026.",
-    "role": "university calendar candidate",
+    "notes": "LiveWhale reports the total, page and publisher-selected window. The feed includes Chicago and other event time zones. Campus and audience tags describe publisher classifications. Clock and venue are taken from individual listings.",
+    "role": "university calendar",
     "allowedHosts": [
       "events.uchicago.edu"
     ],
@@ -2880,6 +2880,19 @@
         "depth": 0
       }
     ],
-    "discoverDetails": false
+    "discoverDetails": false,
+    "defaultTransport": "api",
+    "apiPageSize": 100,
+    "scopeBasis": "All enumerated display rows of the publisher's default upcoming window, including campus-audience, online and off-campus listings. Ambiguous multiday display copies are excluded from event facts.",
+    "quality": {
+      "scope": "uchicago-livewhale-default-occurrences-v1",
+      "minRecords": 1,
+      "minCoverage": {
+        "startBoundary": 1
+      },
+      "maxRejectedRate": 0,
+      "baselineMinRecords": 100,
+      "maxCoverageDrop": 0.25
+    }
   }
 ]
