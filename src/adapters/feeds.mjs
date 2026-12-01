@@ -64,7 +64,11 @@ export function parseLiveJson(body, url, config) {
   } catch {
     throw contractChanged("Live calendar API returned non-JSON");
   }
-  const seed = config.entrypoints[0].url;
+  const template = config.entrypoints[0].url;
+  const dated = template.includes("{asOf}");
+  if (dated && !validDate(config.asOf))
+    throw contractChanged("Missing LiveWhale calendar start date");
+  const seed = template.replaceAll("{asOf}", config.asOf);
   const { total, page, pages, links } = liveWhalePage(
     data,
     url,
@@ -109,6 +113,10 @@ export function parseLiveJson(body, url, config) {
       issues.push({ code: "invalid_livewhale_fields", id, index });
       continue;
     }
+    // Publishers may cache individual cursors longer than the first page.
+    // Check display dates in the same calendar zone as the requested range.
+    if (dated && (e.date2_iso ?? e.date_iso).slice(0, 10) < config.asOf)
+      throw contractChanged("LiveWhale page contains an event before the requested date window");
     const allDay = e.is_all_day === 1 || e.is_all_day === true;
     // The feed repeats a multi-day exhibit or registration period on each
     // displayed date, sometimes filling the clocks with midnight. A series

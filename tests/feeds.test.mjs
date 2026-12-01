@@ -22,7 +22,7 @@ async function chicagoPage() {
   const extra = JSON.parse(await fixture("uchicago-occurrences.json"));
   const data = [...excerpt.data, ...extra];
   const c = config("url-096", { apiPageSize: data.length });
-  const url = c.entrypoints[0].url;
+  const url = c.entrypoints[0].url.replaceAll("{asOf}", c.asOf);
   const body = {
     meta: {
       ...excerpt.meta,
@@ -97,7 +97,9 @@ test("UChicago accepts a reconciled last page and rejects cursor, count, scope a
   const result = parseApi(JSON.stringify(last), next, c, {});
   assert.equal(result.terminal, true);
   assert.deepEqual(result.nextRequests, []);
+  const stale = { ...body.data[0], date_iso: "2026-11-01T00:00:00-05:00", date2_iso: null };
   const bad = [
+    { ...body, data: [stale, ...body.data.slice(1)] },
     { ...body, data: body.data.slice(1) },
     {
       ...body,

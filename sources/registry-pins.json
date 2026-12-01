@@ -2875,7 +2875,7 @@
     "apiFormat": "live-json",
     "entrypoints": [
       {
-        "url": "https://events.uchicago.edu/live/json/events/response_fields/location,event_types,event_types_audience,event_types_campus,tags",
+        "url": "https://events.uchicago.edu/live/json/events/start_date/{asOf}/response_fields/location,event_types,event_types_audience,event_types_campus,tags",
         "kind": "api",
         "depth": 0
       }
@@ -2883,9 +2883,9 @@
     "discoverDetails": false,
     "defaultTransport": "api",
     "apiPageSize": 100,
-    "scopeBasis": "All enumerated display rows of the publisher's default upcoming window, including campus-audience, online and off-campus listings. Ambiguous multiday display copies are excluded from event facts.",
+    "scopeBasis": "All display rows of the publisher's default upcoming window from the recorded start_date, including campus-audience, online and off-campus listings. Ambiguous multiday display copies are excluded from event facts.",
     "quality": {
-      "scope": "uchicago-livewhale-default-occurrences-v1",
+      "scope": "uchicago-livewhale-start-date-occurrences-v2",
       "minRecords": 1,
       "minCoverage": {
         "startBoundary": 1

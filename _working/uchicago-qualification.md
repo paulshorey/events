@@ -1,6 +1,6 @@
 # University of Chicago calendar qualification
 
-The university's public LiveWhale calendar is a research source for events on Chicago campuses, online and elsewhere. The December 1, 2026 feed advertised 1,268 display rows on 13 pages, with December 1 to April 28 dates on its first and last pages. The November 5 run spanned November 5 to January 30. The publisher controls this rolling window. The collector follows every page of that query. It cannot promise a fixed three-month horizon, public admission or a Chicago venue for every result. [University calendar](https://events.uchicago.edu/) · [Published JSON](https://events.uchicago.edu/live/json/events/response_fields/location,event_types,event_types_audience,event_types_campus,tags)
+The university's public LiveWhale calendar is a research source for events on Chicago campuses, online and elsewhere. The December 1, 2026 feed advertised 1,268 display rows on 13 pages, with December 1 to April 28 dates on its first and last pages. The November 5 run spanned November 5 to January 30. The publisher controls this rolling window. The collector anchors the first-party query with the recorded start date and follows every advertised page. It cannot promise a fixed three-month horizon, public admission or a Chicago venue for every result. [University calendar](https://events.uchicago.edu/) · [Published JSON](https://events.uchicago.edu/live/json/events/response_fields/location,event_types,event_types_audience,event_types_campus,tags)
 
 ## Evidence and record identity
 
@@ -14,6 +14,8 @@ The November 5 run reconciled 1,230 display rows across 13 requests but had no s
 ## Acceptance and budget
 
 Require native occurrence identity, at least one accepted event, a known start boundary for every accepted event, and zero rejected malformed rows. Compare consecutive qualified snapshots for a drop of more than 25 percentage points in field coverage once the prior population contains at least 100 events. End times and venue are optional publisher claims. In historical replay, all 980 retained events had a start, 746 had an end, 788 had venue text and 671 had coordinates. None supplied a structured city.
+
+The first live qualification attempt stopped at page 2. Its page 1 declared 1,268 display rows, but page 2 served November 7–10 rows and the archived November 5 total of 1,230. The page 2 bytes matched the old capture exactly (SHA-256 `4f0c1635aeffa895b517d28c331a0d254e1cfa7b62bb6e2b732a4a2c066db2bb`). Adding LiveWhale's native `start_date/2026-12-01` path segment produced two adjacent pages agreeing on 1,268 and with 200 distinct occurrence IDs. A date-qualified run rejects a page containing a row whose displayed interval ended before the frozen date. [Mixed-window run](http://localhost:4700/?run=a3f4c340-f51b-4927-93c1-15aaea1685ea&tab=runs)
 
 Validate the page number, expected row count, exact query path, supported response fields and consecutive cursor. Duplicate occurrence keys, inconsistent published totals, a truncated window or an unexpected cursor prevent completion. Keep both native identity accounting and the independent quality result when inspecting a run.
 
