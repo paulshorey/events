@@ -95,14 +95,14 @@ export async function queryResearch(db, route, params) {
     if (!event)
       throw Object.assign(new Error("Event not found"), { status: 404 });
     const history = await rows(
-      `SELECT r.id,r.created_at,r.status,p.projection,
+      `SELECT p.run_id AS id,p.run_created_at AS created_at,r.status,p.projection,
       jsonb_strip_nulls(jsonb_build_object('Title',p.payload->'title','Starts',p.payload->'startDate','Ends',p.payload->'endDate',
         'Local start',p.payload->'startLocal','Local end',p.payload->'endLocal','Time zone',p.payload->'timeZone',
         'Venue',p.payload#>'{location,venue}','Address',p.payload#>'{location,formattedAddress}','Locality',p.payload#>'{location,locality}',
         'URL',p.payload->'url','Warnings',p.payload->'warnings')) AS facts
-      FROM extraction_runs r JOIN collection_revisions c ON (c.collection_id,c.revision)=(r.collection_id,r.config_revision)
-      JOIN run_records p ON p.run_id=r.id WHERE r.collection_id=$1 AND coalesce(nullif(c.config->>'sourceKey',''),r.source_key)=$2
-      AND p.listing_key=$3 AND p.record_key=$4 ORDER BY r.journal_updated_at DESC,r.created_at DESC,r.id DESC LIMIT $5 OFFSET $6`,
+      FROM research_run_records p JOIN extraction_runs r ON r.id=p.run_id
+      WHERE p.collection_id=$1 AND p.publisher=$2 AND p.listing_key=$3 AND p.record_key=$4
+      ORDER BY p.observed_at DESC,p.run_created_at DESC,p.run_id DESC LIMIT $5 OFFSET $6`,
       [
         event.collection_id,
         event.publisher,
@@ -133,8 +133,11 @@ export async function queryResearch(db, route, params) {
       `SELECT r.id,r.collection_id,r.status,r.config_revision,r.build_id,r.created_at,r.journal_updated_at,
       r.requests,r.first_delivered_at,r.last_delivered_at,r.origin->>'journal' AS journal,r.error->>'code' AS code,r.error#>>'{capture,hash}' AS capture_hash,
       left(r.error->>'message',800) AS message,r.result->>'stopReason' AS reason,r.result->>'observedRecords' AS observations,
+      (SELECT count(*) FROM source_observations WHERE run_id=r.id) AS saved_listings,
       r.result->'enumeration' AS enumeration,r.result->'quality'->>'status' AS quality,r.options->>'probe' AS probe,
-      (SELECT jsonb_agg(i) FROM (SELECT DISTINCT issue->>'code' AS i FROM jsonb_array_elements(r.result->'issues') issue LIMIT 40) q) AS issue_codes,
+      (SELECT jsonb_agg(i) FROM (SELECT DISTINCT issue->>'code' AS i FROM jsonb_array_elements(
+        CASE WHEN jsonb_typeof(r.result->'issues')='array' THEN r.result->'issues' ELSE '[]'::jsonb END
+      ) issue WHERE issue->>'code' IS NOT NULL ORDER BY i LIMIT 40) q) AS issue_codes,
       (SELECT count(*) FROM import_receipts WHERE run_id=r.id) AS receipts
       FROM extraction_runs r WHERE r.id=$1`,
       [id],
@@ -149,7 +152,8 @@ export async function queryResearch(db, route, params) {
       rows(
         `SELECT page_id,kind,state,tries,url,error->>'code' AS code,left(error->>'message',800) AS message,
         result->'issues' AS issues,result->>'rejected' AS rejected,content_hash,error_capture_hash,
-        (SELECT content_gzip IS NOT NULL FROM evidence_objects WHERE content_hash=coalesce(p.error_capture_hash,p.content_hash)) AS archived
+        (SELECT content_gzip IS NOT NULL FROM evidence_objects WHERE content_hash=p.content_hash) AS page_archived,
+        (SELECT content_gzip IS NOT NULL FROM evidence_objects WHERE content_hash=p.error_capture_hash) AS error_archived
         FROM run_pages p WHERE run_id=$1 AND (state='failed' OR error IS NOT NULL OR error_capture_hash IS NOT NULL
           OR coalesce(result->'issues','[]'::jsonb)<>'[]'::jsonb OR coalesce(result->>'rejected','0')<>'0')
         ORDER BY (state='failed') DESC,page_id LIMIT $2 OFFSET $3`,

@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 import { researchHandler } from "./research/http.mjs";
 import { registry } from "./registry.mjs";
 
-export async function probeRuntime() {
+async function probeJournal() {
   const collections = await registry();
   const db = new DatabaseSync(":memory:");
   try {
@@ -13,17 +13,18 @@ export async function probeRuntime() {
   } finally {
     db.close();
   }
+  return { sqliteEngine: true, registeredCollections: collections.length };
+}
+
+export async function probeRuntime() {
+  const capabilities = await probeJournal();
   const browser = await chromium.launch({ headless: true, timeout: 15000 });
   try {
     await browser.newPage();
   } finally {
     await browser.close();
   }
-  return {
-    chromium: true,
-    sqliteEngine: true,
-    registeredCollections: collections.length,
-  };
+  return { chromium: true, ...capabilities };
 }
 
 // A passive deployment host. This module has no dispatch loop or mutation endpoints.
@@ -123,7 +124,9 @@ export async function startService({ dashboard = false } = {}) {
   const port = Number(process.env.PORT ?? (dashboard ? 4700 : 4500));
   if (!Number.isSafeInteger(port) || port < 1 || port > 65535)
     throw new Error("PORT must be between 1 and 65535");
-  const app = createService();
+  const app = createService({
+    readiness: dashboard ? probeJournal : probeRuntime,
+  });
   await new Promise((resolve, reject) => {
     app.server.once("error", reject);
     app.server.listen(port, dashboard ? "127.0.0.1" : "0.0.0.0", resolve);

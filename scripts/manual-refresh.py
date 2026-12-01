@@ -117,37 +117,6 @@ def dev_snapshots():
     return result
 
 
-def portfolio():
-    proc = subprocess.run(
-        [sys.executable, ROOT / "scripts/source-inventory.py", "--no-journal"],
-        text=True,
-        capture_output=True,
-        timeout=135,
-        check=True,
-    )
-    inventory = json.loads(proc.stdout)
-    scopes = []
-    for row in inventory["scopes"]:
-        attempt = row.get("latest_attempt") or {}
-        scopes.append(
-            dict(
-                id=row["collection_id"],
-                publisher=row["registry_publisher"],
-                group=row["group"],
-                status=attempt.get("status") or "no delivered attempt",
-                reason=attempt.get("reason"),
-                run=attempt.get("id"),
-                verified=attempt.get("journal_updated_at"),
-                next_action=row["next_action"],
-            )
-        )
-    return dict(
-        summary=inventory["summary"],
-        checked_at=inventory["generated_at"],
-        scopes=scopes,
-    )
-
-
 def snapshot(db, run):
     return {
         key: facts(json.loads(payload))
@@ -299,14 +268,9 @@ def main():
             dev, db_error = dev_snapshots(), None
         except (OSError, subprocess.SubprocessError, csv.Error, ValueError) as e:
             dev, db_error = {}, type(e).__name__
-        try:
-            inventory = portfolio() if not db_error else None
-        except (OSError, subprocess.SubprocessError, ValueError):
-            inventory = None
         report = {
             "started_at": now.isoformat(),
             "dev_error": db_error,
-            "portfolio": inventory,
             "sources": [collect(s, directory, dev, db_error) for s in ids],
         }
         reports = PREVIEW_DIR / "reports"
@@ -335,15 +299,9 @@ def main():
                         if v["state"] == "compared"
                         else v["state"],
                     )
-        print("Research dashboard: http://127.0.0.1:4700/?tab=previews")
+        print("Open Manual previews in the private research dashboard.")
         print(reports / (key + ".json"))
-        return (
-            2
-            if db_error
-            or inventory is None
-            or any("previous" not in s for s in report["sources"])
-            else 0
-        )
+        return 2 if db_error or any("previous" not in s for s in report["sources"]) else 0
 
 
 if __name__ == "__main__":

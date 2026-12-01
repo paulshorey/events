@@ -327,6 +327,7 @@ async function inspectRun() {
       "Run issues": r.issue_codes?.join(", "),
       Quality: r.quality,
       "Observed records": r.observations,
+      "Saved listing records": r.saved_listings,
       Requests: r.requests,
       Started: time(r.created_at),
       "Last updated": time(r.journal_updated_at),
@@ -366,6 +367,8 @@ async function inspectRun() {
       ),
     );
   for (const p of pages.rows) {
+    const archived = (value) =>
+      value == null ? "Unknown" : value ? "Yes" : "Metadata only";
     const entry = details(
       "Page " + p.page_id + " · " + p.kind + " · " + (p.code ?? p.state),
       pairs({
@@ -375,19 +378,17 @@ async function inspectRun() {
         "Rejected candidates": p.rejected,
         "Page capture": p.content_hash,
         "Error capture": p.error_capture_hash,
-        ...(local
-          ? {}
-          : {
-              "Capture bytes in PostgreSQL":
-                p.archived == null
-                  ? "Unknown"
-                  : p.archived
-                    ? "Yes"
-                    : "Metadata only",
-            }),
+        ...(!local && p.content_hash
+          ? { "Page bytes in PostgreSQL": archived(p.page_archived) }
+          : {}),
+        ...(!local && p.error_capture_hash
+          ? { "Error bytes in PostgreSQL": archived(p.error_archived) }
+          : {}),
       }),
     );
-    for (const issue of p.issues ?? [])
+    for (const issue of Array.isArray(p.issues)
+      ? p.issues.filter((item) => item && typeof item === "object")
+      : [])
       entry.append(
         el("h3", issue.code ?? "Parser issue"),
         pairs(

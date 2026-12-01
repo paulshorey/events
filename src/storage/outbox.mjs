@@ -54,6 +54,16 @@ export class Outbox {
         this.clock(),
       );
   }
+  resolveFailures(target, runId, journalUpdatedAt, reason) {
+    this.db
+      .prepare(
+        `UPDATE deliveries SET counts=json_set(coalesce(counts,'{}'),'$.resolution',json_object('at',?,'reason',?))
+        WHERE target=? AND run_id=? AND last_error IS NOT NULL
+          AND coalesce(json_extract(counts,'$.journalUpdatedAt'),0)<=?
+          AND json_extract(counts,'$.resolution') IS NULL`,
+      )
+      .run(this.clock(), reason, target, runId, journalUpdatedAt);
+  }
   preflight(target, error) {
     if (error) {
       this.db

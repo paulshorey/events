@@ -116,7 +116,8 @@ export async function localResearch(root, route, params) {
           }
           for (const r of db
             .prepare(
-              "SELECT run_id,attempts,updated,last_error,counts FROM deliveries WHERE target=? AND status='failed'",
+              `SELECT run_id,attempts,updated,last_error,counts FROM deliveries
+              WHERE target=? AND last_error IS NOT NULL AND json_extract(counts,'$.resolution') IS NULL`,
             )
             .all(DEV_TARGET))
             failures.push({
@@ -162,7 +163,8 @@ export async function localResearch(root, route, params) {
         `SELECT id,collection_id,status,revision AS config_revision,
       json_extract(error,'$.code') AS code,json_extract(error,'$.message') AS message, json_extract(error,'$.capture.hash') AS capture_hash,json_extract(options,'$.buildId') AS build_id,requests,
       json_extract(result,'$.stopReason') AS reason,json_extract(result,'$.observedRecords') AS observations,
-      json_extract(result,'$.quality.status') AS quality,updated AS journal_updated_at,created AS created_at FROM runs WHERE id=?`,
+      (SELECT count(*) FROM observations WHERE run_id=r.id) AS saved_listings,
+      json_extract(result,'$.quality.status') AS quality,updated AS journal_updated_at,created AS created_at FROM runs r WHERE id=?`,
       )
       .get(runId);
     if (!run) throw Object.assign(new Error("Run not found"), { status: 404 });

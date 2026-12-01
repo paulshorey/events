@@ -16,6 +16,7 @@ import { gunzipSync } from "node:zlib";
 import { DatabaseSync } from "node:sqlite";
 import pg from "pg";
 import { Journal } from "../src/storage/journal.mjs";
+import { Outbox, targetId } from "../src/storage/outbox.mjs";
 import {
   connect,
   migrate,
@@ -330,12 +331,18 @@ test("a database outage records a safe outbox preflight error and preserves the 
   const url = await withDb(t);
   if (!url) return;
   const { root } = await journalRoot(t);
+  const blocked = await journalRoot(t);
+  await mkdir(join(blocked.root, "delivery.sqlite"));
   const before = await readFile(join(root, "journal.sqlite"));
   const down = "postgres://nobody:secret@127.0.0.1:9/none?sslmode=disable";
-  await assert.rejects(deliver({ url: down, roots: [root] }), (e) => {
-    assert.ok(e.report);
-    return true;
-  });
+  await assert.rejects(
+    deliver({ url: down, roots: [blocked.root, root] }),
+    (e) => {
+      assert.equal(e.code, "ECONNREFUSED");
+      assert.match(e.report.journals[0].error, /could not record.*outbox/);
+      return true;
+    },
+  );
   assert.deepEqual(await readFile(join(root, "journal.sqlite")), before);
   const box = new DatabaseSync(join(root, "delivery.sqlite"), {
     readOnly: true,
@@ -345,8 +352,23 @@ test("a database outage records a safe outbox preflight error and preserves the 
   assert.match(preflight.error, /ECONNREFUSED/);
   assert.doesNotMatch(preflight.error, /secret|nobody/);
   assert.equal(preflight.recovered_at, null);
+  const badRole = new URL(url);
+  badRole.username = "events_missing_role";
+  await assert.rejects(deliver({ url: badRole.href, roots: [root] }));
   const later = await deliver({ url, roots: [root], applyMigrations: true });
   assert.equal(later.journals[0].delivered, 1);
+  const repaired = new DatabaseSync(join(root, "delivery.sqlite"), {
+    readOnly: true,
+  });
+  t.after(() => repaired.close());
+  assert.equal(
+    repaired
+      .prepare(
+        "SELECT recovered_at IS NOT NULL AS recovered FROM delivery_preflight WHERE target=?",
+      )
+      .get(targetId(url)).recovered,
+    1,
+  );
 });
 
 test("a resumed run gets a new receipt; changed payloads for a delivered key are rejected", async (t) => {
@@ -354,6 +376,12 @@ test("a resumed run gets a new receipt; changed payloads for a delivered key are
   if (!url) return;
   const { root, runId } = await journalRoot(t, { status: "partial" });
   await deliver({ url, roots: [root], applyMigrations: true });
+  const box = new Outbox(join(root, "delivery.sqlite"));
+  t.after(() => box.close());
+  const target = targetId(url);
+  box.record(target, runId, sha("previous delivery format"), {
+    error: "earlier delivery failed",
+  });
   // Simulate a resumed run that appended one observation and finished complete.
   const db = new DatabaseSync(join(root, "journal.sqlite"));
   db.prepare(
@@ -372,6 +400,14 @@ test("a resumed run gets a new receipt; changed payloads for a delivered key are
   resumedDb.close();
   const resumed = await deliver({ url, roots: [root] });
   assert.equal(resumed.journals[0].delivered, 1);
+  assert.equal(
+    box.db
+      .prepare(
+        "SELECT json_extract(counts,'$.resolution.reason') AS reason FROM deliveries WHERE status='failed'",
+      )
+      .get().reason,
+    "receipted",
+  );
   const c = await connect(url);
   t.after(() => c.end());
   assert.equal(await count(c, "SELECT count(*) n FROM source_observations"), 4);
@@ -404,6 +440,141 @@ test("a resumed run gets a new receipt; changed payloads for a delivered key are
     ).rows[0].title,
     "Event a",
   );
+});
+
+test("receipt updates and backfill agree when a resumed run replaces listing projections", async (t) => {
+  const urls = [await withDb(t), await withDb(t)];
+  if (urls.some((url) => !url)) return;
+  const [live, backfill] = await Promise.all(urls.map(connect));
+  t.after(() => Promise.all([live.end(), backfill.end()]));
+  const priorMigrations = await mkdtemp(join(tmpdir(), "events-pre-research-"));
+  t.after(() => rm(priorMigrations, { recursive: true, force: true }));
+  await cp(MIGRATIONS_DIR, priorMigrations, {
+    recursive: true,
+    filter: (path) => !path.endsWith("008_research_events.sql"),
+  });
+  await Promise.all([
+    migrate(live),
+    migrate(backfill, { dir: priorMigrations }),
+  ]);
+  const root = await mkdtemp(join(tmpdir(), "events-research-resume-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  let now = Date.UTC(2026, 11, 1);
+  const j = new Journal(join(root, "journal.sqlite"), () => now);
+  t.after(() => j.close());
+  j.register([config]);
+  const body = "<html>fixture</html>",
+    path = join(root, "page.html");
+  await writeFile(path, body);
+  function commit(run, parsed) {
+    j.commitPage(run.id, run.token, j.nextPage(run.id, run.token), parsed, {
+      path,
+      hash: sha(body),
+    });
+  }
+  function start() {
+    const { runId } = j.enqueue(config.id, { asOf: "2026-11-04" });
+    return j.claim("test", 60000, runId);
+  }
+  async function send(id) {
+    const snap = snapshotRun(j, id);
+    for (const db of [live, backfill]) await deliverSnapshot(db, snap);
+  }
+  const resumed = start();
+  commit(resumed, {
+    records: ["sole", "shared"].map((key) =>
+      record(key, { title: "Unexpanded " + key }),
+    ),
+    nextRequests: [
+      {
+        url: "https://example.test/detail",
+        kind: "detail",
+        depth: 1,
+        meta: { enrichRecordIds: ["sole", "shared"] },
+      },
+    ],
+    issues: [],
+  });
+  j.finish(resumed.id, resumed.token, "partial", {});
+  await send(resumed.id);
+  const originalShared = (
+    await live.query("SELECT id FROM research_events WHERE record_key='shared'")
+  ).rows[0].id;
+
+  now -= 1000;
+  const other = start();
+  commit(other, {
+    records: [record("shared", { title: "Other listing" })],
+    nextRequests: [],
+    issues: [],
+  });
+  j.finish(other.id, other.token, "partial", {});
+  await send(other.id);
+  assert.equal(
+    (
+      await live.query("SELECT run_id FROM research_events WHERE id=$1", [
+        originalShared,
+      ])
+    ).rows[0].run_id,
+    resumed.id,
+  );
+
+  now += 2000;
+  j.resume(resumed.id);
+  const claim = j.claim("test", 60000, resumed.id);
+  commit(claim, {
+    records: [],
+    expansions: [
+      { parentRecordId: "sole", records: [record("sole-1"), record("sole-2")] },
+      {
+        parentRecordId: "shared",
+        records: [record("shared-1"), record("shared-2")],
+      },
+    ],
+    nextRequests: [],
+    issues: [],
+  });
+  j.finish(claim.id, claim.token, "complete", {});
+  await send(resumed.id);
+  await migrate(backfill);
+
+  for (const db of [live, backfill]) {
+    const rows = (
+      await db.query(`SELECT e.id,e.record_key,e.title,e.run_id,
+        e.first_ingested_at = CASE WHEN e.record_key='shared' THEN o.inserted_at ELSE x.inserted_at END AS current_timestamp
+        FROM research_events e JOIN source_observations o ON (e.run_id,e.listing_key)=(o.run_id,o.record_key)
+        LEFT JOIN observation_expansions x ON (e.run_id,e.listing_key,e.record_key)=(x.run_id,x.parent_key,x.record_key)
+        ORDER BY e.record_key`)
+    ).rows;
+    assert.deepEqual(
+      rows.map(({ id, ...row }) => row),
+      [
+        {
+          record_key: "shared",
+          title: "Other listing",
+          run_id: other.id,
+          current_timestamp: true,
+        },
+        ...["shared-1", "shared-2", "sole-1", "sole-2"].map((key) => ({
+          record_key: key,
+          title: `Event ${key}`,
+          run_id: resumed.id,
+          current_timestamp: true,
+        })),
+      ],
+    );
+    const shared = rows.find((row) => row.record_key === "shared");
+    if (db === live) assert.equal(shared.id, originalShared);
+    const detail = await queryResearch(
+      db,
+      `events/${shared.id}`,
+      new URLSearchParams(),
+    );
+    assert.deepEqual(
+      detail.history.rows.map(({ id }) => id),
+      [other.id],
+    );
+  }
 });
 
 test("legacy journals without enrichment tables and non-terminal runs", async (t) => {
@@ -839,6 +1010,22 @@ test("an older copy of a run already delivered in a later state is superseded, n
   const db = new DatabaseSync(join(newer, "journal.sqlite"));
   db.prepare("UPDATE runs SET status='complete', updated=updated+1000").run();
   db.close();
+  const journal = new Journal(join(older.root, "journal.sqlite"), Date.now, {
+    readOnly: true,
+  });
+  const snap = snapshotRun(journal, older.runId);
+  journal.close();
+  const box = new Outbox(join(older.root, "delivery.sqlite"));
+  t.after(() => box.close());
+  box.record(targetId(url), older.runId, snap.digest, {
+    error: "payload_conflict: earlier failure",
+    counts: { journalUpdatedAt: snap.run.updated },
+  });
+  const newerDigest = sha("later failure");
+  box.record(targetId(url), older.runId, newerDigest, {
+    error: "payload_conflict: later failure",
+    counts: { journalUpdatedAt: snap.run.updated + 2000 },
+  });
   const report = await deliver({
     url,
     roots: [newer, older.root],
@@ -847,6 +1034,17 @@ test("an older copy of a run already delivered in a later state is superseded, n
   assert.equal(report.journals[0].delivered, 1);
   assert.equal(report.journals[1].superseded, 1);
   assert.equal(report.journals[1].failed, 0);
+  const resolution = box.db.prepare(
+    "SELECT last_error,json_extract(counts,'$.resolution.reason') AS reason FROM deliveries WHERE digest=?",
+  );
+  assert.deepEqual(
+    { ...resolution.get(snap.digest) },
+    {
+      last_error: "payload_conflict: earlier failure",
+      reason: "superseded",
+    },
+  );
+  assert.equal(resolution.get(newerDigest).reason, null);
   const c = await connect(url);
   t.after(() => c.end());
   assert.equal(
@@ -964,5 +1162,7 @@ test("research recency measures first ingestion and late delivery preserves newe
     new URLSearchParams(),
   );
   assert.equal(run.run.receipts, "1");
+  assert.equal(run.run.saved_listings, "3");
+  assert.equal(run.run.observations, null);
   assert.equal(run.attempts.length, 1);
 });

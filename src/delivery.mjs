@@ -47,20 +47,27 @@ export async function deliver({
       lacking = evidence ? await evidenceLackingContent(await db()) : new Set();
     } catch (error) {
       if (!dryRun) {
+        // Connection strings and server error details may contain credentials.
+        const code = /^[A-Z0-9_]{2,30}$/.test(error.code)
+          ? error.code
+          : "unavailable";
         for (const root of roots) {
           if (!existsSync(join(root, "journal.sqlite"))) continue;
-          const outbox = new Outbox(join(root, "delivery.sqlite"));
+          let outbox;
           try {
-            // Connection strings and server error details may contain credentials.
-            const code = /^[A-Z0-9_]{2,30}$/.test(error.code)
-              ? error.code
-              : "unavailable";
+            outbox = new Outbox(join(root, "delivery.sqlite"));
             outbox.preflight(
               target,
               `Database delivery preflight failed (${code})`,
             );
+          } catch {
+            report.journals.push({
+              journal: relative(PROJECT, root) || root,
+              error: "could not record database preflight in the outbox",
+              runs: [],
+            });
           } finally {
-            outbox.close();
+            outbox?.close();
           }
         }
       }
@@ -125,6 +132,8 @@ export async function deliver({
                 entry.evidenceBackfilled =
                   (entry.evidenceBackfilled ?? 0) + filled;
             }
+            if (!dryRun)
+              outbox.resolveFailures(target, id, snap.run.updated, "receipted");
             continue;
           }
           if (outbox.delivered(target, id, snap.digest))
@@ -155,6 +164,12 @@ export async function deliver({
                   entry.evidenceBackfilled =
                     (entry.evidenceBackfilled ?? 0) + filled;
               }
+              outbox.resolveFailures(
+                target,
+                id,
+                snap.run.updated,
+                "superseded",
+              );
               continue;
             }
             outbox.record(target, id, snap.digest, {
@@ -180,6 +195,7 @@ export async function deliver({
                     (entry.evidenceBackfilled ?? 0) + filled;
               }
             }
+            outbox.resolveFailures(target, id, snap.run.updated, "receipted");
             out.duplicate ? entry.duplicates++ : entry.delivered++;
             entry.runs.push({
               ...base,
@@ -205,6 +221,7 @@ export async function deliver({
               error,
               counts: {
                 ...snap.counts,
+                journalUpdatedAt: snap.run.updated,
                 ...(detail ? { failure: detail } : {}),
               },
             });

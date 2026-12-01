@@ -1,6 +1,12 @@
 import { get } from "node:http";
+import { createServer } from "node:net";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { registry } from "../src/registry.mjs";
 import { createService, probeRuntime } from "../src/server.mjs";
 
@@ -75,13 +81,30 @@ test("real readiness launches Chromium, opens SQLite in memory and validates the
 });
 
 test("research and offline diagnostics require a loopback listener and trusted host", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "events-research-server-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const reports = join(root, "manual-refresh", "reports");
+  const archive = "2026-12-01T123456Z-abcd1234";
+  const sources = [{ source: "url-045", status: "complete" }];
+  await mkdir(reports, { recursive: true });
+  await writeFile(
+    join(reports, archive + ".json"),
+    JSON.stringify({
+      started_at: "2026-12-01T12:34:56+00:00",
+      dev_error: null,
+      portfolio: {},
+      sources,
+    }),
+  );
   const opts = {
     readiness: async () => ({}),
     research: {
+      root,
       poolFactory() {
         throw new Error("private connection unavailable");
       },
     },
+    environment: { TAILSCALE_DEV_HOST: "private-events.example" },
   };
   const app = createService(opts);
   t.after(() => app.close());
@@ -94,12 +117,23 @@ test("research and offline diagnostics require a loopback listener and trusted h
     }).on("error", reject);
   });
   assert.equal(untrusted, 404);
+  const trusted = await new Promise((resolve, reject) => {
+    get(base, { headers: { host: "private-events.example" } }, (r) => {
+      r.resume();
+      resolve(r.statusCode);
+    }).on("error", reject);
+  });
+  assert.equal(trusted, 200);
   const local = await fetch(base + "/api/research/local");
   assert.equal(local.status, 200);
   assert.ok(Array.isArray((await local.json()).journals));
   const unavailable = await fetch(base + "/api/research/events");
   assert.equal(unavailable.status, 503);
   assert.doesNotMatch(await unavailable.text(), /private connection/);
+  const archives = await fetch(base + "/api/research/previews");
+  assert.deepEqual(await archives.json(), [archive]);
+  const preview = await fetch(base + "/api/research/previews/" + archive);
+  assert.deepEqual((await preview.json()).sources, sources);
   const hosted = createService(opts);
   t.after(() => hosted.close());
   await new Promise((resolve) => hosted.server.listen(0, "0.0.0.0", resolve));
@@ -107,3 +141,38 @@ test("research and offline diagnostics require a loopback listener and trusted h
   for (const path of ["/", "/research.js", "/api/research/local"])
     assert.equal((await fetch(publicBase + path)).status, 404);
 });
+
+test(
+  "the private dashboard starts without a Chromium installation",
+  { timeout: 10000 },
+  async (t) => {
+    const socket = createServer().listen(0, "127.0.0.1");
+    await once(socket, "listening");
+    const { port } = socket.address();
+    socket.close();
+    await once(socket, "close");
+    const root = await mkdtemp(join(tmpdir(), "events-no-browser-"));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const dashboard = spawn(
+      process.execPath,
+      ["src/server.mjs", "--dashboard"],
+      {
+        env: {
+          ...process.env,
+          PORT: String(port),
+          PLAYWRIGHT_BROWSERS_PATH: root,
+        },
+      },
+    );
+    t.after(() => dashboard.kill());
+    await Promise.race([
+      once(dashboard.stdout, "data"),
+      once(dashboard, "exit").then(([code]) =>
+        assert.fail(`Dashboard exited with ${code}`),
+      ),
+    ]);
+    const response = await fetch(`http://127.0.0.1:${port}/api/health`);
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).capabilities.sqliteEngine, true);
+  },
+);
