@@ -659,11 +659,25 @@ function previews({ reports: list, selected: key, report }) {
       if (!c) continue;
       const section = details(label + " · " + c.state);
       if (c.state === "compared") {
-        section.append(el("p", c.unchanged + " unchanged"));
-        for (const kind of ["added", "changed", "absent", "expired"]) {
+        section.append(
+          el(
+            "p",
+            c.unchanged +
+              " records with unchanged event facts, including " +
+              c.provenance_only.length +
+              " with location evidence changes.",
+          ),
+        );
+        for (const [kind, label] of [
+          ["added", "added"],
+          ["changed", "with changed event facts"],
+          ["provenance_only", "with location evidence changes only"],
+          ["absent", "absent"],
+          ["expired", "expired"],
+        ]) {
           section.append(
             details(
-              c[kind].length + " " + kind,
+              c[kind].length + " " + label,
               ...c[kind].map((row) =>
                 el(
                   "div",

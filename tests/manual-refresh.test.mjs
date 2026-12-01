@@ -20,6 +20,23 @@ before={k:facts(v) for k,v in {
 }.items()}
 after={'moved':facts({'title':'Talk','startDate':'2026-12-04','warnings':['source_marks_event_canceled']}),
        'new':facts({'title':'New','startDate':'2026-12-20'}),'same':before['same']}
+before_location={'venue':'Hall','basis':'old capture'}
+after_location={'venue':'Hall','basis':'new capture'}
+place_before=facts({'title':'Talk','location':before_location})
+place_after=facts({'title':'Talk','location':after_location})
+mixed=facts({'title':'Renamed','location':after_location})
+moved_venue=facts({'title':'Talk','location':{'venue':'Hall B','basis':'new capture'}})
+location_delta=m['compare'](
+  {'basis':place_before, 'mixed':place_before, 'venue':place_before},
+  {'basis':place_after, 'mixed':mixed, 'venue':moved_venue}, '2026-12-01')
+assert location_delta['unchanged']==1
+assert [r['id'] for r in location_delta['provenance_only']]==['basis']
+assert [r['id'] for r in location_delta['changed']]==['mixed','venue']
+assert location_delta['changed'][0]['fields']=={
+    'title':{'before':'Talk','after':'Renamed'},
+    'location.basis':{'before':'old capture','after':'new capture'}}
+assert location_delta['provenance_only'][0]['fields']['location.basis']['before']=='old capture'
+assert location_delta['changed'][1]['fields']['location']['before']==before_location
 delta=m['compare'](before,after,'2026-12-01')
 assert delta['unchanged']==1
 assert [r['id'] for r in delta['added']]==['new']

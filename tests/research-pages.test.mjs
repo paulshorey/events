@@ -197,12 +197,39 @@ test("every dashboard view renders exactly its advertised JSON response", async 
   }
   const reports = join(root, "manual-refresh", "reports");
   const report = "2026-12-01T123456Z-abcd1234";
+  const locationEvidence = {
+    before: { venue: "Hall", basis: "calendar" },
+    after: { venue: "Hall", basis: "feed" },
+  };
+  const legacyComparison = {
+    state: "compared",
+    unchanged: 2,
+    added: [],
+    absent: [],
+    expired: [],
+    changed: [
+      { id: "basis", fields: { location: locationEvidence } },
+      {
+        id: "mixed",
+        fields: {
+          location: locationEvidence,
+          title: { before: "Morning", after: "Evening" },
+        },
+      },
+    ],
+  };
   await mkdir(reports);
   await writeFile(
     join(reports, report + ".json"),
     JSON.stringify({
       sources: [
-        { source: config.id, status: "complete", run: runId, count: 42 },
+        {
+          source: config.id,
+          status: "complete",
+          run: runId,
+          count: 42,
+          previous: legacyComparison,
+        },
       ],
     }),
   );
@@ -380,11 +407,28 @@ test("every dashboard view renders exactly its advertised JSON response", async 
     privatePlaceholders: 3,
   });
   await visit("?tab=previews", "previews", "42 verified records");
-  await visit(
+  const preview = await visit(
     "?tab=previews&report=" + report,
     "preview",
     "Inspect preview run",
   );
+  const upgraded = preview.report.sources[0].previous;
+  assert.equal(upgraded.unchanged, 3);
+  assert.equal(upgraded.provenance_only[0].id, "basis");
+  assert.deepEqual(
+    upgraded.changed.map((r) => r.id),
+    ["mixed"],
+  );
+  assert.deepEqual(upgraded.changed[0].fields["location.basis"], {
+    before: "calendar",
+    after: "feed",
+  });
+  await page
+    .getByText("Previous manual run · compared", { exact: true })
+    .click();
+  await page
+    .getByText("1 with location evidence changes only", { exact: true })
+    .waitFor();
   for (const [path, status] of [
     ["event", 400],
     ["collection?run=invalid", 400],
