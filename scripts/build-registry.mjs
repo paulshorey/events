@@ -813,6 +813,7 @@ configs.push({
   intervalHours: 24,
   adapter: "structured",
   apiFormat: "tulane-drupal",
+  baselineWindow: "same-as-of",
   defaultTransport: "api",
   detailTransport: "http",
   entrypoints: [{
