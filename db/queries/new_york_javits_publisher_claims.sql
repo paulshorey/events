@@ -1,7 +1,6 @@
 -- All Javits Center listing claims for occurrences with at least one claim
 -- overlapping the next 90 New York calendar days.
--- Change from_date to replay a reporting window. Only the Boat Show pair below
--- has undergone cross-publisher identity review; keep every other claim separate.
+-- Match only explicitly reviewed edition/year, publisher ID and URL pairs.
 WITH window_start AS (
   SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'America/New_York')::date AS from_date
 ), latest AS (
@@ -12,13 +11,17 @@ WITH window_start AS (
 ), scopes(collection_id, publisher, venue) AS (
   VALUES ('url-027','javitscenter.com','Jacob K. Javits Convention Center'),
          ('url-028','conventioncalendar.com','Jacob Javits Center')
-), reviewed(collection_id, native_id, event_url) AS (
-  VALUES ('url-027','event-59155|2027-01-20','https://www.javitscenter.com/calendar#event-59155'),
-         ('url-028','conventioncalendar:420414|2027-01-20',
-          'https://conventioncalendar.com/us/ny/new-york-city/jacob-javits-center/discover-boating-new-york-boat-show-1-420414')
+), reviewed(edition, edition_year, collection_id, native_id, event_url) AS (
+  VALUES ('discover-boating-new-york-boat-show',2027,'url-027','event-59155|2027-01-20','https://www.javitscenter.com/calendar#event-59155'),
+         ('discover-boating-new-york-boat-show',2027,'url-028','conventioncalendar:420414|2027-01-20',
+          'https://conventioncalendar.com/us/ny/new-york-city/jacob-javits-center/discover-boating-new-york-boat-show-1-420414'),
+         ('icsc-new-york',2026,'url-027','event-59371|2026-12-09','https://www.javitscenter.com/calendar#event-59371'),
+         ('icsc-new-york',2026,'url-028','conventioncalendar:420412|2026-12-09','https://conventioncalendar.com/us/ny/new-york-city/jacob-javits-center/icsc-new-york-1-420412'),
+         ('ai-summit-new-york',2026,'url-027','event-60883|2026-12-09','https://www.javitscenter.com/calendar#event-60883'),
+         ('ai-summit-new-york',2026,'url-028','conventioncalendar:420411|2026-12-09','https://conventioncalendar.com/us/ny/new-york-city/jacob-javits-center/ai-summit-new-york-3-420411')
 ), claims AS (
   SELECT o.*, r.source_key, r.ignore_robots, p.content_hash, p.url AS task_url,
-         CASE WHEN m.native_id IS NOT NULL THEN jsonb_build_array('discover-boating-new-york-boat-show', 2027)
+         CASE WHEN m.native_id IS NOT NULL THEN jsonb_build_array(m.edition,m.edition_year)
               ELSE jsonb_build_array(r.source_key, r.collection_id, o.record_key) END AS occurrence
   FROM latest r
   JOIN scopes s ON (s.collection_id, s.publisher) = (r.collection_id, r.source_key)
@@ -26,7 +29,7 @@ WITH window_start AS (
   JOIN run_pages p ON (p.run_id, p.page_id) = (o.run_id, o.page_id)
   LEFT JOIN reviewed m ON m.collection_id = o.collection_id
     AND m.native_id = o.payload->>'sourceRecordId' AND m.event_url = o.event_url
-    AND extract(year FROM o.start_date) = 2027
+    AND extract(year FROM o.start_date) = m.edition_year
   WHERE o.payload->'location'->>'venue' = s.venue
     AND o.payload->'location'->>'locality' IN ('New York','New York City')
     AND o.payload->'location'->>'region' = 'NY' AND o.payload->'location'->>'country' = 'US'

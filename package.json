@@ -7,6 +7,7 @@
   "scripts": {
     "recon": "node scripts/recon.mjs",
     "mine": "node scripts/mine.mjs",
+    "preview:cities": "python3 scripts/city-preview.py",
     "report:sources": "python3 scripts/source-inventory.py",
     "status": "node scripts/status.mjs",
     "assess": "node scripts/build-assessment.mjs",

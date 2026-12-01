@@ -1,0 +1,39 @@
+# Boston and Houston development pilot
+
+Run the following from the primary checkout to build the private, self-contained 90-day preview using the registered read-only development role. Open the printed HTML file in a browser. Omitting the date starts the window on today's date in each city. Rerun the export to pick up changes.
+
+```sh
+npm run --silent preview:cities -- --from-date 2026-12-01
+```
+
+The [city query](../db/queries/city_occurrences.sql) reads the most recent delivered, complete, quality-passing, default-access snapshot for each participating scope. Each row links to publisher claims, the listing and projected capture hashes, and the venue review reference. The preview shows source links and verification dates. Its initial view hides explicit cancellations. It includes factual listing fields. Reuse of images and editorial material still needs publisher-specific review.
+
+The [dev migration](../db/migrations/005_reviewed_city_catalogue.sql) seeds five Boston places and Houston City Hall. A reviewed alias matches an exact location signature within its publisher and scope. A changed signature returns to review. An explicit edition mapping can combine independently supported records at the same venue. Without that review the feed retains separate occurrences. When publishers disagree, their dates and status remain visible in the claim details. Inspect exclusions for any date window with the read-only role:
+
+```sql
+SELECT collection_id, resolution, count(*)
+FROM catalogue_claims
+WHERE start_date < DATE '2026-12-01' + 90
+  AND coalesce(end_date,start_date) >= DATE '2026-12-01'
+GROUP BY collection_id,resolution ORDER BY collection_id,resolution;
+```
+
+On December 1 the Boston audit found online events with a Boston mailing address and recurring digital literacy workshops whose publisher explicitly prefixed their titles with “Canceled”. The venue rules and status display cover both cases. The Paul Revere House supplies an independent Boston calendar. Houston City Hall tests the same query and preview with an iCalendar publisher. [Boston workshop](https://content.boston.gov/calendar/digital-literacy-workshop-1) · [Paul Revere House calendar](https://www.paulreverehouse.org/events/list/) · [Houston City Hall](https://www.houstontx.gov/mayor/map)
+
+Helsinki Linked Events remains a first-party lead. Its default access check redirected from api.hel.fi/robots.txt to dev.hel.fi, which refused the connection. Retry the robots check when the upstream host recovers, then test event and place identity and paging in a bounded probe. The dataset's CC BY 4.0 description has exceptions for images. [Publisher dataset](https://avoindata.suomi.fi/data/en_GB/dataset/linked-events-tapahtumarajapinta)
+
+## Worker recovery and delivery
+
+The December 1 Mac launchd rehearsal used a disposable two-page loopback publisher, a separate journal and a temporary Postgres database. The first worker checkpointed page one. Its replacement requested page two again, rejected the old lease and completed the same run in 61 seconds. Read-back found two records, two verified capture hashes and one receipt. Repeat delivery skipped the run. The temporary service was removed after the rehearsal. Run ID: `422eeb6a-2b9c-4904-8fef-b7963e525f4b`.
+
+Inspect the active Mac pilot from the primary checkout:
+
+```sh
+cat .artifacts/local-ingestion/latest.json
+node scripts/deliver.mjs --local --dry-run --root .artifacts/local-ingestion/journal
+sqlite3 -readonly .artifacts/local-ingestion/journal/journal.sqlite \
+  'SELECT key, max(0,(next_allowed-unixepoch()*1000)/1000) AS cooldown_seconds FROM rate_limits'
+npm run --silent report:sources -- --from-date 2026-12-01
+```
+
+At the December 1 check the installed journal had 23 already delivered runs, zero pending deliveries and zero seconds of active cooldown on both hosts. The extra Houston and museum passes were one-off campaigns. Adding a recurring publisher requires updating the frozen Mac worker and enabling its cadence with owner authorization. Public hosting and production schema promotion are separate release decisions.
