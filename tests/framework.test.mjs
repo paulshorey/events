@@ -267,6 +267,7 @@ test("all API pages reconcile total, resume consumes original request budget, re
     p = j.nextPage(next.runId, r.token);
   const result = {
     ...blank,
+    expectedTotal: 2,
     records: [{ sourceRecordId: "1" }],
     nextRequests: [
       {
@@ -281,6 +282,16 @@ test("all API pages reconcile total, resume consumes original request budget, re
     () => j.commitPage(r.id, r.token, two, result, capture),
     (e) => e.code === "pagination_changed",
   );
+  assert.throws(
+    () => j.commitPage(r.id, r.token, two, {
+      ...blank,
+      expectedTotal: 1,
+      records: [{ sourceRecordId: "2" }],
+    }, capture),
+    (e) => e.code === "enumeration_changed",
+  );
+  assert.equal(j.run(r.id).expected_total, 2);
+  assert.equal(j.records(r.id).length, 1);
 });
 test("apiQuery filters the seeded API request and cannot override paging or date parameters", async (t) => {
   const c = {
@@ -333,6 +344,38 @@ test("repair claims are fenced; closing requires two complete runs on the probat
   assert.deepEqual(j.resolveRepairs("test-build"), []);
   advance(1);
   complete(j, la.id);
+  assert.deepEqual(j.resolveRepairs("test-build"), [repair.id]);
+});
+test("single-day repairs need two passing runs on the day under repair", (t) => {
+  const { j, advance } = setup(t, [
+    { ...config(), baselineWindow: "same-as-of" },
+  ]);
+  const run = (asOf, status, error) => {
+    advance(1);
+    const q = j.enqueue(la.id, options({ asOf }));
+    const r = j.claim("test", 60000, q.runId);
+    j.finish(r.id, r.token, status, { recordCount: Number(!error) }, error);
+    return r.id;
+  };
+  run("2026-10-17", "partial", { code: "coverage_unverified" });
+  const unrelated = run("2026-10-18", "partial", { code: "coverage_unverified" });
+  j.resume(unrelated);
+  const resumed = j.claim("test", 60000, unrelated);
+  j.finish(unrelated, resumed.token, "complete", { recordCount: 1 });
+  const repair = j.repairs()[0];
+  assert.equal(repair.status, "open");
+  assert.equal(repair.occurrences, 2);
+  const claim = j.claimRepair(repair.id, "engineer");
+  assert.equal(
+    j.probation(repair.id, claim.token, "test-build").asOf,
+    "2026-10-17",
+  );
+  run("2026-10-18", "complete");
+  run("2026-10-18", "complete");
+  assert.deepEqual(j.resolveRepairs("test-build"), []);
+  run("2026-10-17", "complete");
+  assert.deepEqual(j.resolveRepairs("test-build"), []);
+  run("2026-10-17", "complete");
   assert.deepEqual(j.resolveRepairs("test-build"), [repair.id]);
 });
 test("wrong parser build cannot silently reinterpret a frozen run", async (t) => {

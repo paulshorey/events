@@ -117,3 +117,22 @@ test("a time tie across Drupal pages stays partial even with two distinct identi
     "tulane_pager_boundary_unverified",
   );
 });
+
+test("a full Tulane page without the expected pager has an unverified end", () => {
+  const row = listing.match(/<li class="views-row">.*?<\/li>/s)[0];
+  const result = parseList(
+    listing
+      .replace(
+        row,
+        Array.from({ length: 10 }, (_, i) =>
+          row.replaceAll("tulane-tuesday-cookies-hot-cocoa", `event-${i}`),
+        ).join(""),
+      )
+      .replace(/<ul class="js-pager__items pager".*?<\/ul>/s, ""),
+  );
+  assert.equal(result.terminal, false);
+  assert.equal(new Set(result.sourceItemIds).size, 10);
+  assert.deepEqual(result.issues, [
+    { code: "tulane_pager_terminal_unverified", rows: 10 },
+  ]);
+});

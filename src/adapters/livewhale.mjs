@@ -141,14 +141,18 @@ export function parseLiveWhaleWindow(body, url, config) {
       issues.push({ code: "invalid_livewhale_fields", id, index });
       continue;
     }
-    // A projected midnight without an end can represent a long registration
-    // period. The Winter Career Fair, for example, has a three-month feed
-    // span for a single afternoon. Preserve the source row for detail review.
+    // A projected date can represent an ongoing listing or a long registration
+    // period. Keep conflicting native and display boundaries for detail review.
+    const startDiffers =
+      nativeStart != null && nativeStart !== Date.parse(start);
+    const endDiffers =
+      nativeEnd != null && end && nativeEnd !== Date.parse(end);
     if (
-      allDay &&
-      !end &&
-      ((nativeStart != null && nativeStart !== Date.parse(start)) ||
-        (nativeEnd != null && nativeEnd !== Date.parse(start)))
+      (!item.repeats && (startDiffers || endDiffers)) ||
+      (allDay &&
+        !end &&
+        (startDiffers ||
+          (nativeEnd != null && nativeEnd !== Date.parse(start))))
     ) {
       excluded.push({ id, reason: "ambiguous_multiday_display", index });
       continue;

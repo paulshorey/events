@@ -189,7 +189,9 @@ function journalData(roots, key, runId, params) {
       json_extract(error,'$.code') AS code,json_extract(error,'$.message') AS message,
       json_extract(result,'$.excluded') AS exclusions,json_extract(result,'$.issues') AS issues,json_extract(result,'$.rejected') AS rejected,
       json_extract(error,'$.capture.hash') AS error_capture_hash FROM pages WHERE run_id=? AND
-      (state='failed' OR error IS NOT NULL OR json_array_length(result,'$.excluded')>0 OR coalesce(json_extract(result,'$.issues'),'[]')<>'[]' OR coalesce(json_extract(result,'$.rejected'),0)>0)
+      (state='failed' OR error IS NOT NULL OR
+        (json_type(result,'$.excluded') IN ('array','object') AND EXISTS (SELECT 1 FROM json_each(result,'$.excluded')))
+        OR coalesce(json_extract(result,'$.issues'),'[]')<>'[]' OR coalesce(json_extract(result,'$.rejected'),0)>0)
       ORDER BY (state='failed') DESC,id LIMIT 41 OFFSET ?`,
       )
       .all(runId, offset);

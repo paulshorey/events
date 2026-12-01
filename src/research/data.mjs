@@ -159,7 +159,7 @@ export async function queryResearch(db, route, params) {
         (SELECT content_gzip IS NOT NULL FROM evidence_objects WHERE content_hash=p.content_hash) AS page_archived,
         (SELECT content_gzip IS NOT NULL FROM evidence_objects WHERE content_hash=p.error_capture_hash) AS error_archived
         FROM run_pages p WHERE run_id=$1 AND (state='failed' OR error IS NOT NULL OR error_capture_hash IS NOT NULL
-          OR (jsonb_typeof(result->'excluded')='array' AND result->'excluded'<>'[]'::jsonb)
+          OR (jsonb_typeof(result->'excluded') IN ('array','object') AND result->'excluded' NOT IN ('[]'::jsonb,'{}'::jsonb))
           OR coalesce(result->'issues','[]'::jsonb)<>'[]'::jsonb OR coalesce(result->>'rejected','0')<>'0')
         ORDER BY (state='failed') DESC,page_id LIMIT $2 OFFSET $3`,
         [id, pageSize + 1, offset],

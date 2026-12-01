@@ -112,6 +112,20 @@ test("Denver prevents false completion on count, scope, cursor and row drift", (
     { code: "invalid_livewhale_fields", id: "19486", index: 1 },
   ]);
 });
+test("Denver excludes a timed display row when its native start conflicts", () => {
+  const data = page(1);
+  data.data[1].repeats_start = "2026-11-29 02:00:00";
+  const result = parse(data);
+  assert.ok(result.sourceItemIds.includes("19486"));
+  assert.ok(
+    !result.records.some((record) => record.sourceRecordId === "19486"),
+  );
+  assert.deepEqual(result.excluded.at(-1), {
+    id: "19486",
+    reason: "ambiguous_multiday_display",
+    index: 1,
+  });
+});
 test("Denver keeps genuine all-day dates and distinguishes recurring occurrences across windows", () => {
   const data = page(1);
   const item = data.data[0];

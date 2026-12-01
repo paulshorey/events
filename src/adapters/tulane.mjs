@@ -3,6 +3,7 @@ import { eventRecord, safeUrl, validTimestamp } from "../records.mjs";
 
 const minimum = "field_smart_date_value_1[min]";
 const maximum = "field_smart_date_value_1[max]";
+const listingPageSize = 10;
 const field = (name) =>
   `.node-content [class~="block-type-field-block:node:event:${name}"]`;
 
@@ -146,12 +147,18 @@ export function parseTulaneList(html, url, config, task) {
       meta: { pagination: true, previousBoundary: lastEvent },
     });
   }
+  const terminal = !hasPager && rows.length < listingPageSize;
+  if (!hasPager && !terminal)
+    issues.push({
+      code: "tulane_pager_terminal_unverified",
+      rows: rows.length,
+    });
 
   return {
     records: [],
     nextRequests,
     sourceItemIds,
-    terminal: !hasPager,
+    terminal,
     coverage: "verified-list",
     method: "tulane-drupal-day",
     observedCount: rows.length,
