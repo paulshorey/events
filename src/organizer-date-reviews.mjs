@@ -81,6 +81,12 @@ async function readClaim(input, directory) {
   return { claim, bytes };
 }
 
+const archivedReviewSource = `SELECT DISTINCT d.collection_id,d.page_id,d.source_url AS url,
+    d.source_hash AS content_hash,d.original_start,d.original_end,d.reason
+  FROM organizer_date_reviews d
+  JOIN evidence_objects e ON e.content_hash=d.source_hash AND e.content_gzip IS NOT NULL
+  WHERE d.run_id=$1 AND d.source_item_id=$2`;
+
 export async function importDateReviews(
   db,
   { runId, entries, directory, apply = false },
@@ -102,10 +108,7 @@ export async function importDateReviews(
       // existing review still refers to the capture it originally reviewed.
       let rows = (
         await db.query(
-          `SELECT collection_id,page_id,source_url AS url,source_hash AS content_hash,
-                  original_start,original_end,reason
-          FROM organizer_date_reviews
-          WHERE (run_id,source_item_id,organizer_url,observed_at)=($1,$2,$3,$4)`,
+          `${archivedReviewSource} AND (d.organizer_url,d.observed_at)=($3,$4)`,
           [runId, claim.sourceItemId, claim.url, claim.observedAt],
         )
       ).rows;
@@ -124,6 +127,15 @@ export async function importDateReviews(
         FOR SHARE OF r,p`,
             [runId, claim.sourceItemId],
           )
+        ).rows;
+      // New evidence can still refer to an archived rejection after a later
+      // delivery removes the example. Require a single historical binding.
+      if (!rows.length)
+        rows = (
+          await db.query(`${archivedReviewSource} LIMIT 2`, [
+            runId,
+            claim.sourceItemId,
+          ])
         ).rows;
       if (rows.length !== 1)
         throw new Error(

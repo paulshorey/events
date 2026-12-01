@@ -126,6 +126,14 @@ test("every dashboard view renders exactly its advertised JSON response", async 
     startDate: "2027-07-27",
     endDate: "2027-07-30",
   };
+  const unresolved = {
+    ...claim,
+    sourceItemId: "fair-B",
+    title: "Unconfirmed fair",
+    startDate: null,
+    endDate: null,
+    basis: "No dates for this edition.",
+  };
   const client = new pg.Client(clientConfig(url));
   await client.connect();
   try {
@@ -172,14 +180,6 @@ test("every dashboard view renders exactly its advertised JSON response", async 
     await client.query("DELETE FROM evidence_objects WHERE content_hash=$1", [
       claim.sha256,
     ]);
-    const unresolved = {
-      ...claim,
-      sourceItemId: "fair-B",
-      title: "Unconfirmed fair",
-      startDate: null,
-      endDate: null,
-      basis: "No dates for this edition.",
-    };
     assert.deepEqual(
       (await review([claim, unresolved], true)).map((r) => r.action),
       ["inserted", "inserted"],
@@ -346,6 +346,18 @@ test("every dashboard view renders exactly its advertised JSON response", async 
   });
   const newCapture = "fresh page without rejections";
   const newHash = createHash("sha256").update(newCapture).digest("hex");
+  const followupPage = "<h1>Fair schedule</h1><p>September 1–10, 2027</p>";
+  const followup = {
+    ...unresolved,
+    file: "organizer-followup.html",
+    sha256: createHash("sha256").update(followupPage).digest("hex"),
+    observedAt: "2026-12-02T18:00:00Z",
+    excerpt: "September 1–10, 2027",
+    basis: "The updated organizer page explicitly dates the 2027 edition.",
+    startDate: "2027-09-01",
+    endDate: "2027-09-10",
+  };
+  await writeFile(join(root, followup.file), followupPage);
   const resumed = new pg.Client(clientConfig(url));
   await resumed.connect();
   try {
@@ -373,6 +385,15 @@ test("every dashboard view renders exactly its advertised JSON response", async 
       }),
       /Conflicting review/,
     );
+    const recheck = { ...retry, entries: [followup] };
+    assert.equal(
+      (await importDateReviews(resumed, recheck))[0].action,
+      "would_insert",
+    );
+    assert.equal(
+      (await importDateReviews(resumed, { ...recheck, apply: true }))[0].action,
+      "inserted",
+    );
   } finally {
     await resumed.end();
   }
@@ -382,7 +403,12 @@ test("every dashboard view renders exactly its advertised JSON response", async 
     "Page failures and extraction issues",
   );
   assert.equal(updated.pages.rows[0].content_hash, newHash);
-  assert.deepEqual(updated.pages.rows[0].organizer_reviews, reviews);
+  const [latest, ...historical] = updated.pages.rows[0].organizer_reviews;
+  assert.deepEqual(historical, reviews);
+  assert.equal(latest.source_item_id, unresolved.sourceItemId);
+  assert.equal(latest.source_hash, reviews[0].source_hash);
+  assert.equal(latest.organizer_hash, followup.sha256);
+  assert.equal(latest.reviewed_start, followup.startDate);
   await page.getByText(/^Page 1 · listing · done/).click();
   await page
     .getByText("Original publisher capture", { exact: true })
