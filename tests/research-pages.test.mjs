@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { chromium } from "playwright";
 import pg from "pg";
 import { importDateReviews } from "../src/organizer-date-reviews.mjs";
@@ -131,6 +132,14 @@ test("every dashboard view renders exactly its advertised JSON response", async 
     const review = (entries, apply) =>
       importDateReviews(client, { runId, directory: root, entries, apply });
     assert.equal((await review([claim], false))[0].action, "would_insert");
+    assert.deepEqual(
+      (await review([claim, claim], false)).map((r) => r.action),
+      ["would_insert", "would_reuse"],
+    );
+    await assert.rejects(
+      review([claim, { ...claim, startDate: "2027-07-28" }], false),
+      /Conflicting review/,
+    );
     await assert.rejects(
       review([claim, { ...claim, sourceItemId: "unknown" }], true),
       /one archived/,
@@ -151,6 +160,18 @@ test("every dashboard view renders exactly its advertised JSON response", async 
       review([{ ...claim, excerpt: "Invented month" }], true),
       /excerpt absent/,
     );
+    await client.query(
+      "INSERT INTO evidence_objects(content_hash,byte_size,content_gzip) VALUES($1,$2,$3)",
+      [claim.sha256, Buffer.byteLength(organizerBody), gzipSync("wrong HTML")],
+    );
+    for (const apply of [false, true])
+      await assert.rejects(
+        review([claim], apply),
+        /Archived organizer evidence failed integrity verification/,
+      );
+    await client.query("DELETE FROM evidence_objects WHERE content_hash=$1", [
+      claim.sha256,
+    ]);
     const unresolved = {
       ...claim,
       sourceItemId: "fair-B",
@@ -296,6 +317,35 @@ test("every dashboard view renders exactly its advertised JSON response", async 
   assert.deepEqual(collected.pages.rows[1].exclusions, {
     privatePlaceholders: 3,
   });
+  const newCapture = "fresh page without rejections";
+  const newHash = createHash("sha256").update(newCapture).digest("hex");
+  const resumed = new pg.Client(clientConfig(url));
+  await resumed.connect();
+  try {
+    await resumed.query(
+      "INSERT INTO evidence_objects(content_hash,byte_size,content_gzip) VALUES($1,$2,$3)",
+      [newHash, Buffer.byteLength(newCapture), gzipSync(newCapture)],
+    );
+    await resumed.query(
+      "UPDATE run_pages SET content_hash=$2,result='{}' WHERE run_id=$1 AND page_id=1",
+      [runId, newHash],
+    );
+  } finally {
+    await resumed.end();
+  }
+  const updated = await visit(
+    "?tab=runs&run=" + runId,
+    "collection",
+    "Page failures and extraction issues",
+  );
+  assert.equal(updated.pages.rows[0].content_hash, newHash);
+  assert.deepEqual(updated.pages.rows[0].organizer_reviews, reviews);
+  await page.getByText(/^Page 1 · listing · done/).click();
+  await page
+    .getByText("Original publisher capture", { exact: true })
+    .first()
+    .waitFor();
+  await page.getByText("2027-07-27 – 2027-07-30", { exact: true }).waitFor();
   await visit("?tab=sources", "sources", "Source coverage");
   const local = await visit(
     "?tab=local",

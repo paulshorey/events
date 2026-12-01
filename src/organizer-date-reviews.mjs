@@ -92,13 +92,14 @@ export async function importDateReviews(
   await db.query("BEGIN");
   try {
     const result = [];
+    const batch = new Map();
     for (const { claim, bytes } of prepared) {
       const rows = (
         await db.query(
           `SELECT r.collection_id,p.page_id,p.url,p.content_hash,example
         FROM extraction_runs r JOIN run_pages p ON p.run_id=r.id
         JOIN evidence_objects e ON e.content_hash=p.content_hash AND e.content_gzip IS NOT NULL
-        CROSS JOIN LATERAL jsonb_array_elements(p.result->'issues') issue
+        CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(p.result->'issues')='array' THEN p.result->'issues' ELSE '[]'::jsonb END) issue
         CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(issue->'examples')='array' THEN issue->'examples' ELSE '[]'::jsonb END) example
         WHERE r.id=$1 AND issue->>'code'='records_require_parse_review' AND example->>'sourceItemId'=$2
           AND example->>'reason'='end_before_start' AND EXISTS(SELECT FROM import_receipts i WHERE i.run_id=r.id)
@@ -130,6 +131,12 @@ export async function importDateReviews(
         claim.url,
         claim.observedAt,
       ];
+      const key = JSON.stringify(keys);
+      const prior = batch.get(key);
+      if (prior && prior !== digest)
+        throw new Error(
+          "Conflicting review for the same observation: " + claim.sourceItemId,
+        );
       if (apply) {
         await db.query(
           `INSERT INTO evidence_objects(content_hash,byte_size,content_gzip) VALUES($1,$2,$3)
@@ -137,20 +144,22 @@ export async function importDateReviews(
           WHERE evidence_objects.content_gzip IS NULL`,
           [claim.sha256, bytes.length, gzipSync(bytes)],
         );
-        const archived = (
-          await db.query(
-            "SELECT byte_size,content_gzip FROM evidence_objects WHERE content_hash=$1",
-            [claim.sha256],
-          )
-        ).rows[0];
-        if (
-          Number(archived.byte_size) !== bytes.length ||
-          sha(gunzipSync(archived.content_gzip)) !== claim.sha256
-        )
-          throw new Error(
-            "Archived organizer evidence failed integrity verification",
-          );
       }
+      const archived = (
+        await db.query(
+          "SELECT byte_size,content_gzip FROM evidence_objects WHERE content_hash=$1",
+          [claim.sha256],
+        )
+      ).rows[0];
+      if (
+        (apply || archived?.content_gzip != null) &&
+        (!archived?.content_gzip ||
+          Number(archived.byte_size) !== bytes.length ||
+          sha(gunzipSync(archived.content_gzip)) !== claim.sha256)
+      )
+        throw new Error(
+          "Archived organizer evidence failed integrity verification",
+        );
       const inserted =
         apply &&
         (
@@ -187,13 +196,15 @@ export async function importDateReviews(
         throw new Error(
           "Conflicting review for the same observation: " + claim.sourceItemId,
         );
+      const preview = prior ? "would_reuse" : "would_insert";
       result.push({
         sourceItemId: claim.sourceItemId,
         page: page_id,
         id: existing?.id ?? null,
         decision: claim.startDate ? "confirmed" : "unresolved",
-        action: inserted ? "inserted" : existing ? "existing" : "would_insert",
+        action: inserted ? "inserted" : existing ? "existing" : preview,
       });
+      batch.set(key, digest);
     }
     await db.query(apply ? "COMMIT" : "ROLLBACK");
     return result;

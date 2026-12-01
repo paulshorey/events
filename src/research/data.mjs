@@ -192,14 +192,17 @@ export async function queryResearch(db, route, params) {
       rows(
         `SELECT page_id,kind,state,tries,url,error->>'code' AS code,left(error->>'message',800) AS message,
         result->'issues' AS issues,result->'excluded' AS exclusions,result->>'rejected' AS rejected,content_hash,error_capture_hash,
-        (SELECT jsonb_agg(to_jsonb(d) ORDER BY d.observed_at DESC,d.id DESC) FROM (
-          SELECT id,source_item_id,title,source_hash,original_start,original_end,reviewed_start,reviewed_end,
-                 organizer_url,organizer_hash,observed_at,recorded_at,excerpt,basis
-          FROM organizer_date_reviews WHERE run_id=p.run_id AND page_id=p.page_id AND source_hash=p.content_hash
-        ) d) AS organizer_reviews,
+        organizer_reviews,
         (SELECT content_gzip IS NOT NULL FROM evidence_objects WHERE content_hash=p.content_hash) AS page_archived,
         (SELECT content_gzip IS NOT NULL FROM evidence_objects WHERE content_hash=p.error_capture_hash) AS error_archived
-        FROM run_pages p WHERE run_id=$1 AND (state='failed' OR error IS NOT NULL OR error_capture_hash IS NOT NULL
+        FROM run_pages p LEFT JOIN LATERAL (
+          SELECT jsonb_agg(to_jsonb(d) ORDER BY d.observed_at DESC,d.id DESC) AS organizer_reviews FROM (
+            SELECT id,source_item_id,title,source_hash,original_start,original_end,reviewed_start,reviewed_end,
+                   organizer_url,organizer_hash,observed_at,recorded_at,excerpt,basis
+            FROM organizer_date_reviews WHERE run_id=p.run_id AND page_id=p.page_id
+          ) d
+        ) reviews ON true
+        WHERE run_id=$1 AND (organizer_reviews IS NOT NULL OR state='failed' OR error IS NOT NULL OR error_capture_hash IS NOT NULL
           OR (jsonb_typeof(result->'excluded') IN ('array','object') AND result->'excluded' NOT IN ('[]'::jsonb,'{}'::jsonb))
           OR coalesce(result->'issues','[]'::jsonb)<>'[]'::jsonb OR coalesce(result->>'rejected','0')<>'0')
         ORDER BY (state='failed') DESC,page_id LIMIT $2 OFFSET $3`,

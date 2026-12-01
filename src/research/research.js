@@ -496,6 +496,7 @@ function inspectRun({
         pairs({
           "Publisher date range":
             claim.original_start + " – " + claim.original_end,
+          "Original publisher capture": claim.source_hash,
           "Organizer date review": claim.reviewed_start
             ? claim.reviewed_start + " – " + claim.reviewed_end
             : "Unresolved",
