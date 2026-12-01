@@ -17,7 +17,7 @@ export async function saveCapture(root, run, task, body, url, kind) {
   await mkdir(dir, { recursive: true });
   const extension =
     kind === "json"
-      ? ({ ics: "ics", sitemap: "xml" }[run.config?.apiFormat] ?? "json")
+      ? ({ ics: "ics", sitemap: "xml", "gatech-rss": "xml" }[run.config?.apiFormat] ?? "json")
       : "html";
   const path = `${dir}/page-${task.id}.${extension}`;
   await writeFile(path, body, { flag: "wx" });
@@ -138,9 +138,8 @@ export class Transport {
       throw Object.assign(new Error("Out-of-scope navigation host"), {
         code: "scope_violation",
       });
-    // Experimental collection may opt out of robots.txt per run; the choice is
-    // recorded in the run's frozen options. Scope, pacing and HTTP denial
-    // handling still apply.
+    // Private collection records the chosen robots policy in frozen run options.
+    // Scope, pacing and HTTP denial handling still apply.
     if (this.run.options?.ignoreRobots) return;
     if (!this.robots.has(u.origin)) {
       let entry = { body: "", state: "unavailable" };

@@ -4325,5 +4325,44 @@
       "maxRejectedRate": 0
     },
     "script": "scrapers/url-099.mjs"
+  },
+  {
+    "id": "url-100",
+    "url": "https://calendar.gatech.edu/taxonomy/term/12/feed",
+    "sourceKey": "calendar.gatech.edu",
+    "rateKey": "calendar.gatech.edu",
+    "group": "Atlanta",
+    "origin": "university-calendar-research",
+    "cityMarket": "Atlanta",
+    "timeZone": "America/New_York",
+    "categoryHints": [],
+    "enabled": false,
+    "intervalHours": 24,
+    "adapter": "structured",
+    "apiFormat": "gatech-rss",
+    "defaultTransport": "api",
+    "entrypoints": [
+      {
+        "kind": "api",
+        "url": "https://calendar.gatech.edu/taxonomy/term/12/feed"
+      }
+    ],
+    "coverage": "api-query",
+    "scopeBasis": "all items in the published Arts and Performance RSS document, excluding events ended before the as-of date",
+    "role": "university category feed",
+    "maxDepth": 0,
+    "allowedHosts": [
+      "calendar.gatech.edu"
+    ],
+    "quality": {
+      "scope": "gatech-arts-rss-v1",
+      "minRecords": 1,
+      "minCoverage": {
+        "startBoundary": 1,
+        "endBoundary": 1
+      },
+      "maxRejectedRate": 0
+    },
+    "script": "scrapers/url-100.mjs"
   }
 ]

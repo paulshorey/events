@@ -147,6 +147,7 @@ test("migrations apply once, are serialized and reject edited history", async (t
     "004_collection_latest_tiebreak.sql",
     "005_reviewed_city_catalogue.sql",
     "006_copley_holiday_sessions.sql",
+    "007_private_catalogue_policy.sql",
   ]);
   assert.deepEqual((await migrate(c)).applied, []);
   const dir = await mkdtemp(join(tmpdir(), "events-migrations-"));
@@ -172,6 +173,7 @@ test("a complete run is delivered once with counts, evidence and projections int
     "004_collection_latest_tiebreak.sql",
     "005_reviewed_city_catalogue.sql",
     "006_copley_holiday_sessions.sql",
+    "007_private_catalogue_policy.sql",
   ]);
   assert.deepEqual(
     await readFile(join(root, "journal.sqlite")),
