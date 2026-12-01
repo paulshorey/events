@@ -20,3 +20,21 @@ The first live qualification attempt stopped at page 2. Its page 1 declared 1,26
 Validate the page number, expected row count, exact query path, supported response fields and consecutive cursor. Duplicate occurrence keys, inconsistent published totals, a truncated window or an unexpected cursor prevent completion. Keep both native identity accounting and the independent quality result when inspecting a run.
 
 The attended qualification budget is 20 requests, 2,000 records and five minutes per pass, with two fresh complete runs on one revision. Take changes from the source's page JSON and first-ingestion data after development delivery. Investigate ambiguous listings with their saved captures before attempting detail-page recovery.
+
+## December 1 development qualification
+
+Two passes of the date-qualified query each completed 13 pages, agreed on every accepted occurrence and produced one development receipt apiece. Each pass accounted for 1,268 display rows belonging to 1,000 distinct native event IDs. The parser retained 964 event records from 964 native IDs and recorded 304 ambiguous display rows for review. Thirty-six native IDs appeared exclusively among the exclusions. [First qualified run](http://localhost:4700/?run=d007f08f-b6df-4037-858e-6081e7838a0b&tab=runs) · [Second qualified run](http://localhost:4700/?run=0433f5a2-1e9f-47fe-8bd5-0bc86213903e&tab=runs)
+
+| Publisher evidence on the 964 accepted records | Count |
+|---|---:|
+| Text location | 704 |
+| Named venue | 572 records, 92 distinct venue labels |
+| Geographic coordinates | 572 |
+| Explicit structured locality | 0 |
+| Online only / hybrid | 157 / 110 |
+| Audience explicitly includes Public | 366 |
+| Event time zone | 951 America/Chicago, 13 Europe/Brussels |
+
+Of the 545 newly indexed UChicago identities, 28 arrived with the initial mixed-window diagnostic and 517 during the first qualified delivery. The second pass added none. Comparing the November snapshot with the first qualified pass yields 419 shared identities, with 43 changes to event facts and 376 sets of matching facts. Among those 376, 306 differed only in how the collector labeled its location evidence. Twenty-one shared records changed physical location facts. Eleven changed the stored local start and end clocks. Fact and provenance differences can occur on the same record. [UChicago research events](http://localhost:4700/?source=url-096&recent=1)
+
+The November-only identities included 683 events past their reported end or start date and 128 further omissions. The new query identified 110 previously retained display keys among its ambiguous multiday exclusions. An omitted key alone provides no evidence of cancellation.
