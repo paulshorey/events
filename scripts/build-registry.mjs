@@ -705,6 +705,36 @@ configs.push({
   },
   script: "scrapers/url-098.mjs",
 });
+// Independent Boston venue calendar with publisher-counted TEC API pagination.
+configs.push({
+  id: "url-099",
+  url: "https://www.paulreverehouse.org/events/list/",
+  sourceKey: "paulreverehouse.org",
+  rateKey: "paulreverehouse.org",
+  group: "Boston",
+  origin: "venue-validation",
+  cityMarket: "Boston",
+  categoryHints: [],
+  intervalHours: 24,
+  enabled: false,
+  timeZone: "America/New_York",
+  adapter: "tribe",
+  defaultTransport: "api",
+  apiEndpoint: "https://www.paulreverehouse.org/wp-json/tribe/events/v1/events",
+  coverage: "api-query",
+  role: "museum calendar",
+  detailPattern: "/event/",
+  allowedHosts: ["www.paulreverehouse.org"],
+  maxDepth: 0,
+  notes: "Publisher's public TEC calendar from the requested start date. The discovery pilot uses factual dates and venue claims with links back to the museum.",
+  quality: {
+    scope: "paul-revere-house-tec-start-date-v1",
+    minRecords: 1,
+    minCoverage: { startBoundary: 1, endBoundary: 1, textLocation: 1, city: 1 },
+    maxRejectedRate: 0,
+  },
+  script: "scrapers/url-099.mjs",
+});
 // Entries maintained directly in sources/registry.json (ordinary parser repairs,
 // validation contracts) are pinned verbatim so regeneration cannot revert them.
 // Refresh with `npm run registry:pin` after editing sources/registry.json.

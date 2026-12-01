@@ -1697,7 +1697,18 @@
         "depth": 0
       }
     ],
-    "discoverDetails": false
+    "discoverDetails": false,
+    "quality": {
+      "scope": "houston-published-city-calendar-v1",
+      "minRecords": 1,
+      "minCoverage": {
+        "startBoundary": 1,
+        "endBoundary": 0.95,
+        "textLocation": 0.7
+      },
+      "maxRejectedRate": 0,
+      "maxReviewRate": 0.1
+    }
   },
   {
     "id": "url-047",
