@@ -687,7 +687,17 @@
         "depth": 0
       }
     ],
-    "discoverDetails": false
+    "discoverDetails": false,
+    "quality": {
+      "scope": "countyfairgrounds-50-state-upcoming-v1",
+      "minRecords": 1,
+      "minCoverage": {
+        "startDate": 1,
+        "endDate": 1,
+        "city": 1
+      },
+      "maxRejectedRate": 0
+    }
   },
   {
     "id": "url-009",

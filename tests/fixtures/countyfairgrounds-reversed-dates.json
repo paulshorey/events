@@ -1,0 +1,26 @@
+[
+  {
+    "EventNum": 518,
+    "EventName": "Leavenworth County Fair",
+    "StartDate": "2027-08-27",
+    "EndDate": "2027-07-31",
+    "LocationCity": "Tonganoxie",
+    "LocationState": "KS"
+  },
+  {
+    "EventNum": 23184,
+    "EventName": "Magic of Lights",
+    "StartDate": "2027-11-20",
+    "EndDate": "2027-01-02",
+    "LocationCity": "Eagan",
+    "LocationState": "MN"
+  },
+  {
+    "EventNum": 24491,
+    "EventName": "Oddities and Curiosities Expo",
+    "StartDate": "2027-06-26",
+    "EndDate": "2027-06-07",
+    "LocationCity": "Tulsa",
+    "LocationState": "OK"
+  }
+]
