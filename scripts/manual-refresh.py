@@ -120,7 +120,7 @@ def dev_snapshots():
 
 def portfolio():
     proc = subprocess.run(
-        [sys.executable, ROOT / "scripts/source-inventory.py"],
+        [sys.executable, ROOT / "scripts/source-inventory.py", "--no-journal"],
         text=True,
         capture_output=True,
         timeout=135,
@@ -186,8 +186,8 @@ def comparison(base, current, scope, as_of, missing):
 
 @contextmanager
 def open_preview_journal(path):
-    # The preview holds its own lock. Let SQLite manage WAL sidecars when
-    # Apple's bundled SQLite needs them, and block writes through this connection.
+    # The preview holds its own lock. Let SQLite manage and checkpoint the WAL,
+    # while preventing SQL writes through this connection.
     with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=rw", uri=True)) as db:
         db.execute("PRAGMA query_only=ON")
         yield db

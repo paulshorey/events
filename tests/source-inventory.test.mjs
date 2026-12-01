@@ -131,8 +131,7 @@ printf '%s\\n' 'kind,data' 'scope,"{ ""collection_id"": ""url-outside"", ""upcom
   );
   const path = join(home, "journal.sqlite");
   const journal = new DatabaseSync(path);
-  journal.exec(`PRAGMA journal_mode = WAL;
-    CREATE TABLE collections(id TEXT,enabled INTEGER,health TEXT,config TEXT,next_due INTEGER);
+  journal.exec(`CREATE TABLE collections(id TEXT,enabled INTEGER,health TEXT,config TEXT,next_due INTEGER);
     INSERT INTO collections VALUES ('url-001', 1, 'healthy', '{"intervalHours":12}', 0)`);
   journal.close();
   const registry = JSON.parse(
@@ -177,4 +176,15 @@ printf '%s\\n' 'kind,data' 'scope,"{ ""collection_id"": ""url-outside"", ""upcom
   assert.equal(absentJournal.status, 2);
   assert.equal(absentJournal.stdout, "");
   assert.match(absentJournal.stderr, /cannot read scheduler journal/);
+
+  const conflictingOptions = spawnSync(
+    "python3",
+    ["scripts/source-inventory.py", "--journal", path, "--no-journal"],
+    { env: { ...process.env, HOME: home }, encoding: "utf8" },
+  );
+  assert.equal(conflictingOptions.status, 2);
+  assert.match(
+    conflictingOptions.stderr,
+    /not allowed with argument --journal/,
+  );
 });

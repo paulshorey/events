@@ -92,12 +92,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--from-date", type=date.fromisoformat,
                         default=datetime.now(timezone.utc).date(), help="first of 90 event dates (default UTC today)")
-    parser.add_argument("--journal", type=Path, help="explicit scheduler journal (must exist)")
+    journal_options = parser.add_mutually_exclusive_group()
+    journal_options.add_argument("--journal", type=Path, help="explicit scheduler journal (must exist)")
+    journal_options.add_argument("--no-journal", action="store_true", help="skip the local scheduler overlay")
     args = parser.parse_args()
-    journal = args.journal if args.journal is not None else DEFAULT_JOURNAL
-    available = args.journal is not None or journal.exists()
+    journal = args.journal
+    if not args.no_journal and journal is None and DEFAULT_JOURNAL.exists():
+        journal = DEFAULT_JOURNAL
     try:
-        schedule = schedules(journal) if available else {}
+        schedule = schedules(journal) if journal is not None else {}
     except sqlite3.Error as error:
         parser.error(f"cannot read scheduler journal {journal}: {error}")
     registry = json.loads((ROOT / "sources/registry.json").read_text())
@@ -109,7 +112,7 @@ def main():
     result = subprocess.run(command, input=sql, stdout=subprocess.PIPE, text=True, check=True)
     output = report(registry, csv.DictReader(io.StringIO(result.stdout)), schedule, args.from_date)
     output["generated_at"] = datetime.now(timezone.utc).isoformat()
-    output["scheduler_journal"] = str(journal.resolve()) if available else None
+    output["scheduler_journal"] = str(journal.resolve()) if journal is not None else None
     print(json.dumps(output, indent=2, ensure_ascii=False))
 
 
