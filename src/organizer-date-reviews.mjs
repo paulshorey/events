@@ -91,12 +91,30 @@ export async function importDateReviews(
   for (const entry of entries) prepared.push(await readClaim(entry, directory));
   await db.query("BEGIN");
   try {
+    // Share delivery's run lock so the matched page cannot change mid-batch.
+    await db.query("SELECT pg_advisory_xact_lock(hashtext($1::uuid::text))", [
+      runId,
+    ]);
     const result = [];
     const batch = new Map();
     for (const { claim, bytes } of prepared) {
-      const rows = (
+      // A resumed delivery can replace the current page. A repeat of an
+      // existing review still refers to the capture it originally reviewed.
+      let rows = (
         await db.query(
-          `SELECT r.collection_id,p.page_id,p.url,p.content_hash,example
+          `SELECT collection_id,page_id,source_url AS url,source_hash AS content_hash,
+                  original_start,original_end,reason
+          FROM organizer_date_reviews
+          WHERE (run_id,source_item_id,organizer_url,observed_at)=($1,$2,$3,$4)`,
+          [runId, claim.sourceItemId, claim.url, claim.observedAt],
+        )
+      ).rows;
+      if (!rows.length)
+        rows = (
+          await db.query(
+            `SELECT r.collection_id,p.page_id,p.url,p.content_hash,
+               example->>'startDate' AS original_start,example->>'endDate' AS original_end,
+               example->>'reason' AS reason
         FROM extraction_runs r JOIN run_pages p ON p.run_id=r.id
         JOIN evidence_objects e ON e.content_hash=p.content_hash AND e.content_gzip IS NOT NULL
         CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(p.result->'issues')='array' THEN p.result->'issues' ELSE '[]'::jsonb END) issue
@@ -104,23 +122,31 @@ export async function importDateReviews(
         WHERE r.id=$1 AND issue->>'code'='records_require_parse_review' AND example->>'sourceItemId'=$2
           AND example->>'reason'='end_before_start' AND EXISTS(SELECT FROM import_receipts i WHERE i.run_id=r.id)
         FOR SHARE OF r,p`,
-          [runId, claim.sourceItemId],
-        )
-      ).rows;
+            [runId, claim.sourceItemId],
+          )
+        ).rows;
       if (rows.length !== 1)
         throw new Error(
-          "Expected one archived, receipted rejection for " +
+          "Expected one saved review or archived, receipted rejection example for " +
             claim.sourceItemId,
         );
-      const { collection_id, page_id, url, content_hash, example } = rows[0];
+      const {
+        collection_id,
+        page_id,
+        url,
+        content_hash,
+        original_start,
+        original_end,
+        reason,
+      } = rows[0];
       const digest = sha(
         JSON.stringify([
           collection_id,
           runId,
           page_id,
           content_hash,
-          example.startDate,
-          example.endDate,
+          original_start,
+          original_end,
           claim,
         ]),
       );
@@ -172,9 +198,9 @@ export async function importDateReviews(
               collection_id,
               url,
               content_hash,
-              example.startDate,
-              example.endDate,
-              example.reason,
+              original_start,
+              original_end,
+              reason,
               claim.title,
               claim.sha256,
               claim.excerpt,

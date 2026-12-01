@@ -142,7 +142,7 @@ test("every dashboard view renders exactly its advertised JSON response", async 
     );
     await assert.rejects(
       review([claim, { ...claim, sourceItemId: "unknown" }], true),
-      /one archived/,
+      /archived, receipted rejection example/,
     );
     assert.equal(
       (
@@ -329,6 +329,22 @@ test("every dashboard view renders exactly its advertised JSON response", async 
     await resumed.query(
       "UPDATE run_pages SET content_hash=$2,result='{}' WHERE run_id=$1 AND page_id=1",
       [runId, newHash],
+    );
+    const retry = { runId, directory: root, entries: [claim] };
+    assert.equal(
+      (await importDateReviews(resumed, retry))[0].action,
+      "existing",
+    );
+    assert.equal(
+      (await importDateReviews(resumed, { ...retry, apply: true }))[0].action,
+      "existing",
+    );
+    await assert.rejects(
+      importDateReviews(resumed, {
+        ...retry,
+        entries: [{ ...claim, startDate: "2027-07-28" }],
+      }),
+      /Conflicting review/,
     );
   } finally {
     await resumed.end();
