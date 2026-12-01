@@ -20,6 +20,7 @@ const { values } = parseArgs({
     "as-of": { type: "string" },
     ids: { type: "string", default: "url-054,url-039,url-035,url-024,url-080" },
     "max-pages": { type: "string", default: "300" },
+    "max-records": { type: "string" },
     "max-runtime-ms": { type: "string", default: "600000" },
     concurrency: { type: "string", default: "3" },
   },
@@ -143,6 +144,10 @@ const sources = selected.map((c) => ({
     {
       asOf: values["as-of"],
       maxPages: Number(values["max-pages"]),
+      maxRecords:
+        values["max-records"] === undefined
+          ? undefined
+          : Number(values["max-records"]),
       maxRuntimeMs: Number(values["max-runtime-ms"]),
       diagnostics: true,
     },
