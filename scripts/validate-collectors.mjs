@@ -17,6 +17,7 @@ import { randomUUID } from "node:crypto";
 const { values } = parseArgs({
   options: {
     root: { type: "string" },
+    "as-of": { type: "string" },
     ids: { type: "string", default: "url-054,url-039,url-035,url-024,url-080" },
     "max-pages": { type: "string", default: "300" },
     "max-runtime-ms": { type: "string", default: "600000" },
@@ -133,15 +134,22 @@ if (ids.some((id) => !configs.some((c) => c.id === id)))
 const selected = configs.filter((c) => ids.includes(c.id));
 if (selected.some((c) => !c.quality))
   throw new Error("Acceptance requires a source-specific quality policy");
-for (const c of selected)
-  optionsFor(
+const sources = selected.map((c) => ({
+  id: c.id,
+  url: c.url,
+  configHash: hash(c),
+  options: optionsFor(
     c,
     {
+      asOf: values["as-of"],
       maxPages: Number(values["max-pages"]),
       maxRuntimeMs: Number(values["max-runtime-ms"]),
+      diagnostics: true,
     },
     build,
-  );
+  ),
+  runs: [],
+}));
 const j = new Journal(join(root, "journal.sqlite"));
 j.register(configs);
 const report = {
@@ -150,21 +158,7 @@ const report = {
   snapshot,
   build,
   foregroundOnly: true,
-  sources: selected.map((c) => ({
-    id: c.id,
-    url: c.url,
-    configHash: hash(c),
-    options: optionsFor(
-      c,
-      {
-        maxPages: Number(values["max-pages"]),
-        maxRuntimeMs: Number(values["max-runtime-ms"]),
-        diagnostics: true,
-      },
-      build,
-    ),
-    runs: [],
-  })),
+  sources,
 };
 let persistence = Promise.resolve();
 const persist = () =>
