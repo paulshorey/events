@@ -46,7 +46,7 @@ function offsetTime(value) {
   return validTimestamp(value) && /(?:Z|[+-]\d\d:\d\d)$/.test(value);
 }
 
-export function parseTulaneList(html, url, config) {
+export function parseTulaneList(html, url, config, task) {
   const $ = load(html);
   const current = new URL(url);
   const view = $("main .views-element-container").filter(
@@ -75,7 +75,9 @@ export function parseTulaneList(html, url, config) {
   );
 
   const nextRequests = [],
-    sourceItemIds = [];
+    sourceItemIds = [],
+    issues = [];
+  let lastEvent;
   for (const row of rows) {
     const title = $(row).find(".field-title a");
     const href = detailUrl(title.attr("href"), url);
@@ -84,6 +86,31 @@ export function parseTulaneList(html, url, config) {
       title.length === 1 && href && offsetTime(start),
       "listing row lacks a dated first-party detail link",
     );
+    const event = { url: href, start };
+    const previous = lastEvent ?? task?.meta?.previousBoundary;
+    // Drupal sorts by start, but identical start times have changed order on
+    // consecutive requests. A page break inside such a group can lose events
+    // even if this particular run happened to see no repeated detail URL.
+    if (
+      !lastEvent &&
+      Number(current.searchParams.get("page") ?? 0) > 0 &&
+      !previous
+    )
+      issues.push({ code: "tulane_pager_boundary_unverified", first: event });
+    if (previous) {
+      const delta = Date.parse(start) - Date.parse(previous.start);
+      if (delta < 0 || (!lastEvent && delta === 0)) {
+        issues.push({
+          code:
+            delta < 0
+              ? "tulane_listing_order_changed"
+              : "tulane_pager_tied_start",
+          previous,
+          current: event,
+        });
+      }
+    }
+    lastEvent = event;
     sourceItemIds.push(href);
     nextRequests.push({
       kind: "detail",
@@ -116,7 +143,7 @@ export function parseTulaneList(html, url, config) {
       kind: "api",
       depth: 0,
       url: nextUrl.href,
-      meta: { pagination: true },
+      meta: { pagination: true, previousBoundary: lastEvent },
     });
   }
 
@@ -129,7 +156,7 @@ export function parseTulaneList(html, url, config) {
     method: "tulane-drupal-day",
     observedCount: rows.length,
     rejected: 0,
-    issues: [],
+    issues,
   };
 }
 

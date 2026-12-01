@@ -85,3 +85,35 @@ test("Tulane node identity, time boundaries and room come from the linked event"
   ])
     assert.throws(() => parseDetail(bad), { code: "contract_changed" });
 });
+
+test("a time tie across Drupal pages stays partial even with two distinct identities", () => {
+  const first = parseList();
+  const next = first.nextRequests.find((r) => r.kind === "api");
+  const lastPage = listing
+    .replace(/<ul class="js-pager__items pager".*?<\/ul>/s, "")
+    .replaceAll("tulane-tuesday-cookies-hot-cocoa", "a-different-event");
+  const result = parseApi(lastPage, next.url, config, next);
+  assert.equal(result.terminal, true);
+  assert.notDeepEqual(result.sourceItemIds, first.sourceItemIds);
+  assert.deepEqual(result.issues, [
+    {
+      code: "tulane_pager_tied_start",
+      previous: { url: task.url, start: task.meta.listingStart },
+      current: { url: result.sourceItemIds[0], start: task.meta.listingStart },
+    },
+  ]);
+  assert.deepEqual(
+    parseApi(lastPage.replaceAll("T11:00", "T12:00"), next.url, config, next)
+      .issues,
+    [],
+  );
+  assert.equal(
+    parseApi(lastPage.replaceAll("T11:00", "T10:00"), next.url, config, next)
+      .issues[0].code,
+    "tulane_listing_order_changed",
+  );
+  assert.equal(
+    parseApi(lastPage, next.url, config, { meta: {} }).issues[0].code,
+    "tulane_pager_boundary_unverified",
+  );
+});
