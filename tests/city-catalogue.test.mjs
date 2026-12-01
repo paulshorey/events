@@ -368,4 +368,84 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
   assert.deepEqual(await reviewRun(legacy), [
     { publisher: null, resolution: "unresolved_publisher" },
   ]);
+
+  await t.test("Copley groups only reviewed sessions", async () => {
+    const collection = "url-054";
+    await db.query(
+      "INSERT INTO collections (id,source_id,url,latest_revision) VALUES ($1,$2,'https://www.boston.gov/events','test')",
+      [collection, sharedRateKey],
+    );
+    await db.query(
+      "INSERT INTO collection_revisions (collection_id,revision,config) VALUES ($1,'test',$2)",
+      [collection, { sourceKey: "boston.gov", rateKey: sharedRateKey }],
+    );
+    const dates = [5, 6, 12, 13, 19, 20].map(
+      (day) => `2026-12-${String(day).padStart(2, "0")}`,
+    );
+    const ticket =
+      "https://www.eventbrite.com/e/boston-parks-recreation-presents-wreath-making-with-vow-vine-florals-tickets-2005337558620?utm_campaign=social&utm_content=attendeeshare&utm_medium=discovery&utm_term=es1-listing-c&aff=ebdsshcopyurl";
+    const announcement =
+      "https://www.boston.gov/news/city-boston-announces-holidays-square-copley-square-park";
+    const sourceClaim = (node, date, time) =>
+      claim(`${node}:${date}:${time}`, date, {
+        title: "Holidays on the Square at Copley Square Park",
+        url: ticket,
+        startLocal: `${date}T${time}`,
+        location: {
+          country: "United States",
+          locality: "Boston",
+          streetAddress: "Copley Square Park 560 Boylston Street",
+          formattedAddress: "Copley Square Park 560 Boylston Street",
+        },
+      });
+    const captured = dates.flatMap((date) => [
+      sourceClaim("node-16688721", date, "02:00:00"),
+      sourceClaim("node-16688731", date, "14:00:00"),
+    ]);
+    const snapshot = await run(
+      { collection },
+      "2026-12-01",
+      "complete",
+      captured,
+    );
+    const copley = async () =>
+      (await feed()).filter((r) => r.venue_id === "copley-square-park");
+    const listed = await copley();
+    assert.deepEqual(
+      listed.map((r) => r.start_date),
+      dates,
+    );
+    for (const session of listed) {
+      assert.equal(session.start_local, null);
+      assert.deepEqual(
+        session.claims.map((c) => c.start_local),
+        [`${session.start_date}T02:00:00`, `${session.start_date}T14:00:00`],
+      );
+      for (const source of session.claims) {
+        assert.equal(source.run, snapshot);
+        assert.equal(source.listing_hash, hashes[0]);
+        assert.equal(source.capture_hash, hashes[0]);
+        assert.equal(source.edition_reference, announcement);
+      }
+    }
+
+    const updated = sourceClaim("node-16688721", dates[0], "14:00:00");
+    await run({ collection }, "2026-12-02", "complete", [
+      updated,
+      ...captured.slice(1),
+    ]);
+    const changed = (await copley()).filter((r) => r.start_date === dates[0]);
+    assert.equal(changed.length, 2);
+    const claims = changed.map((session) => session.claims[0]);
+    assert.equal(
+      claims.find((source) => source.record === updated.sourceRecordId)
+        .edition_reference,
+      null,
+    );
+    assert.equal(
+      claims.find((source) => source.record === captured[1].sourceRecordId)
+        .edition_reference,
+      announcement,
+    );
+  });
 });

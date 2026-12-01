@@ -88,7 +88,10 @@ test("local city preview filters a second city, overlapping dates and source can
   );
   await page.getByLabel("Include cancellations").check();
   assert.equal(await page.locator("article").count(), 2);
-  assert.match(await page.locator(".when").last().textContent(), /Start times differ/);
+  assert.match(
+    await page.locator(".when").last().textContent(),
+    /Listed start times differ/,
+  );
   await page.getByLabel("From", { exact: true }).fill("2026-12-03");
   assert.equal(await page.locator("article").count(), 0);
   await page.getByLabel("Through").fill("2026-12-01");
