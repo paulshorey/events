@@ -173,4 +173,40 @@ test("the reviewed Boat Show edition and the same-day TravMedia event remain tra
     (await report()).map((r) => r.publishers),
     ["1", "1"],
   );
+  // Both reviewed December editions share their venue, dates and publishers.
+  const mappings = [
+    ["icsc-new-york", "59371", "420412", "icsc-new-york-1-420412"],
+    ["ai-summit-new-york", "60883", "420411", "ai-summit-new-york-3-420411"],
+  ];
+  for (const [edition, venue, directory, slug] of mappings) {
+    await listing(
+      venueRun,
+      `event-${venue}|2026-12-09`,
+      edition,
+      `https://www.javitscenter.com/calendar#event-${venue}`,
+      "2026-12-10",
+    );
+    await listing(
+      directoryRun,
+      `conventioncalendar:${directory}|2026-12-09`,
+      edition,
+      `https://conventioncalendar.com/us/ny/new-york-city/jacob-javits-center/${slug}`,
+      "2026-12-10",
+    );
+  }
+  await db.query(
+    "UPDATE source_observations SET start_date='2026-12-09' WHERE end_date='2026-12-10'",
+  );
+  const december = (await report()).filter((r) => r.occurrence[1] === 2026);
+  assert.equal(december.length, 2);
+  for (const [edition, venue, directory] of mappings) {
+    const row = december.find((r) => r.occurrence[0] === edition);
+    assert.deepEqual(
+      row.source_claims.map((c) => c.publisher_id),
+      [
+        `event-${venue}|2026-12-09`,
+        `conventioncalendar:${directory}|2026-12-09`,
+      ],
+    );
+  }
 });
