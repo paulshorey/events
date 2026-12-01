@@ -2232,7 +2232,18 @@
         "depth": 0
       }
     ],
-    "discoverDetails": false
+    "discoverDetails": false,
+    "quality": {
+      "scope": "houston-published-city-calendar-v1",
+      "minRecords": 1,
+      "minCoverage": {
+        "startBoundary": 1,
+        "endBoundary": 0.95,
+        "textLocation": 0.7
+      },
+      "maxRejectedRate": 0,
+      "maxReviewRate": 0.1
+    }
   },
   {
     "id": "url-046",
@@ -4278,5 +4289,41 @@
       "maxRejectedRate": 0
     },
     "script": "scrapers/url-098.mjs"
+  },
+  {
+    "id": "url-099",
+    "url": "https://www.paulreverehouse.org/events/list/",
+    "sourceKey": "paulreverehouse.org",
+    "rateKey": "paulreverehouse.org",
+    "group": "Boston",
+    "origin": "venue-validation",
+    "cityMarket": "Boston",
+    "categoryHints": [],
+    "intervalHours": 24,
+    "enabled": false,
+    "timeZone": "America/New_York",
+    "adapter": "tribe",
+    "defaultTransport": "api",
+    "apiEndpoint": "https://www.paulreverehouse.org/wp-json/tribe/events/v1/events",
+    "coverage": "api-query",
+    "role": "museum calendar",
+    "detailPattern": "/event/",
+    "allowedHosts": [
+      "www.paulreverehouse.org"
+    ],
+    "maxDepth": 0,
+    "notes": "Publisher's public TEC calendar from the requested start date. The discovery pilot uses factual dates and venue claims with links back to the museum.",
+    "quality": {
+      "scope": "paul-revere-house-tec-start-date-v1",
+      "minRecords": 1,
+      "minCoverage": {
+        "startBoundary": 1,
+        "endBoundary": 1,
+        "textLocation": 1,
+        "city": 1
+      },
+      "maxRejectedRate": 0
+    },
+    "script": "scrapers/url-099.mjs"
   }
 ]

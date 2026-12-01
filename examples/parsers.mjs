@@ -79,7 +79,7 @@ export function parseBostonCalendar(html,base='https://www.boston.gov/events') {
   const next=$('a[rel="next"]').attr('href')??$('.pager__item--next a').attr('href');
   return {records,observedCount:cards.length,nextUrl:next?absolute(next,base):null};
 }
-export function parseTribePage(data) {
+export function parseTribePage(data, base = 'https://network.vegas') {
   if(!data||!Array.isArray(data.events)||!Number.isInteger(data.total_pages)||!Number.isInteger(data.total))
     throw new MiningError('contract_changed','Expected TEC events[], total and total_pages');
   const records=data.events.map(event=>{
@@ -88,7 +88,7 @@ export function parseTribePage(data) {
     const v=event.venue??{},warnings=[];
     if(event.all_day&&/\b\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)\b/i.test(clean(event.description)))
       warnings.push('source_all_day_flag_conflicts_with_timed_description');
-    return {sourceId:'network-vegas',sourceRecordId:String(event.id),title:clean(event.title),url:absolute(event.url,'https://network.vegas'),
+    return {sourceId:'network-vegas',sourceRecordId:String(event.id),title:clean(event.title),url:absolute(event.url,base),
       startDate:event.start_date.slice(0,10),endDate:event.end_date?.slice(0,10)??null,
       startLocal:event.all_day?null:event.start_date.replace(' ','T'),endLocal:event.all_day?null:event.end_date?.replace(' ','T')??null,
       timeZone:event.timezone??null,allDay:event.all_day??null,
