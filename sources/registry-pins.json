@@ -2511,7 +2511,19 @@
     ],
     "maxDepth": 2,
     "validationStatus": "needs-validation",
-    "script": "scrapers/url-082.mjs"
+    "script": "scrapers/url-082.mjs",
+    "scopeBasis": "Publicly named San Diego Convention Center bookings in the venue calendar. Browser verifies that Load more reveals existing rows. Dates have day precision.",
+    "quality": {
+      "scope": "san-diego-public-bookings-v1",
+      "minRecords": 1,
+      "minCoverage": {
+        "startDate": 1,
+        "endDate": 1,
+        "textLocation": 1,
+        "city": 1
+      },
+      "maxRejectedRate": 0
+    }
   },
   {
     "id": "url-083",

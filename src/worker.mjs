@@ -234,8 +234,24 @@ export function evaluate(journal, run, stopReason) {
   const observedTotal = countsSourceItems
     ? new Set(sourceItemIds).size
     : records.length;
-  if (countsSourceItems && observedTotal !== sourceItemIds.length)
-    issues.push({ code: "duplicate_source_item_identity" });
+  if (countsSourceItems && observedTotal !== sourceItemIds.length) {
+    const seen = new Map();
+    const examples = [];
+    for (const page of pages) {
+      if (page.state !== "done" || !["listing", "api"].includes(page.kind))
+        continue;
+      for (const id of page.result.sourceItemIds) {
+        if (!seen.has(id)) seen.set(id, page.id);
+        else if (examples.length < 20)
+          examples.push({ id, firstPage: seen.get(id), repeatedPage: page.id });
+      }
+    }
+    issues.push({
+      code: "duplicate_source_item_identity",
+      count: sourceItemIds.length - observedTotal,
+      examples,
+    });
+  }
   const countMatches =
     run.expected_total == null || run.expected_total === observedTotal;
   const previousId = journal.collection(run.collection_id).last_complete;
@@ -280,6 +296,13 @@ export function evaluate(journal, run, stopReason) {
     enumeration: {
       complete: enumerationComplete,
       knownCoverage,
+      frontierExhausted:
+        !run.options.probe &&
+        !stopReason &&
+        !pending &&
+        !failed &&
+        knownCoverage &&
+        terminal,
       terminal,
       countMatches,
     },

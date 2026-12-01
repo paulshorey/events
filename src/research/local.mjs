@@ -159,7 +159,8 @@ function journalData(roots, key, runId, params) {
       json_extract(error,'$.code') AS code,json_extract(error,'$.message') AS message, json_extract(error,'$.capture.hash') AS capture_hash,json_extract(options,'$.buildId') AS build_id,requests,
       json_extract(result,'$.stopReason') AS reason,json_extract(result,'$.observedRecords') AS observations,
       (SELECT count(*) FROM observations WHERE run_id=r.id) AS saved_listings,
-      json_extract(result,'$.recordAccounting') AS record_accounting,json_extract(result,'$.scope') AS scope,
+      json_extract(result,'$.recordAccounting') AS record_accounting,json_extract(result,'$.scope') AS scope,json_extract(result,'$.observedSourceItems') AS distinct_items,
+      (SELECT value FROM json_each(r.result,'$.issues') WHERE json_extract(value,'$.code')='duplicate_source_item_identity' LIMIT 1) AS duplicate_issue,
       json_extract(result,'$.quality.metrics') AS quality_metrics,json_extract(result,'$.enumeration') AS enumeration,
       json_extract(result,'$.expectedTotal') AS expected_total,json_extract(result,'$.pagesDone') AS pages_done,
       json_extract(result,'$.pendingPages') AS pages_pending,json_extract(result,'$.failedPages') AS pages_failed,
@@ -169,6 +170,7 @@ function journalData(roots, key, runId, params) {
     if (!run) throw Object.assign(new Error("Run not found"), { status: 404 });
     for (const key of [
       "record_accounting",
+      "duplicate_issue",
       "quality_metrics",
       "enumeration",
       "scope",
@@ -194,13 +196,11 @@ function journalData(roots, key, runId, params) {
       run,
       attempts,
       pages: {
-        rows: rows
-          .slice(0, 40)
-          .map((r) => ({
-            ...r,
-            issues: JSON.parse(r.issues || "[]"),
-            exclusions: JSON.parse(r.exclusions || "null"),
-          })),
+        rows: rows.slice(0, 40).map((r) => ({
+          ...r,
+          issues: JSON.parse(r.issues || "[]"),
+          exclusions: JSON.parse(r.exclusions || "null"),
+        })),
         more: rows.length > 40,
       },
     };
