@@ -58,6 +58,15 @@ test("Tulane node identity, time boundaries and room come from the linked event"
   ).records[0];
   assert.equal(virtual.location, null);
   assert.ok(virtual.warnings.includes("virtual_location_present"));
+  const application = parseDetail(
+    detail.replace(
+      event.location.venue,
+      "Apply online: Visit the CPS website for more information",
+    ),
+  ).records[0];
+  assert.equal(application.location, null);
+  assert.equal(application.raw.room, null);
+  assert.ok(!application.warnings.includes("virtual_location_present"));
   assert.equal(
     parseDetail(
       detail.replace(/<time datetime="2026-12-01T13[^<]*<\/time>/, ""),

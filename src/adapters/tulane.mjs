@@ -167,13 +167,23 @@ export function parseTulaneDetail(html, url, config, task) {
   const room = $(field("field-room")).text().replace(/\s+/g, " ").trim();
   const unknownRoom =
     /^(?:tba|tbd|n\/?a|to be (?:announced|determined))$/i.test(room);
-  const virtual = /\b(?:virtual|online|zoom|teams meeting)\b/i.test(room);
+  const virtual =
+    /^(?:online(?: via (?:zoom|teams))?|virtual(?: event| meeting)?|(?:via )?zoom(?: meeting)?|(?:microsoft )?teams(?: meeting)?)$/i.test(
+      room,
+    );
+  // A room may instead contain application or registration instructions.
+  const instructions =
+    /\b(?:apply|register|sign up|visit the|online|virtual|zoom|https?:\/\/)\b/i.test(
+      room,
+    );
   const location =
     !room || unknownRoom
       ? null
       : virtual
         ? { "@type": "VirtualLocation" }
-        : { name: room, basis: "Tulane event room field" };
+        : instructions
+          ? null
+          : { name: room, basis: "Tulane event room field" };
   const record = eventRecord(
     config,
     {
@@ -187,7 +197,7 @@ export function parseTulaneDetail(html, url, config, task) {
         start: "Drupal smart date with UTC offset",
         end: end ? "Drupal smart date with UTC offset" : null,
       },
-      raw: { nodeId, start, end: end ?? null, room: room || null },
+      raw: { nodeId, start, end: end ?? null, room: location ? room : null },
     },
     { method: "tulane-drupal-event", url, listingUrl: task.meta.discoveredOn },
   );
