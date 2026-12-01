@@ -24,4 +24,8 @@ The [SQL regression](../tests/new-york-javits-publisher-claims.test.mjs) runs th
 
 A November 24 default-policy preflight stopped at HTTP 429 on Javits robots.txt. The directory’s venue and January paths passed the robots check. Neither publisher was recrawled for this report. Verification outputs are under `.artifacts/collection/javits-edition-2026-11-24/`.
 
-The next saved-data comparison is ICSC New York and AI Summit New York. Both publishers list both events at Javits on December 9–10, 2026. Review the two intended pairs and reject the two crossed pairs before expanding the match set.
+## December 1 edition review
+
+Both saved publisher runs list ICSC New York and AI Summit New York at Javits on December 9–10, 2026. The event names and publisher IDs support two distinct pairs. The query groups Javits `event-59371` with directory listing `420412` for ICSC, and Javits `event-60883` with directory listing `420411` for the AI Summit. It preserves the dates and venue evidence for each claim. The regression exercises both pairings on the same venue and dates.
+
+The Javits December response is page 62 of `05903d9f-7a21-4d81-9de4-28cbac16183d` with SHA-256 `88ce72c67c01d3627188cfa1abda972aa2b7eff0ec772d2faa7008ee344829c1`. The directory December response is page 1409 of `18b2a71c-f077-464f-9f63-8f8bfada575c` with SHA-256 `f7925ec0ce02dbdb7cd0626ea870a16781feb0d4259b1343bbbfd9501778feef`.
