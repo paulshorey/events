@@ -234,3 +234,18 @@ test("Chicago Parks detail states the year and clock; a conflicting calendar lin
   assert.equal(overnight.endLocal, null);
   assert.ok(overnight.warnings.includes("end_time_requires_date_review"));
 });
+
+test("Houston holds past recurring masters, detached exceptions and ambiguous clock boundaries", async () => {
+  const base = await fixture("houston-city.ics"), c = config("url-045");
+  const parse = (body) => parseApi(body, c.entrypoints[0].url, c, {});
+  for (const prop of ["RRULE:FREQ=YEARLY", "RDATE:20261118T090000", "RECURRENCE-ID:20251105T090000"]) {
+    const body = base.replace("SUMMARY:Consolidated City Council Meeting", prop + "\nSUMMARY:Consolidated City Council Meeting");
+    assert.ok(parse(body).issues.some(i => i.code === "recurrence_rule_not_expanded"));
+  }
+  const date = "DTSTART;TZID=Central Standard Time:20261106T193000";
+  for (const start of ["DTSTART:20261106T193000", "DTSTART:20261106T193000Z"]) {
+    const r = parse(base.replace(date, start));
+    assert.ok(r.issues.some(i => i.code === "events_with_unmapped_time_zone"));
+  }
+  assert.ok(parse(base.replace("DTEND;VALUE=DATE:20261112","DTEND;VALUE=DATE:20261110")).rejected);
+});

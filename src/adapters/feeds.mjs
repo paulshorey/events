@@ -168,7 +168,7 @@ function icsTime(prop, zoneOf) {
   const m = value.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z?)$/);
   if (!m) return null;
   const date = `${m[1]}-${m[2]}-${m[3]}`;
-  if (!validDate(date) || Number(m[4]) > 23 || Number(m[5]) > 59) return null;
+  if (!validDate(date) || Number(m[4]) > 23 || Number(m[5]) > 59 || Number(m[6]) > 59) return null;
   const local = `${date}T${m[4]}:${m[5]}:${m[6]}`;
   if (m[7] === "Z") return { date, instant: `${local}Z` };
   return { date, local, zone: zoneOf(prop.params.TZID) };
@@ -220,6 +220,12 @@ export function parseIcs(body, url, config) {
       zones.unknown = tzid;
       return null;
     };
+    // A past master can still generate future dates. Check recurrence before
+    // applying the cutoff, including detached exceptions and date sets.
+    if (props.some(p => ["RRULE","RDATE","EXDATE","RECURRENCE-ID","EXRULE"].includes(p.name))) {
+      issues.push({ code: "recurrence_rule_not_expanded", uid: sha(uid) });
+      continue;
+    }
     const start = icsTime(startProp, zoneOf),
       end = icsTime(endProp, zoneOf);
     const allDay = Boolean(start?.date && !start.local);
@@ -233,30 +239,34 @@ export function parseIcs(body, url, config) {
         endLocal = end.local ?? null;
       }
     }
-    if (allDay && endDate && endDate < start.date) endDate = start.date;
+    if (start?.instant || end?.instant || (start?.local && !start.zone) ||
+        (end?.local && (!end.zone || start?.zone !== end.zone)) || zones.unknown) {
+      unmapped++;
+      continue;
+    }
+    if ((endProp && !end) || (start && end && Boolean(start.local) !== Boolean(end.local)) ||
+        (start && endDate && endDate < start.date) || get(props, "DURATION")) {
+      rejected++;
+      continue;
+    }
     // Events that ended before the as-of date are not upcoming observations.
     const cutoff = config.asOf;
     if (start?.date && cutoff && (endDate ?? start.date) < cutoff) {
       excluded.past++;
       continue;
     }
-    if (!uid || !summary || !start || zones.unknown || start.instant) {
-      // Floating/UTC instants without a venue zone, or unknown TZIDs, are not
-      // converted by guesswork.
-      if (!zones.unknown && !start?.instant) {
-        rejected++;
-        examples.push({
-          title: summary?.slice(0, 60),
-          dtstart: startProp?.value,
-        });
-      } else unmapped++;
+    if (!uid || !summary || !start) {
+      rejected++;
+      examples.push({title: summary?.slice(0, 60), dtstart: startProp?.value});
       continue;
     }
     const allDayFlag = get(props, "X-MICROSOFT-CDO-ALLDAYEVENT")?.value;
-    if (get(props, "RRULE"))
-      issues.push({ code: "recurrence_rule_not_expanded", uid: sha(uid) });
+
     const key = `${uid}|${startProp.value}`;
-    if (seen.has(key)) continue;
+    if (seen.has(key)) {
+      issues.push({code: "duplicate_calendar_identity", uid: sha(uid)});
+      continue;
+    }
     seen.add(key);
     const locationRaw = get(props, "LOCATION")?.value;
     const loc = locationRaw ? unescapeText(locationRaw) : "";
