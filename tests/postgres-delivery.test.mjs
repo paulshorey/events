@@ -442,7 +442,7 @@ test("a resumed run gets a new receipt; changed payloads for a delivered key are
   );
 });
 
-test("receipt updates and backfill agree when a resumed run replaces listing projections", async (t) => {
+test("resumed listings keep their first ingestion across projection changes and backfill", async (t) => {
   const urls = [await withDb(t), await withDb(t)];
   if (urls.some((url) => !url)) return;
   const [live, backfill] = await Promise.all(urls.map(connect));
@@ -478,7 +478,7 @@ test("receipt updates and backfill agree when a resumed run replaces listing pro
   }
   async function send(id) {
     const snap = snapshotRun(j, id);
-    for (const db of [live, backfill]) await deliverSnapshot(db, snap);
+    return Promise.all([live, backfill].map((db) => deliverSnapshot(db, snap)));
   }
   const resumed = start();
   commit(resumed, {
@@ -497,6 +497,16 @@ test("receipt updates and backfill agree when a resumed run replaces listing pro
   });
   j.finish(resumed.id, resumed.token, "partial", {});
   await send(resumed.id);
+  // Model an originally delivered listing outside the rolling new-event window.
+  for (const db of [live, backfill]) {
+    await db.query(
+      "UPDATE source_observations SET inserted_at=now()-interval '30 days'",
+    );
+    await db.query(`UPDATE import_receipts i SET delivered_at=
+      (SELECT min(inserted_at) FROM source_observations o WHERE o.run_id=i.run_id)`);
+  }
+  await live.query(`UPDATE research_events e SET first_ingested_at=
+    (SELECT delivered_at FROM import_receipts i WHERE i.run_id=e.run_id)`);
   const originalShared = (
     await live.query("SELECT id FROM research_events WHERE record_key='shared'")
   ).rows[0].id;
@@ -504,7 +514,28 @@ test("receipt updates and backfill agree when a resumed run replaces listing pro
   now -= 1000;
   const other = start();
   commit(other, {
-    records: [record("shared", { title: "Other listing" })],
+    records: [
+      record("shared", { title: "Other listing" }),
+      record("already-expanded"),
+    ],
+    nextRequests: [
+      {
+        url: "https://example.test/other-detail",
+        kind: "detail",
+        depth: 1,
+        meta: { enrichRecordIds: ["already-expanded"] },
+      },
+    ],
+    issues: [],
+  });
+  commit(other, {
+    records: [],
+    expansions: [
+      {
+        parentRecordId: "already-expanded",
+        records: [record("other-1"), record("other-2")],
+      },
+    ],
     nextRequests: [],
     issues: [],
   });
@@ -536,30 +567,85 @@ test("receipt updates and backfill agree when a resumed run replaces listing pro
   });
   j.finish(claim.id, claim.token, "complete", {});
   await send(resumed.id);
+  assert.deepEqual(
+    (
+      await live.query(
+        "SELECT listing_key FROM research_replaced_listings ORDER BY listing_key",
+      )
+    ).rows.map((row) => row.listing_key),
+    ["shared", "sole"],
+  );
+  assert.equal(
+    await count(
+      live,
+      "SELECT count(*) n FROM research_events WHERE record_key IN ('sole','already-expanded')",
+    ),
+    0,
+  );
+
+  now += 1000;
+  const returned = start();
+  commit(returned, {
+    records: [record("sole"), record("already-expanded")],
+    nextRequests: [],
+    issues: [],
+  });
+  j.finish(returned.id, returned.token, "partial", {});
+  await send(returned.id);
+  assert.ok((await send(returned.id)).every(({ duplicate }) => duplicate));
   await migrate(backfill);
 
   for (const db of [live, backfill]) {
     const rows = (
-      await db.query(`SELECT e.id,e.record_key,e.title,e.run_id,
-        e.first_ingested_at = CASE WHEN e.record_key='shared' THEN o.inserted_at ELSE x.inserted_at END AS current_timestamp
+      await db.query(
+        `SELECT e.id,e.record_key,e.title,e.run_id,
+        e.first_ingested_at = CASE WHEN e.record_key IN ('shared','sole') THEN
+          (SELECT inserted_at FROM source_observations WHERE run_id=$1 AND record_key=e.record_key)
+          ELSE coalesce(x.inserted_at,o.inserted_at) END AS correct_timestamp
         FROM research_events e JOIN source_observations o ON (e.run_id,e.listing_key)=(o.run_id,o.record_key)
         LEFT JOIN observation_expansions x ON (e.run_id,e.listing_key,e.record_key)=(x.run_id,x.parent_key,x.record_key)
-        ORDER BY e.record_key`)
+        ORDER BY e.record_key`,
+        [resumed.id],
+      )
     ).rows;
     assert.deepEqual(
       rows.map(({ id, ...row }) => row),
       [
         {
+          record_key: "already-expanded",
+          title: "Event already-expanded",
+          run_id: returned.id,
+          correct_timestamp: true,
+        },
+        ...["other-1", "other-2"].map((key) => ({
+          record_key: key,
+          title: `Event ${key}`,
+          run_id: other.id,
+          correct_timestamp: true,
+        })),
+        {
           record_key: "shared",
           title: "Other listing",
           run_id: other.id,
-          current_timestamp: true,
+          correct_timestamp: true,
         },
-        ...["shared-1", "shared-2", "sole-1", "sole-2"].map((key) => ({
+        ...["shared-1", "shared-2"].map((key) => ({
           record_key: key,
           title: `Event ${key}`,
           run_id: resumed.id,
-          current_timestamp: true,
+          correct_timestamp: true,
+        })),
+        {
+          record_key: "sole",
+          title: "Event sole",
+          run_id: returned.id,
+          correct_timestamp: true,
+        },
+        ...["sole-1", "sole-2"].map((key) => ({
+          record_key: key,
+          title: `Event ${key}`,
+          run_id: resumed.id,
+          correct_timestamp: true,
         })),
       ],
     );
@@ -573,6 +659,21 @@ test("receipt updates and backfill agree when a resumed run replaces listing pro
     assert.deepEqual(
       detail.history.rows.map(({ id }) => id),
       [other.id],
+    );
+    const recent = await queryResearch(
+      db,
+      "events",
+      new URLSearchParams({ recent: "1" }),
+    );
+    assert.ok(
+      recent.rows.some(({ title }) => title === "Event already-expanded"),
+    );
+    assert.ok(
+      !recent.rows.some(
+        ({ id }) =>
+          id === shared.id ||
+          id === rows.find(({ record_key }) => record_key === "sole").id,
+      ),
     );
   }
 });

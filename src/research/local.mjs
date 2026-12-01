@@ -111,7 +111,7 @@ export async function localResearch(root, route, params) {
               failures.push({
                 ...r,
                 journal: j.label,
-                stage: "Database connection",
+                stage: "Database preflight",
               });
           }
           for (const r of db
