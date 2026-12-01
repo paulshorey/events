@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { assessQuality } from "../src/quality.mjs";
 import { registry } from "../src/registry.mjs";
 import { parseDocument } from "../src/adapters/document.mjs";
 import { eventRecord } from "../src/records.mjs";
@@ -114,6 +115,15 @@ test("San Diego single-page calendar is verified only with observed reveal behav
   assert.equal(ok.terminal, true);
   assert.deepEqual(ok.issues, []);
   assert.deepEqual(ok.excluded, { privatePlaceholders: 1 });
+  assert.equal(assessQuality(ok.records, [ok], c.quality).status, "passed");
+  assert.equal(
+    assessQuality(
+      ok.records.map((r) => ({ ...r, endDate: null })),
+      [ok],
+      c.quality,
+    ).status,
+    "failed",
+  );
   assert.equal(ok.nextRequests.length, 0);
   assert.ok(!ok.records.some((r) => /private/i.test(r.title)));
   const unverified = (h, interaction) => {

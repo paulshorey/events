@@ -10,6 +10,7 @@ import {
   jsonLdEvents,
   safeUrl,
 } from "../src/records.mjs";
+import { assessQuality } from "../src/quality.mjs";
 import { coordinates, mergeDetail } from "../src/event-fields.mjs";
 import { parseDocument } from "../src/adapters/document.mjs";
 import { Journal } from "../src/storage/journal.mjs";
@@ -169,6 +170,39 @@ test("API venue coordinates and postal code survive the shared output contract; 
     evidence,
   );
   assert.equal(zero.fieldQuality.needsReview, true);
+});
+
+test("Network.Vegas defaults to its paginated API and accepts all-day dates without a venue", async () => {
+  const config = configs.find((c) => c.id === "url-019");
+  assert.equal(optionsFor(config, {}, "test").transport, "api");
+  const page = JSON.parse(
+    await readFile(new URL("fixtures/tribe-page.json", import.meta.url)),
+  );
+  page.events[0].venue = [];
+  const parse = () =>
+    parseApi(JSON.stringify(page), config.apiEndpoint, config, {});
+  const parsed = parse();
+  const event = parsed.records[0];
+  assert.equal(event.allDay, true);
+  assert.equal(event.startLocal, null);
+  assert.equal(event.location, null);
+  assert.equal(
+    assessQuality(parsed.records, [parsed], config.quality).status,
+    "passed",
+  );
+  assert.equal(
+    new URL(parsed.nextRequests[0].url).searchParams.get("page"),
+    "2",
+  );
+
+  delete page.events[0].end_date;
+  const incomplete = parse();
+  const { failures } = assessQuality(
+    incomplete.records,
+    [incomplete],
+    config.quality,
+  );
+  assert.ok(failures.some((f) => f.field === "endBoundary"));
 });
 
 test("JSON-LD graph venue/address/geo references resolve and virtual locations are not street addresses", () => {

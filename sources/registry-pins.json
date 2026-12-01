@@ -613,7 +613,17 @@
         "depth": 0
       }
     ],
-    "discoverDetails": false
+    "discoverDetails": false,
+    "quality": {
+      "scope": "countyfairgrounds-50-state-upcoming-v1",
+      "minRecords": 1,
+      "minCoverage": {
+        "startDate": 1,
+        "endDate": 1,
+        "city": 1
+      },
+      "maxRejectedRate": 0
+    }
   },
   {
     "id": "url-009",
@@ -947,7 +957,7 @@
     ],
     "readySelector": ".tribe-events-calendar-list__event",
     "apiEndpoint": "https://network.vegas/wp-json/tribe/events/v1/events",
-    "notes": "Public TEC API returned 10 records across two pages; reuse for category subset instead of scraping twice. Field audit: follow sparse event cards to same-host detail pages; retain listing and detail evidence separately. Full enumeration remains unverified for partial sources.",
+    "notes": "The first-party Events Calendar API enumerates listings for the recorded start_date query with total and total_pages. Some listings omit venues. Preserve all-day dates and use only published venue facts. The separate convention category is a subset of this calendar.",
     "role": "tested collection",
     "allowedHosts": [
       "network.vegas"
@@ -955,7 +965,19 @@
     "maxDepth": 2,
     "validationStatus": "needs-validation",
     "script": "scrapers/url-019.mjs",
-    "enrichDetails": true
+    "enrichDetails": true,
+    "defaultTransport": "api",
+    "quality": {
+      "scope": "network-vegas-tec-start-date-v1",
+      "minRecords": 1,
+      "minCoverage": {
+        "startBoundary": 1,
+        "endBoundary": 1
+      },
+      "maxRejectedRate": 0,
+      "maxCoverageDrop": 0.2,
+      "baselineMinRecords": 20
+    }
   },
   {
     "id": "url-020",
@@ -2499,7 +2521,19 @@
     ],
     "maxDepth": 2,
     "validationStatus": "needs-validation",
-    "script": "scrapers/url-082.mjs"
+    "script": "scrapers/url-082.mjs",
+    "scopeBasis": "Publicly named San Diego Convention Center bookings in the venue calendar. Browser verifies that Load more reveals existing rows. Dates have day precision.",
+    "quality": {
+      "scope": "san-diego-public-bookings-v1",
+      "minRecords": 1,
+      "minCoverage": {
+        "startDate": 1,
+        "endDate": 1,
+        "textLocation": 1,
+        "city": 1
+      },
+      "maxRejectedRate": 0
+    }
   },
   {
     "id": "url-083",

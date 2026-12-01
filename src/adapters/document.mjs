@@ -1,3 +1,4 @@
+import { parseTulaneDetail } from "./tulane.mjs";
 import { load } from "cheerio";
 import { inspectedAdapters, parseInspected } from "./inspected.mjs";
 import { parsePlazaExpo } from "./plaza-expo.mjs";
@@ -71,6 +72,8 @@ export function parseDocument({
   task = { depth: 0, kind: "listing", meta: {} },
   interaction,
 }) {
+  if (task.kind === "detail" && config.apiFormat === "tulane-drupal")
+    return parseTulaneDetail(html, url, config, task);
   if (task.kind === "detail") return parseDetail({ html, url, config });
   if (config.adapter === "plaza-expo") return parsePlazaExpo(html, url, config);
   if (config.adapter === "cityguide")
@@ -95,6 +98,7 @@ export function parseDocument({
     emptyTerminalPage = false,
     pagingTotal,
     verifiedEmpty = false,
+    unmatchedCards,
     excluded;
   if (config.discoveryOnly) {
     method = "discovery-only";
@@ -410,6 +414,7 @@ export function parseDocument({
       }
     }
   } else {
+    unmatchedCards = 0;
     const ld = jsonLdEvents(html);
     observedCount = ld.events.length;
     for (const { event, path } of ld.events) {
@@ -471,7 +476,10 @@ export function parseDocument({
                   .filter((_, a) => pattern.test($(a).attr("href")))
                   .first();
         const href = a.attr("href");
-        if (!href) continue;
+        if (!href) {
+          unmatchedCards++;
+          continue;
+        }
         const visible = c.clone();
         visible
           .find(
@@ -733,8 +741,20 @@ export function parseDocument({
   for (const request of nextRequests.sort((a, b) => priority(a) - priority(b)))
     if (!uniqueRequests.has(request.url))
       uniqueRequests.set(request.url, request);
+  const records = dedupe(all);
   return {
-    records: dedupe(all),
+    records,
+    ...(unmatchedCards !== undefined
+      ? {
+          candidateAccounting: {
+            observed: observedCount,
+            rejected,
+            unmatchedCards,
+            duplicates: all.length - records.length,
+            unexplained: observedCount - rejected - unmatchedCards - all.length,
+          },
+        }
+      : {}),
     ...(identityCollisions(all)
       ? { identityCollisions: identityCollisions(all) }
       : {}),

@@ -81,16 +81,124 @@ test("an uncorroborated empty state leaves the national catalogue partial", () =
   const pages = config.entrypoints.map((entry, index) => ({
     kind: "api",
     state: "done",
-    result: parseApi(index === 0 ? "[]" : body, entry.url, config, {}),
+    result: parseApi(
+      JSON.stringify(
+        index === 0
+          ? []
+          : JSON.parse(body).map((row) => ({
+              ...row,
+              EventNum: row.EventNum + index * 100000,
+            })),
+      ),
+      entry.url,
+      config,
+      {},
+    ),
   }));
-  const records = pages[1].result.records;
+  const records = pages.flatMap((p) => p.result.records);
   const result = evaluate(
     { pages: () => pages, records: () => records, collection: () => ({}) },
     { config, options: { asOf: "2026-10-30", transport: "api" } },
   );
   assert.equal(result.outcome, "partial");
-  assert.deepEqual(result.issues, [{
-    code: "unverified_empty_state",
-    state: new URL(config.entrypoints[0].url).searchParams.get("state"),
-  }]);
+  assert.deepEqual(result.issues, [
+    {
+      code: "unverified_empty_state",
+      state: new URL(config.entrypoints[0].url).searchParams.get("state"),
+    },
+  ]);
+});
+
+test("Countyfairgrounds retains exact publisher IDs and reversed dates for review", async () => {
+  // Frozen run 3105778d-5adb-413d-b28f-5470b57c8736, pages 38, 45, 58.
+  const rejectedRows = JSON.parse(
+    await readFile(
+      new URL(
+        "fixtures/countyfairgrounds-reversed-dates.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  for (const row of rejectedRows) {
+    const parsed = parseApi(
+      JSON.stringify([...JSON.parse(body), row]),
+      url.replace("state=AL", "state=" + row.LocationState),
+      config,
+      {},
+    );
+    assert.equal(parsed.records.length, 3);
+    assert.deepEqual(parsed.sourceItemIds.at(-1), String(row.EventNum));
+    assert.deepEqual(parsed.issues[0], {
+      code: "records_require_parse_review",
+      count: 1,
+      examples: [
+        {
+          candidate: 4,
+          sourceItemId: String(row.EventNum),
+          state: row.LocationState,
+          reason: "end_before_start",
+          startDate: row.StartDate,
+          endDate: row.EndDate,
+        },
+      ],
+    });
+    assert.deepEqual(parsed.candidateAccounting, {
+      observed: 4,
+      rejected: 1,
+      unmatchedCards: 0,
+      duplicates: 0,
+      unexplained: 0,
+    });
+    const result = evaluate(
+      {
+        pages: () => [{ kind: "api", state: "done", result: parsed }],
+        records: () => parsed.records,
+        collection: () => ({}),
+      },
+      { config, options: { asOf: "2026-11-24", transport: "api" } },
+    );
+    assert.equal(result.outcome, "partial");
+    assert.equal(result.observedSourceItems, 4);
+    assert.equal(result.quality.status, "failed");
+    assert.ok(
+      result.quality.failures.some((f) => f.rule === "maxRejectedRate"),
+    );
+    assert.equal(result.quality.metrics.rates.city, 1);
+  }
+});
+
+test("Countyfairgrounds bounds issue evidence and accounts for repeated rows and malformed dates", () => {
+  const [good] = JSON.parse(body);
+  const invalid = Array.from({ length: 8 }, (_, i) => ({
+    ...good,
+    EventNum: 51000 + i,
+    EndDate: "2027-02-30",
+  }));
+  const parsed = parseApi(
+    JSON.stringify([good, good, ...invalid]),
+    url,
+    config,
+    {},
+  );
+  assert.equal(parsed.records.length, 1);
+  assert.equal(parsed.sourceItemIds.length, 10);
+  assert.deepEqual(parsed.candidateAccounting, {
+    observed: 10,
+    rejected: 8,
+    unmatchedCards: 0,
+    duplicates: 1,
+    unexplained: 0,
+  });
+  assert.equal(parsed.issues[0].examples.length, 5);
+  assert.ok(
+    parsed.issues[0].examples.every((e) => e.reason === "invalid_end_date"),
+  );
+  const badStart = parseApi(
+    JSON.stringify([{ ...good, StartDate: "2027-01-03 10:00" }]),
+    url,
+    config,
+    {},
+  );
+  assert.equal(badStart.issues[0].examples[0].reason, "invalid_start_date");
 });

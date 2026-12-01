@@ -36,23 +36,52 @@ test("every dashboard view renders exactly its advertised JSON response", async 
       collectionId: config.id,
       sourceRecordId: String(i),
       title: "Private example " + i,
+      ...(i === 0
+        ? { fieldQuality: { needsReview: true, issues: ["source_conflict"] } }
+        : {}),
       startDate: "2026-12-03",
       url: config.url + i,
     }));
     const path = join(dir, "fixture.html");
     await writeFile(path, "fixture");
+    const capture = {
+      path,
+      hash: createHash("sha256").update("fixture").digest("hex"),
+    };
     journal.commitPage(
       runId,
       run.token,
       task,
       {
-        records,
+        records: [...records, records[0]],
+        excluded: [{ id: "7", reason: "out_of_scope" }],
         issues: [{ code: "fixture_issue" }],
         rejected: 1,
+        nextRequests: [
+          { kind: "listing", url: config.url + "continued", depth: 0 },
+        ],
+        terminal: true,
+      },
+      capture,
+    );
+    assert.deepEqual(journal.pages(runId)[0].result.listingWrites, {
+      emitted: 43,
+      inserted: 42,
+      duplicates: 1,
+    });
+    journal.commitPage(
+      runId,
+      run.token,
+      journal.nextPage(runId, run.token),
+      {
+        records: [],
+        excluded: { privatePlaceholders: 3 },
+        issues: [],
+        rejected: 0,
         nextRequests: [],
         terminal: true,
       },
-      { path, hash: createHash("sha256").update("fixture").digest("hex") },
+      capture,
     );
     journal.finish(runId, run.token, "partial", {
       observedRecords: 42,
@@ -149,13 +178,30 @@ test("every dashboard view renders exactly its advertised JSON response", async 
     "source",
     "New · 24h",
   );
-  await visit("?tab=runs", "collections", "fixture_stop");
+  const recent = await visit("?tab=runs", "collections", "fixture_stop");
+  assert.equal(recent.filters.all, true);
+  assert.equal(recent.pilot.pendingDelivery, null);
+  assert.equal(
+    (await visit("?tab=runs&all=0", "collections", "fixture_stop")).filters.all,
+    false,
+  );
   const collected = await visit(
     "?tab=runs&run=" + runId,
     "collection",
-    "fixture_issue",
+    "Page failures and extraction issues",
   );
+  await page.getByText("Page 1 · listing · done", { exact: true }).click();
+  await page.getByText("fixture_issue", { exact: true }).waitFor();
   assert.equal(Number(collected.run.saved_listings), 42);
+  assert.deepEqual(
+    collected.review.map((r) => r.issues),
+    [["source_conflict"]],
+  );
+  assert.ok(collected.review[0].event_id);
+  assert.equal(collected.pages.rows[0].exclusions[0].reason, "out_of_scope");
+  assert.deepEqual(collected.pages.rows[1].exclusions, {
+    privatePlaceholders: 3,
+  });
   await visit("?tab=sources", "sources", "Source coverage");
   const local = await visit(
     "?tab=local",
@@ -167,9 +213,12 @@ test("every dashboard view renders exactly its advertised JSON response", async 
   const localRun = await visit(
     "?tab=local&journal=" + key + "&run=" + runId,
     "local-run",
-    "fixture_issue",
+    "Page failures and extraction issues",
   );
   assert.match(localRun.pages.rows[0].replay, /--config-mode frozen$/);
+  assert.deepEqual(localRun.pages.rows[1].exclusions, {
+    privatePlaceholders: 3,
+  });
   await visit("?tab=previews", "previews", "42 verified records");
   await visit(
     "?tab=previews&report=" + report,

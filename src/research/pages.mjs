@@ -1,5 +1,6 @@
 import { registry } from "../registry.mjs";
 import { badInput } from "./data.mjs";
+import { pilotStatus } from "./pilot.mjs";
 import { localPage } from "./local.mjs";
 
 const tabs = {
@@ -142,23 +143,46 @@ function pagination(view, params, data) {
   }
   return links;
 }
-export async function readPage(view, params, query, root) {
+export async function readPage(view, params, query, root, db) {
   let data;
   switch (view) {
     case "source":
     case "events":
     case "collections": {
       if (view === "source") required(params, "source");
-      const [list, registered] = await Promise.all([
-        query(view === "collections" ? "runs" : "events", params),
+      const all = params.get("all") !== "0";
+      const filters = new URLSearchParams(params);
+      if (view === "collections") filters.set("all", all ? "1" : "0");
+      const listing = async () => {
+        try {
+          return await query(
+            view === "collections" ? "runs" : "events",
+            filters,
+          );
+        } catch (e) {
+          if (view !== "collections" || e.status) throw e;
+          return {
+            rows: [],
+            more: false,
+            sectionError: {
+              status: 503,
+              message: "Delivered runs unavailable",
+            },
+          };
+        }
+      };
+      const [list, registered, pilot] = await Promise.all([
+        listing(),
         registry(),
+        view === "collections" ? pilotStatus(root, db) : null,
       ]);
       data = {
         ...list,
+        ...(pilot ? { pilot } : {}),
         filters: {
           source: params.get("source") || null,
           ...(view === "collections"
-            ? { all: params.get("all") === "1" }
+            ? { all }
             : {
                 q: params.get("q") ?? "",
                 recent: params.get("recent") === "1",

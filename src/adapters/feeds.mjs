@@ -1,7 +1,9 @@
+import { parseTulaneList } from "./tulane.mjs";
 // Documented public machine feeds that are not The Events Calendar REST API.
 // Each parser is deterministic and conservative: it reads only fields the
 // publisher supplies, keeps unknown fields unknown, and never expands
 // recurrence rules it has not been asked to understand.
+import { parseLiveWhaleWindow } from "./livewhale.mjs";
 import { parseGeorgiaTech } from "./gatech.mjs";
 import { createHash } from "node:crypto";
 import { eventRecord, text, validDate } from "../records.mjs";
@@ -422,7 +424,9 @@ export function parseEventSitemap(body, url, config) {
 }
 
 export const feedParsers = {
+  "tulane-drupal": parseTulaneList,
   "gatech-rss": parseGeorgiaTech,
+  "livewhale-window": parseLiveWhaleWindow,
   "live-json": parseLiveJson,
   ics: parseIcs,
   sitemap: parseEventSitemap,

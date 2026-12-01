@@ -205,6 +205,18 @@ export function evaluate(journal, run, stopReason) {
   const enumerationResults = pages
     .filter((p) => p.state === "done" && ["listing", "api"].includes(p.kind))
     .map((p) => p.result);
+  const exclusions = {};
+  for (const { excluded } of enumerationResults) {
+    if (Array.isArray(excluded)) {
+      for (const item of excluded)
+        if (typeof item?.reason === "string")
+          exclusions[item.reason] = (exclusions[item.reason] ?? 0) + 1;
+    } else {
+      for (const [reason, count] of Object.entries(excluded ?? {}))
+        if (Number.isSafeInteger(count) && count > 0)
+          exclusions[reason] = (exclusions[reason] ?? 0) + count;
+    }
+  }
   const knownCoverage =
     enumerationResults.length > 0 &&
     enumerationResults.every((p) =>
@@ -213,18 +225,39 @@ export function evaluate(journal, run, stopReason) {
   const terminal = enumerationResults.some((p) => p.terminal);
   // Some publishers report source items, each of which may expand into
   // multiple occurrence records. Page results retain their publisher IDs.
-  const sourceItemIds = enumerationResults.flatMap((p) => p.sourceItemIds ?? []);
+  const sourceItemIds = enumerationResults.flatMap(
+    (p) => p.sourceItemIds ?? [],
+  );
   const countsSourceItems =
     enumerationResults.length > 0 &&
     enumerationResults.every((p) => Array.isArray(p.sourceItemIds));
   const observedTotal = countsSourceItems
     ? new Set(sourceItemIds).size
     : records.length;
-  if (countsSourceItems && observedTotal !== sourceItemIds.length)
-    issues.push({ code: "duplicate_source_item_identity" });
+  if (countsSourceItems && observedTotal !== sourceItemIds.length) {
+    const seen = new Map();
+    const examples = [];
+    for (const page of pages) {
+      if (page.state !== "done" || !["listing", "api"].includes(page.kind))
+        continue;
+      for (const id of page.result.sourceItemIds) {
+        if (!seen.has(id)) seen.set(id, page.id);
+        else if (examples.length < 20)
+          examples.push({ id, firstPage: seen.get(id), repeatedPage: page.id });
+      }
+    }
+    issues.push({
+      code: "duplicate_source_item_identity",
+      count: sourceItemIds.length - observedTotal,
+      examples,
+    });
+  }
   const countMatches =
     run.expected_total == null || run.expected_total === observedTotal;
-  const previousId = journal.collection(run.collection_id).last_complete;
+  const previousId =
+    run.config.baselineWindow === "same-as-of"
+      ? journal.previousCompleteForDay(run)
+      : journal.collection(run.collection_id).last_complete;
   const previous =
     previousId && previousId !== run.id ? journal.run(previousId) : null;
   if (
@@ -266,10 +299,45 @@ export function evaluate(journal, run, stopReason) {
     enumeration: {
       complete: enumerationComplete,
       knownCoverage,
+      frontierExhausted:
+        !run.options.probe &&
+        !stopReason &&
+        !pending &&
+        !failed &&
+        knownCoverage &&
+        terminal,
       terminal,
       countMatches,
     },
     quality,
+    recordAccounting: {
+      exclusions,
+      // A listing can expand into multiple normalized occurrences on a detail page.
+      // Only sum candidate balances for parsers with an explicit counting unit.
+      listingDuplicates:
+        results.length && results.every((p) => p.listingWrites)
+          ? results.reduce((n, p) => n + p.listingWrites.duplicates, 0)
+          : null,
+      candidateBalance:
+        enumerationResults.length &&
+        enumerationResults.every((p) => p.candidateAccounting)
+          ? Object.fromEntries(
+              [
+                "observed",
+                "rejected",
+                "unmatchedCards",
+                "duplicates",
+                "unexplained",
+              ].map((k) => [
+                k,
+                enumerationResults.reduce(
+                  (n, p) => n + p.candidateAccounting[k],
+                  0,
+                ),
+              ]),
+            )
+          : null,
+    },
     scope: {
       entrypoints: run.config.entrypoints ?? [run.config.url],
       asOf: run.options.asOf,

@@ -1,4 +1,4 @@
-import { text, eventRecord } from "../records.mjs";
+import { text, eventRecord, validDate } from "../records.mjs";
 
 // countyfairgrounds.net renders each state page from one public JSON request,
 // /ajax/ajax_state.php?state=XX&eventtype=all (see js/state_test.js). Each
@@ -23,18 +23,69 @@ export function parseCountyfairgroundsState(body, url, config) {
   const request = new URL(url),
     state = (request.searchParams.get("state") ?? "").toUpperCase(),
     records = [],
+    sourceItemIds = [],
+    acceptedIds = new Set(),
+    examples = [],
     issues = [];
-  let rejected = 0;
+  let rejected = 0,
+    duplicates = 0;
   if (!/^[A-Z]{2}$/.test(state))
     throw contractError("Countyfairgrounds state parameter missing");
-  for (const event of data) {
+  if (
+    data.length &&
+    !data.some(
+      (event) =>
+        event &&
+        typeof event === "object" &&
+        Object.hasOwn(event, "EventName") &&
+        Object.hasOwn(event, "StartDate"),
+    )
+  )
+    throw contractError("Countyfairgrounds event identity or dates changed");
+  for (const [index, event] of data.entries()) {
     if (
       !event ||
-      event.EventNum == null ||
-      !event.EventName ||
-      !event.StartDate
+      !(
+        Number.isSafeInteger(event.EventNum) ||
+        typeof event.EventNum === "string"
+      ) ||
+      !/^[1-9]\d{0,19}$/.test(event.EventNum)
     )
       throw contractError("Countyfairgrounds event identity or dates changed");
+    const id = String(event.EventNum);
+    sourceItemIds.push(id);
+    const reject = (reason) => {
+      rejected++;
+      if (examples.length < 5)
+        examples.push({
+          candidate: index + 1,
+          sourceItemId: id,
+          state,
+          reason,
+          startDate:
+            event.StartDate == null
+              ? null
+              : String(event.StartDate).slice(0, 40),
+          endDate:
+            event.EndDate == null ? null : String(event.EndDate).slice(0, 40),
+        });
+    };
+    if (typeof event.StartDate !== "string" || !validDate(event.StartDate)) {
+      reject("invalid_start_date");
+      continue;
+    }
+    if (
+      event.EndDate != null &&
+      event.EndDate !== "" &&
+      (typeof event.EndDate !== "string" || !validDate(event.EndDate))
+    ) {
+      reject("invalid_end_date");
+      continue;
+    }
+    if (event.EndDate && event.EndDate < event.StartDate) {
+      reject("end_before_start");
+      continue;
+    }
     const page = new URL(
       `/state.php?state=${encodeURIComponent(state)}#event-${event.EventNum}`,
       config.url,
@@ -42,7 +93,7 @@ export function parseCountyfairgroundsState(body, url, config) {
     const record = eventRecord(
       config,
       {
-        id: String(event.EventNum),
+        id,
         title: event.EventName,
         url: page,
         startDate: event.StartDate,
@@ -72,13 +123,20 @@ export function parseCountyfairgroundsState(body, url, config) {
       },
       { url, jsonPath: `$[EventNum=${event.EventNum}]` },
     );
-    if (record)
+    if (!record) reject("invalid_event_fields");
+    else if (acceptedIds.has(id)) duplicates++;
+    else {
+      acceptedIds.add(id);
       records.push({ ...record, validationStatus: "parser-validated" });
-    else rejected++;
+    }
   }
   if (!data.length) issues.push({ code: "unverified_empty_state", state });
   if (rejected)
-    issues.push({ code: "records_require_parse_review", count: rejected });
+    issues.push({
+      code: "records_require_parse_review",
+      count: rejected,
+      examples,
+    });
   return {
     records,
     nextRequests: [],
@@ -90,7 +148,15 @@ export function parseCountyfairgroundsState(body, url, config) {
     ...(data.length ? {} : { emptyState: true }),
     issues,
     rejected,
+    sourceItemIds,
     observedCount: data.length,
+    candidateAccounting: {
+      observed: data.length,
+      rejected,
+      unmatchedCards: 0,
+      duplicates,
+      unexplained: data.length - records.length - rejected - duplicates,
+    },
     scopeWarning:
       "One state's upcoming list as returned by the site's own state page endpoint",
   };

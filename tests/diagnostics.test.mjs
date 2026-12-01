@@ -457,15 +457,18 @@ test("foreground validator can load a candidate worker after relocating the arch
         script,
         ...(explicitRoot ? ["--root", join(root, "absolute")] : []),
         "--ids",
-        "url-999",
+        ...(explicitRoot ? ["url-999"] : ["url-054", "--as-of", "2026-02-31"]),
       ],
       { cwd: root, encoding: "utf8", timeout: 60000 },
     );
-    // Invalid selection must be reached after importing real copied modules,
+    // Invalid selection/options must be reached after importing real copied modules,
     // before a journal or any collector can acquire publisher content.
     assert.ifError(result.error);
     assert.equal(result.status, 1, result.stderr);
-    assert.match(result.stderr, /Unknown source ID/);
+    assert.match(
+      result.stderr,
+      explicitRoot ? /Unknown source ID/ : /Invalid --as-of/,
+    );
     assert.doesNotMatch(result.stderr, /ERR_MODULE_NOT_FOUND/);
     const campaigns = join(root, ".artifacts/source-validation");
     const campaign = explicitRoot

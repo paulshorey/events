@@ -2,6 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { randomUUID, createHash } from "node:crypto";
+import { liveWhaleWindowUrl } from "../adapters/livewhale.mjs";
 import { eventsDcApiUrl } from "../adapters/eventsdc.mjs";
 import { laCityApiUrl } from "../adapters/lacity.mjs";
 import { algoliaRequestUrl } from "../adapters/algolia.mjs";
@@ -176,7 +177,13 @@ export class Journal {
         throw new Error(
           "This collection has no verified API endpoint configuration",
         );
-      if (c.config.apiFormat === "algolia") {
+      if (c.config.apiFormat === "livewhale-window") {
+        this._addPage(runId, {
+          url: liveWhaleWindowUrl(c.config, options.asOf),
+          kind: "api",
+          depth: 0,
+        });
+      } else if (c.config.apiFormat === "algolia") {
         this._addPage(runId, {
           url: algoliaRequestUrl(c.config, options),
           kind: "api",
@@ -473,6 +480,21 @@ export class Journal {
       return null;
     });
   }
+  previousCompleteForDay(run) {
+    return this.db
+      .prepare(
+        `SELECT id FROM runs WHERE collection_id=? AND revision=?
+      AND status='complete' AND id<>? AND json_extract(options,'$.asOf')=?
+      AND json_extract(options,'$.transport')=? ORDER BY updated DESC,id DESC LIMIT 1`,
+      )
+      .get(
+        run.collection_id,
+        run.revision,
+        run.id,
+        run.options.asOf,
+        run.options.transport,
+      )?.id;
+  }
   run(id) {
     const r = this.db.prepare("SELECT * FROM runs WHERE id=?").get(id);
     return r
@@ -642,12 +664,17 @@ export class Journal {
           .prepare("UPDATE runs SET expected_total=? WHERE id=?")
           .run(result.expectedTotal, id);
       }
+      const insert = this.db.prepare(
+        "INSERT INTO observations(run_id,record_key,payload,page_id) VALUES(?,?,?,?) ON CONFLICT(run_id,record_key) DO NOTHING",
+      );
+      let inserted = 0;
       for (const record of result.records)
-        this.db
-          .prepare(
-            "INSERT INTO observations(run_id,record_key,payload,page_id) VALUES(?,?,?,?) ON CONFLICT(run_id,record_key) DO NOTHING",
-          )
-          .run(id, record.sourceRecordId, JSON.stringify(record), page.id);
+        inserted += insert.run(
+          id,
+          record.sourceRecordId,
+          JSON.stringify(record),
+          page.id,
+        ).changes;
       for (const record of result.enrichments ?? []) {
         if (!page.meta.enrichRecordIds?.includes(record.sourceRecordId))
           throw new Error(
@@ -700,6 +727,11 @@ export class Journal {
           fp,
           JSON.stringify({
             ...result,
+            listingWrites: {
+              emitted: result.records.length,
+              inserted,
+              duplicates: result.records.length - inserted,
+            },
             records: undefined,
             enrichments: undefined,
             expansions: undefined,
@@ -848,10 +880,11 @@ export class Journal {
         for (const repair of this.db
           .prepare(
             `UPDATE repair_jobs SET status='closed',updated=? WHERE run_id=? AND status='open'
+             AND (json_extract(packet,'$.asOf') IS NULL OR json_extract(packet,'$.asOf')=?)
              AND NOT EXISTS (SELECT 1 FROM actions a WHERE a.kind='repair_probation'
                AND json_extract(a.payload,'$.repairId')=repair_jobs.id) RETURNING id`,
           )
-          .all(now, id))
+          .all(now, id, r.options.asOf ?? null))
           this.action(id, "repair_closed", {
             repairId: repair.id,
             reason: "evidence_run_completed",
@@ -862,6 +895,11 @@ export class Journal {
   _repair(run, status, error, result) {
     const now = this.clock(),
       code = error.code ?? status,
+      existing = this.db
+        .prepare(
+          "SELECT id,run_id,packet FROM repair_jobs WHERE collection_id=? AND code=? AND status IN ('open','claimed','probation')",
+        )
+        .get(run.collection_id, code),
       packet = {
         runId: run.id,
         collectionId: run.collection_id,
@@ -879,11 +917,15 @@ export class Journal {
           result: p.result,
         })),
       };
-    const existing = this.db
-      .prepare(
-        "SELECT id,status FROM repair_jobs WHERE collection_id=? AND code=? AND status IN ('open','claimed','probation')",
-      )
-      .get(run.collection_id, code);
+    if (run.config.baselineWindow === "same-as-of") {
+      // Keep the repair anchored to the day that first reproduced this code.
+      // Later failures can refresh the packet's page evidence.
+      const day = existing
+        ? (JSON.parse(existing.packet).asOf ??
+          this.run(existing.run_id)?.options.asOf)
+        : run.options.asOf;
+      if (day) packet.asOf = day;
+    }
     if (existing)
       this.db
         .prepare(
@@ -1010,12 +1052,18 @@ export class Journal {
         repair.lease_until <= this.clock()
       )
         throw new Error("Repair claim expired or replaced");
+      const collection = this.collection(repair.collection_id);
+      const asOf =
+        collection.config.baselineWindow === "same-as-of"
+          ? (repair.packet.asOf ?? this.run(repair.run_id)?.options.asOf)
+          : null;
       const packet = {
         ...repair.packet,
         validation: {
-          revision: this.collection(repair.collection_id).revision,
+          revision: collection.revision,
           build,
           after: this.clock(),
+          ...(asOf ? { asOf } : {}),
         },
       };
       this.db
@@ -1053,12 +1101,20 @@ export class Journal {
         const v = r.packet.validation,
           c = this.collection(r.collection_id);
         if (!v || v.build !== build || v.revision !== c.revision) continue;
+        const sameDay = c.config.baselineWindow === "same-as-of";
+        const asOf = sameDay
+          ? (v.asOf ?? r.packet.asOf ?? this.run(r.run_id)?.options.asOf)
+          : null;
+        if (sameDay && !asOf) continue;
         const runs = this.db
           .prepare(
             "SELECT id,options FROM runs WHERE collection_id=? AND status='complete' AND revision=? AND created>=?",
           )
           .all(r.collection_id, v.revision, v.after)
-          .filter((run) => JSON.parse(run.options).buildId === build);
+          .filter((run) => {
+            const options = JSON.parse(run.options);
+            return options.buildId === build && (!asOf || options.asOf === asOf);
+          });
         if (runs.length < 2 || this.run(c.last_attempt)?.status !== "complete")
           continue;
         this.db

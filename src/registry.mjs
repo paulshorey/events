@@ -22,6 +22,8 @@ export async function registry() {
     new Intl.DateTimeFormat("en", { timeZone: c.timeZone });
     new RegExp(c.detailPattern);
     validateQualityPolicy(c.quality);
+    if (c.baselineWindow != null && c.baselineWindow !== "same-as-of")
+      throw new Error(`Unsupported baseline window for ${c.id}`);
     if (
       c.apiQuery != null &&
       (typeof c.apiQuery !== "object" ||

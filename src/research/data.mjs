@@ -134,6 +134,10 @@ export async function queryResearch(db, route, params) {
       r.requests,r.first_delivered_at,r.last_delivered_at,r.origin->>'journal' AS journal,r.error->>'code' AS code,r.error#>>'{capture,hash}' AS capture_hash,
       left(r.error->>'message',800) AS message,r.result->>'stopReason' AS reason,r.result->>'observedRecords' AS observations,
       (SELECT count(*) FROM source_observations WHERE run_id=r.id) AS saved_listings,
+      r.result->'recordAccounting' AS record_accounting,r.result->'scope' AS scope, r.result->'observedSourceItems' AS distinct_items,
+      (SELECT issue FROM jsonb_array_elements(CASE WHEN jsonb_typeof(r.result->'issues')='array' THEN r.result->'issues' ELSE '[]'::jsonb END) issue WHERE issue->>'code'='duplicate_source_item_identity' LIMIT 1) AS duplicate_issue,
+      r.result->'quality'->'metrics' AS quality_metrics,r.result#>'{quality,failures}' AS quality_failures,r.result->'expectedTotal' AS expected_total,
+      r.result->'pagesDone' AS pages_done,r.result->'pendingPages' AS pages_pending,r.result->'failedPages' AS pages_failed,
       r.result->'enumeration' AS enumeration,r.result->'quality'->>'status' AS quality,r.options->>'probe' AS probe,
       (SELECT jsonb_agg(i) FROM (SELECT DISTINCT issue->>'code' AS i FROM jsonb_array_elements(
         CASE WHEN jsonb_typeof(r.result->'issues')='array' THEN r.result->'issues' ELSE '[]'::jsonb END
@@ -143,7 +147,7 @@ export async function queryResearch(db, route, params) {
       [id],
     );
     if (!run) throw Object.assign(new Error("Run not found"), { status: 404 });
-    const [attempts, pages] = await Promise.all([
+    const [attempts, pages, review] = await Promise.all([
       rows(
         `SELECT number,started_at,finished_at,outcome,error->>'code' AS error
       FROM extraction_attempts WHERE run_id=$1 ORDER BY number DESC LIMIT 30`,
@@ -151,16 +155,25 @@ export async function queryResearch(db, route, params) {
       ),
       rows(
         `SELECT page_id,kind,state,tries,url,error->>'code' AS code,left(error->>'message',800) AS message,
-        result->'issues' AS issues,result->>'rejected' AS rejected,content_hash,error_capture_hash,
+        result->'issues' AS issues,result->'excluded' AS exclusions,result->>'rejected' AS rejected,content_hash,error_capture_hash,
         (SELECT content_gzip IS NOT NULL FROM evidence_objects WHERE content_hash=p.content_hash) AS page_archived,
         (SELECT content_gzip IS NOT NULL FROM evidence_objects WHERE content_hash=p.error_capture_hash) AS error_archived
         FROM run_pages p WHERE run_id=$1 AND (state='failed' OR error IS NOT NULL OR error_capture_hash IS NOT NULL
+          OR (jsonb_typeof(result->'excluded') IN ('array','object') AND result->'excluded' NOT IN ('[]'::jsonb,'{}'::jsonb))
           OR coalesce(result->'issues','[]'::jsonb)<>'[]'::jsonb OR coalesce(result->>'rejected','0')<>'0')
         ORDER BY (state='failed') DESC,page_id LIMIT $2 OFFSET $3`,
         [id, pageSize + 1, offset],
       ),
+      rows(
+        `SELECT e.id AS event_id,p.payload->>'title' AS title,p.payload#>'{fieldQuality,issues}' AS issues
+        FROM research_run_records p LEFT JOIN research_events e
+          ON (e.collection_id,e.publisher,e.listing_key,e.record_key)=(p.collection_id,p.publisher,p.listing_key,p.record_key)
+        WHERE p.run_id=$1 AND p.payload#>>'{fieldQuality,needsReview}'='true'
+        ORDER BY p.listing_key,p.record_key LIMIT 20`,
+        [id],
+      ),
     ]);
-    return { run, attempts, pages: page(pages) };
+    return { run, attempts, pages: page(pages), review };
   }
   throw Object.assign(new Error("Not found"), { status: 404 });
 }
