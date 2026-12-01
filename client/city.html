@@ -100,6 +100,8 @@ function render(){
     append(dates,"div",day(r.start_date));
     if(r.end_date&&r.end_date!==r.start_date)append(dates,"div","Through "+day(r.end_date));
     if(r.start_local)append(dates,"p",clock(r.start_local,r.time_zone,r.time_zone_label),"meta");
+    else if(new Set(r.claims.map(c=>clock(c.start_local,c.zone,c.zone_label)).filter(Boolean)).size>1)
+      append(dates,"p","Start times differ. See publisher details.","meta");
     const body=append(article,"div");append(body,"h3",r.title);
     if(r.status!=="listed")append(body,"p",r.status==="cancellation_reported"?"Cancellation reported":"Publishers disagree on status","status");
     const place=append(body,"p");link(place,r.venue,r.venue_reference);
