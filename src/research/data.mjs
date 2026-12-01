@@ -26,6 +26,41 @@ const pageSize = 40;
 function page(rows) {
   return { rows: rows.slice(0, pageSize), more: rows.length > pageSize };
 }
+// Compare accepted listing identities only for a source which anchors its baseline
+// to one day. Preserve both sides of an unstable publisher sort.
+async function compareSameDay(db, runId) {
+  const { rows } = await db.query(
+    `WITH anchor AS (
+    SELECT * FROM extraction_runs WHERE id=$1
+  ), prior AS (
+    SELECT r.id FROM extraction_runs r JOIN anchor a ON r.collection_id=a.collection_id
+    WHERE (r.created_at,r.id)<(a.created_at,a.id) AND r.result->'scope'=a.result->'scope'
+      AND r.options->>'probe'='false' AND r.result#>>'{enumeration,terminal}'='true'
+      AND r.result->>'pendingPages'='0' AND r.result->>'failedPages'='0'
+      AND EXISTS(SELECT FROM import_receipts i WHERE i.run_id=r.id)
+    ORDER BY r.created_at DESC,r.id DESC LIMIT 1
+  ), earlier AS (
+    SELECT record_key,title FROM source_observations WHERE run_id=(SELECT id FROM prior)
+  ), current_rows AS (
+    SELECT record_key,title FROM source_observations WHERE run_id=$1
+  ), membership AS (
+    SELECT record_key,coalesce(c.title,e.title) AS title,
+           e.record_key IS NOT NULL AS earlier_seen,c.record_key IS NOT NULL AS current_seen
+    FROM earlier e FULL JOIN current_rows c USING(record_key)
+  )
+  SELECT prior.id AS previous_run,
+    (SELECT count(*)::int FROM membership WHERE earlier_seen AND current_seen) AS shared,
+    (SELECT count(*)::int FROM membership WHERE NOT earlier_seen) AS current_only,
+    (SELECT count(*)::int FROM membership WHERE NOT current_seen) AS previous_only,
+    ARRAY(SELECT jsonb_build_object('recordKey',record_key,'title',title) FROM membership
+          WHERE NOT earlier_seen ORDER BY record_key LIMIT 20) AS current_examples,
+    ARRAY(SELECT jsonb_build_object('recordKey',record_key,'title',title) FROM membership
+          WHERE NOT current_seen ORDER BY record_key LIMIT 20) AS previous_examples
+  FROM prior`,
+    [runId],
+  );
+  return rows[0] ?? null;
+}
 export async function queryResearch(db, route, params) {
   const source = params.get("source") || null,
     search = params.get("q") || "";
@@ -131,6 +166,7 @@ export async function queryResearch(db, route, params) {
       throw badInput();
     const [run] = await rows(
       `SELECT r.id,r.collection_id,r.status,r.config_revision,r.build_id,r.created_at,r.journal_updated_at,
+      (SELECT c.config->>'baselineWindow' FROM collection_revisions c WHERE c.collection_id=r.collection_id AND c.revision=r.config_revision) AS baseline_window,
       r.requests,r.first_delivered_at,r.last_delivered_at,r.origin->>'journal' AS journal,r.error->>'code' AS code,r.error#>>'{capture,hash}' AS capture_hash,
       left(r.error->>'message',800) AS message,r.result->>'stopReason' AS reason,r.result->>'observedRecords' AS observations,
       (SELECT count(*) FROM source_observations WHERE run_id=r.id) AS saved_listings,
@@ -147,7 +183,7 @@ export async function queryResearch(db, route, params) {
       [id],
     );
     if (!run) throw Object.assign(new Error("Run not found"), { status: 404 });
-    const [attempts, pages, review] = await Promise.all([
+    const [attempts, pages, review, membership] = await Promise.all([
       rows(
         `SELECT number,started_at,finished_at,outcome,error->>'code' AS error
       FROM extraction_attempts WHERE run_id=$1 ORDER BY number DESC LIMIT 30`,
@@ -177,8 +213,15 @@ export async function queryResearch(db, route, params) {
         ORDER BY p.listing_key,p.record_key LIMIT 20`,
         [id],
       ),
+      run.baseline_window === "same-as-of" &&
+      run.probe === "false" &&
+      run.enumeration?.terminal &&
+      run.pages_pending === 0 &&
+      run.pages_failed === 0
+        ? compareSameDay(db, id)
+        : null,
     ]);
-    return { run, attempts, pages: page(pages), review };
+    return { run, attempts, pages: page(pages), review, membership };
   }
   throw Object.assign(new Error("Not found"), { status: 404 });
 }

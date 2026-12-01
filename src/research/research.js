@@ -311,7 +311,14 @@ function runs(result) {
     );
   pager(result.pagination);
 }
-function inspectRun({ run: r, attempts, pages, pagination, review }) {
+function inspectRun({
+  run: r,
+  attempts,
+  pages,
+  pagination,
+  review,
+  membership,
+}) {
   const local = tab === "local";
   title("Run details", r.collection_id + " · " + r.id);
   output.append(
@@ -365,6 +372,28 @@ function inspectRun({ run: r, attempts, pages, pagination, review }) {
       ...(r.capture_hash ? { "Run error capture": r.capture_hash } : {}),
     }),
   );
+  if (membership) {
+    output.append(
+      el("h2", "Same-day listing comparison"),
+      pairs({
+        "Previous run": runLink({ id: membership.previous_run }),
+        "Observed in both runs": membership.shared,
+        "Only in this run": membership.current_only,
+        "Only in the previous run": membership.previous_only,
+      }),
+    );
+    const examples = [
+      ...membership.current_examples.map((x) => ["This run", x]),
+      ...membership.previous_examples.map((x) => ["Previous run", x]),
+    ];
+    if (examples.length)
+      output.append(
+        table(
+          ["Observed only in", "Publisher identity", "Title"],
+          examples.map(([side, x]) => tr(side, x.recordKey, x.title)),
+        ),
+      );
+  }
   if (r.quality_failures?.length) {
     output.append(
       el("h2", "Failed quality rules"),
