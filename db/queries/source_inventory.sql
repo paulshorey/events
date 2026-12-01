@@ -4,7 +4,8 @@ WITH window_start AS (
   SELECT coalesce(/* report-date */ NULL::date,
                   (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date) AS from_date
 ), runs AS (
-  SELECT r.collection_id, r.source_key, r.id, r.status, r.requests, r.journal_updated_at,
+  SELECT r.collection_id, coalesce(nullif(c.config->>'sourceKey', ''), r.source_key) AS source_key,
+         r.source_key AS rate_key, r.id, r.status, r.requests, r.journal_updated_at,
          r.created_at, r.build_id, r.config_revision,
          coalesce(r.error->>'code', r.result->>'stopReason') AS reason,
          r.result->'quality'->>'status' AS quality,
@@ -14,7 +15,8 @@ WITH window_start AS (
            - (r.journal_updated_at AT TIME ZONE 'UTC')::date AS age_days,
          EXISTS (SELECT 1 FROM import_receipts i WHERE i.run_id = r.id
                  AND i.run_status = r.status) AS has_status_receipt
-  FROM extraction_runs r
+  FROM extraction_runs r JOIN collection_revisions c
+    ON (c.collection_id, c.revision) = (r.collection_id, r.config_revision)
 ), latest AS (
   SELECT DISTINCT ON (collection_id) * FROM runs
   ORDER BY collection_id, journal_updated_at DESC, created_at DESC, id DESC

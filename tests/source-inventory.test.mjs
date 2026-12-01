@@ -16,22 +16,29 @@ test("source inventory keeps a failed latest attempt, an older complete snapshot
   await migrate(db);
   for (const table of [
     "extraction_runs",
+    "collection_revisions",
     "import_receipts",
     "source_observations",
   ])
     await db.query(
       `CREATE TEMP TABLE ${table} AS TABLE public.${table} WITH NO DATA`,
     );
-  const ids = [1, 2, 3, 4].map(
+  const ids = [1, 2, 3, 4, 5].map(
     (n) => `00000000-0000-0000-0000-00000000000${n}`,
   );
   await db.query(
+    `INSERT INTO collection_revisions (collection_id, revision, config)
+    VALUES ('url-001','rev','{"sourceKey":"alpha"}'), ('url-002','rev','{}'),
+           ('url-003','rev','{"sourceKey":"beta"}')`,
+  );
+  await db.query(
     `INSERT INTO extraction_runs
-    (id,collection_id,source_key,status,options,result,journal_updated_at,created_at)
-    VALUES ($1,'url-001','alpha','complete','{"ignoreRobots":false}','{"quality":{"status":"passed"}}','2026-11-01','2026-11-01'),
-           ($2,'url-001','alpha','complete','{"ignoreRobots":true}','{}','2026-11-03','2026-11-03'),
-           ($3,'url-001','alpha','blocked_access','{}','{}','2026-11-04','2026-11-04'),
-           ($4,'url-002','alpha','complete','{}','{}','2026-11-03','2026-11-03')`,
+    (id,collection_id,config_revision,source_key,status,options,result,journal_updated_at,created_at)
+    VALUES ($1,'url-001','rev','shared','complete','{"ignoreRobots":false}','{"quality":{"status":"passed"}}','2026-11-01','2026-11-01'),
+           ($2,'url-001','rev','shared','complete','{"ignoreRobots":true}','{}','2026-11-03','2026-11-03'),
+           ($3,'url-001','rev','shared','blocked_access','{}','{}','2026-11-04','2026-11-04'),
+           ($4,'url-002','rev','alpha','complete','{}','{}','2026-11-03','2026-11-03'),
+           ($5,'url-003','rev','shared','complete','{}','{}','2026-11-03','2026-11-03')`,
     ids,
   );
   await db.query(
@@ -45,18 +52,23 @@ test("source inventory keeps a failed latest attempt, an older complete snapshot
     ($2,'url-001','2026-11-30','2026-12-01','{"sourceRecordId":"one","location":{"locality":"City","venue":" "}}'),
     ($2,'url-001','2027-03-01',null,'{"sourceRecordId":"beyond"}'),
     ($3,'url-002','2026-11-30','2026-12-01','{"sourceRecordId":"one"}'),
-    ($3,'url-002','2026-12-31',null,'{}')`,
-    [ids[0], ids[1], ids[3]],
+    ($3,'url-002','2026-12-31',null,'{}'),
+    ($4,'url-003','2026-12-01',null,'{"sourceRecordId":"one"}')`,
+    [ids[0], ids[1], ids[3], ids[4]],
   );
   const sql = await readFile(
     new URL("../db/queries/source_inventory.sql", import.meta.url),
     "utf8",
   );
+  const placeholder = "/* report-date */ NULL::date";
+  assert.ok(sql.includes(placeholder));
   const { rows } = await db.query(
-    sql.replace("/* report-date */ NULL::date", "DATE '2026-12-01'"),
+    sql.replace(placeholder, "DATE '2026-12-01'"),
   );
   const scope = rows.find((r) => r.data.collection_id === "url-001").data;
   assert.equal(scope.latest_attempt.id, ids[2]);
+  assert.equal(scope.latest_attempt.source_key, "alpha");
+  assert.equal(scope.latest_attempt.rate_key, "shared");
   assert.equal(scope.latest_attempt.robots, "unknown");
   assert.equal(scope.latest_attempt.has_status_receipt, false);
   assert.equal(scope.last_complete.id, ids[1]);
@@ -67,12 +79,26 @@ test("source inventory keeps a failed latest attempt, an older complete snapshot
   assert.equal(scope.upcoming_claims, 1);
   assert.equal(scope.with_locality, 1);
   assert.equal(scope.with_venue, 0);
-  assert.deepEqual(rows.find((r) => r.kind === "publisher").data, {
-    source_key: "alpha",
-    upcoming_claims: 3,
-    distinct_occurrence_ids: 1,
-    claims_without_id: 1,
-  });
+  assert.deepEqual(
+    rows
+      .filter((r) => r.kind === "publisher")
+      .map((r) => r.data)
+      .sort((left, right) => left.source_key.localeCompare(right.source_key)),
+    [
+      {
+        source_key: "alpha",
+        upcoming_claims: 3,
+        distinct_occurrence_ids: 1,
+        claims_without_id: 1,
+      },
+      {
+        source_key: "beta",
+        upcoming_claims: 1,
+        distinct_occurrence_ids: 1,
+        claims_without_id: 0,
+      },
+    ],
+  );
 });
 
 test("report CLI includes undelivered registry scopes and reads only the explicitly selected journal", async (t) => {
@@ -80,10 +106,15 @@ test("report CLI includes undelivered registry scopes and reads only the explici
   t.after(() => rm(home, { recursive: true, force: true }));
   const bin = join(home, ".agents", "bin");
   await mkdir(bin, { recursive: true });
-  // An empty dev database has a CSV header and no delivered rows.
+  // The database contains one delivered scope absent from this registry.
   await writeFile(
     join(bin, "agents-sql"),
-    '#!/bin/sh\nset -eu\nsql=$(cat)\necho "$sql" | grep -Fq "DATE \'2026-12-01\'"\necho kind,data\n',
+    `#!/bin/sh
+set -eu
+sql=$(cat)
+printf '%s\\n' "$sql" | grep -Fq "DATE '2026-12-01'"
+printf '%s\\n' 'kind,data' 'scope,"{ ""collection_id"": ""url-outside"", ""upcoming_claims"": 4 }"'
+`,
     { mode: 0o700 },
   );
   const path = join(home, "journal.sqlite");
@@ -114,6 +145,9 @@ test("report CLI includes undelivered registry scopes and reads only the explici
   assert.deepEqual(output.summary.latest_status, {
     awaiting_delivery: registry.length,
   });
+  assert.equal(output.summary.upcoming_claims, 0);
+  assert.equal(output.summary.outside_registry_upcoming_claims, 4);
+  assert.deepEqual(output.delivered_outside_registry, ["url-outside"]);
   const first = output.scopes.find((s) => s.collection_id === "url-001");
   assert.equal(first.upcoming_claims, null);
   assert.equal(first.schedule.enabled, true);

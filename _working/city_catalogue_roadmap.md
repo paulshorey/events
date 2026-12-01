@@ -24,7 +24,7 @@ Deliver each terminal campaign result, including a hold. Read back the receipts 
 
 ## 3. Build the Boston feed in dev
 
-Start the Boston.gov evidence audit and the search for an independent Boston calendar while the three-publisher batch runs.
+Audit Boston.gov using the pilot's existing captures and start the search for an independent Boston calendar while the three-publisher batch runs.
 
 1. **Audit the evidence.** Sample recurring, one-off, online, multi-session and ambiguous Boston.gov entries from the installed pilot. The December 1 window had 147 listing rows, 139 with a locality and zero with a structured venue name. Compare listing and detail captures for usable venue names, addresses, descriptions and organizer links. Record permitted reuse and attribution before displaying editorial text or images.
 2. **Resolve places.** Create a dev migration for cities, venues and their publisher identifiers or aliases. Keep the source address and evidence link beside each reviewed mapping. Represent neighborhoods, nearby municipalities, ambiguous places and virtual events explicitly. Include one independent Boston venue or organizer calendar and validate it through the same batch process.

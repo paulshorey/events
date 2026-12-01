@@ -78,7 +78,9 @@ def report(registry, db_rows, schedule, from_date):
                              latest_status=dict(statuses),
                              ever_positive=sum(s["historical_listings"] > 0 for s in scopes),
                              ever_complete=sum(s["last_complete"] is not None for s in scopes),
-                             upcoming_claims=sum(s["upcoming_claims"] or 0 for s in scopes)),
+                             upcoming_claims=sum(s["upcoming_claims"] or 0 for s in scopes),
+                             outside_registry_upcoming_claims=sum(
+                                 s["upcoming_claims"] or 0 for s in delivered.values())),
                 scopes=scopes, publishers_with_upcoming_claims=list(sorted(
                     publishers.values(), key=lambda p: p["source_key"])),
                 delivered_outside_registry=sorted(delivered))
