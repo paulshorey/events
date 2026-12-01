@@ -100,11 +100,16 @@ function occurrenceKey({ title, start, end }) {
 }
 
 function compareExport(bytes, runs) {
-  const $ = load(bytes.toString("utf8"), { xml: true });
+  const xml = bytes.toString("utf8");
+  if (!/<\/channel>\s*<\/rss>\s*$/.test(xml))
+    throw new Error("Expected a complete Tulane WaveSync public RSS channel");
+  const $ = load(xml, { xml: true });
   const channel = $("rss > channel");
   const header = (name) => channel.children(name).text().trim();
   if (
     channel.length !== 1 ||
+    !header("title") ||
+    !header("lastBuildDate") ||
     header("link") !== "https://tulane.campuslabs.com/engage/events" ||
     header("category") !== "Public Events"
   )
@@ -144,14 +149,12 @@ function compareExport(bytes, runs) {
       const key = occurrenceKey(node);
       if (!key) continue;
       if (!byOccurrence.has(key)) byOccurrence.set(key, []);
-      byOccurrence
-        .get(key)
-        .push({
-          runId: run.runId,
-          nodeId: node.nodeId,
-          url: node.url,
-          contentHash: node.contentHash,
-        });
+      byOccurrence.get(key).push({
+        runId: run.runId,
+        nodeId: node.nodeId,
+        url: node.url,
+        contentHash: node.contentHash,
+      });
     }
   }
   const matchedNodes = new Set(),

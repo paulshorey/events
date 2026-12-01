@@ -135,6 +135,11 @@ test("keeps WaveSync candidate associations and unknown IDs separate across the 
     ["node:1"],
   );
   assert.match(report.sha256, /^[a-f\d]{64}$/);
+  const truncated = xml([item(100, "A"), item(101, "B")]).subarray(0, -40);
+  assert.throws(
+    () => compareTulaneCoverage(first, null, truncated),
+    /complete Tulane WaveSync/,
+  );
   assert.throws(
     () =>
       compareTulaneCoverage(first, null, xml([item(100, "A"), item(100, "B")])),
