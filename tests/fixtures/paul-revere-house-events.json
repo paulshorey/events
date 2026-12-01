@@ -1,0 +1,91 @@
+{
+  "total": 5,
+  "total_pages": 1,
+  "events": [
+    {
+      "id": 18091,
+      "title": "Handmade Craft Demonstration and Sale",
+      "url": "https://www.paulreverehouse.org/event/handmade-craft-demonstration-and-sale-2026/",
+      "start_date": "2026-12-05 11:00:00",
+      "end_date": "2026-12-05 15:00:00",
+      "timezone": "America/New_York",
+      "all_day": false,
+      "venue": {
+        "venue": "The Paul Revere House",
+        "address": "19 N Square",
+        "city": "Boston",
+        "stateprovince": "MA",
+        "country": null,
+        "zip": "02113"
+      }
+    },
+    {
+      "id": 18093,
+      "title": "Handmade Craft Demonstration and Sale",
+      "url": "https://www.paulreverehouse.org/event/handmade-craft-demonstration-and-sale-2026-2/",
+      "start_date": "2026-12-06 11:00:00",
+      "end_date": "2026-12-06 15:00:00",
+      "timezone": "America/New_York",
+      "all_day": false,
+      "venue": {
+        "venue": "The Paul Revere House",
+        "address": "19 N Square",
+        "city": "Boston",
+        "stateprovince": "MA",
+        "country": null,
+        "zip": "02113"
+      }
+    },
+    {
+      "id": 18083,
+      "title": "A Day in the Life of a Silversmith’s Apprentice",
+      "url": "https://www.paulreverehouse.org/event/silversmiths-apprentices-1-feb-2026/",
+      "start_date": "2027-02-16 13:30:00",
+      "end_date": "2027-02-16 15:30:00",
+      "timezone": "America/New_York",
+      "all_day": false,
+      "venue": {
+        "venue": "The Paul Revere House",
+        "address": "19 N Square",
+        "city": "Boston",
+        "stateprovince": "MA",
+        "country": null,
+        "zip": "02113"
+      }
+    },
+    {
+      "id": 18086,
+      "title": "A Day in the Life of a Silversmith’s Apprentice",
+      "url": "https://www.paulreverehouse.org/event/silversmiths-apprentices-2-feb-2026/",
+      "start_date": "2027-02-17 10:30:00",
+      "end_date": "2027-02-17 12:30:00",
+      "timezone": "America/New_York",
+      "all_day": false,
+      "venue": {
+        "venue": "The Paul Revere House",
+        "address": "19 N Square",
+        "city": "Boston",
+        "stateprovince": "MA",
+        "country": null,
+        "zip": "02113"
+      }
+    },
+    {
+      "id": 18088,
+      "title": "Paul Revere House Staff Read Aloud Marathon",
+      "url": "https://www.paulreverehouse.org/event/paul-revere-house-staff-read-aloud-marathon/",
+      "start_date": "2027-02-18 13:30:00",
+      "end_date": "2027-02-18 15:30:00",
+      "timezone": "America/New_York",
+      "all_day": false,
+      "venue": {
+        "venue": "The Paul Revere House",
+        "address": "19 N Square",
+        "city": "Boston",
+        "stateprovince": "MA",
+        "country": null,
+        "zip": "02113"
+      }
+    }
+  ]
+}

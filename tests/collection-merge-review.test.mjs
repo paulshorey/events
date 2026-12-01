@@ -280,6 +280,16 @@ test("a truncated iCalendar feed is rejected rather than parsed as complete", as
   );
 });
 
+test("Paul Revere House queues the museum API and the requested calendar date", () => {
+  const seed = firstPage("url-099");
+  const url = new URL(seed.url);
+  assert.equal(seed.kind, "api");
+  assert.equal(`${url.origin}${url.pathname}`, byId("url-099").apiEndpoint);
+  assert.deepEqual(Object.fromEntries(url.searchParams), {
+    per_page: "50", page: "1", start_date: "2026-11-05",
+  });
+});
+
 import { parseGeoDirectoryPage } from "../src/adapters/geodirectory.mjs";
 
 test("a recurring GeoDirectory item without schedules is an unexpanded series", async () => {

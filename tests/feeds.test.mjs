@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { registry } from "../src/registry.mjs";
 import { parseApi } from "../src/worker.mjs";
 import { parseDocument } from "../src/adapters/document.mjs";
+import { assessQuality } from "../src/quality.mjs";
 
 const configs = await registry();
 const config = (id, extra = {}) => ({
@@ -248,4 +249,67 @@ test("Houston holds past recurring masters, detached exceptions and ambiguous cl
     assert.ok(r.issues.some(i => i.code === "events_with_unmapped_time_zone"));
   }
   assert.ok(parse(base.replace("DTEND;VALUE=DATE:20261112","DTEND;VALUE=DATE:20261110")).rejected);
+  assert.ok(parse(base.replace("DTEND;VALUE=DATE:20261112","DTEND;VALUE=DATE:20261111")).rejected);
+});
+
+test("Houston reads event properties outside alarms and checks time zones and UIDs", async () => {
+  const base = await fixture("houston-city.ics"), c = config("url-045");
+  const parse = (body) => parseApi(body, c.entrypoints[0].url, c, {});
+  const show = base.match(/BEGIN:VEVENT[\s\S]*?END:VEVENT/g)
+    .find((event) => event.includes("SUMMARY:Why You Like It"));
+  const alarm = ["BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Reminder", "TRIGGER:-PT15M",
+    "DURATION:PT2M", "REPEAT:3", "END:VALARM"].join("\n");
+  const withAlarm = base.replace(show, show.replace("END:VEVENT", `${alarm}\nEND:VEVENT`));
+  assert.deepEqual(parse(withAlarm).records, parse(base).records);
+  assert.throws(() => parse(withAlarm.replace("END:VALARM", "")), { code: "contract_changed" });
+
+  const badZone = base.replace(show, show.replaceAll("Central Standard Time", "America/Houstonn"));
+  const unknown = parse(badZone);
+  assert.equal(unknown.records.length, 1);
+  assert.ok(unknown.issues.some(i => i.code === "events_with_unmapped_time_zone"));
+
+  const changedStart = show.replaceAll("20261106", "20261107");
+  const duplicate = parse(base.replace(show, `${show}\n${changedStart}`));
+  assert.equal(duplicate.records.length, 2);
+  assert.ok(duplicate.issues.some(i => i.code === "duplicate_calendar_identity"));
+});
+
+test("Houston omits safely past unzoned entries and holds an unsupported event duration", async () => {
+  const base = await fixture("houston-city.ics"), c = config("url-045");
+  const parse = (body, asOf) => parseApi(body, c.entrypoints[0].url, { ...c, asOf }, {});
+  const show = base.match(/BEGIN:VEVENT[\s\S]*?END:VEVENT/g)
+    .find((event) => event.includes("SUMMARY:Why You Like It"));
+  for (const suffix of ["", "Z"]) {
+    const unzoned = show.replace(/(DTSTART|DTEND);TZID=Central Standard Time:(\d{8}T\d{6})/g, `$1:$2${suffix}`);
+    assert.ok(parse(base.replace(show, unzoned), "2026-11-07").issues.some(i => i.code === "events_with_unmapped_time_zone"));
+    const old = parse(base.replace(show, unzoned), "2026-11-08");
+    assert.deepEqual(old.issues, []);
+    assert.equal(old.excluded.pastEvents, 2);
+  }
+  const duration = parse(base.replace(show, show.replace(/DTEND[^\n]+/, "DURATION:PT2H")), "2026-11-05");
+  assert.equal(duration.rejected, 0);
+  assert.ok(duration.issues.some(i => i.code === "calendar_duration_not_expanded"));
+});
+
+test("Paul Revere House reconciles the captured count and keeps adjacent sessions distinct", async () => {
+  const c = config("url-099", { asOf: "2026-12-01" });
+  const url = `${c.apiEndpoint}?per_page=50&page=1&start_date=${c.asOf}`;
+  const data = JSON.parse(await fixture("paul-revere-house-events.json"));
+  // A publisher-relative event URL should resolve to that publisher's site.
+  data.events[0].url = new URL(data.events[0].url).pathname;
+  const page = parseApi(JSON.stringify(data), url, c, {});
+  assert.equal(page.terminal, true);
+  assert.equal(page.expectedTotal, 5);
+  assert.equal(page.records.length, page.expectedTotal);
+  assert.equal(assessQuality(page.records, [page], c.quality).status, "passed");
+  const [first, second] = page.records;
+  assert.equal(first.title, second.title);
+  assert.notEqual(first.sourceRecordId, second.sourceRecordId);
+  assert.deepEqual([first.startDate, second.startDate], ["2026-12-05", "2026-12-06"]);
+  for (const event of page.records) {
+    assert.equal(new URL(event.url).origin, new URL(c.url).origin);
+    assert.equal(event.timeZone, "America/New_York");
+    assert.equal(event.location.locality, "Boston");
+    assert.equal(event.marketCity, "Boston");
+  }
 });

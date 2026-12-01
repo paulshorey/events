@@ -179,26 +179,35 @@ function addDays(date, days) {
   return d.toISOString().slice(0, 10);
 }
 export function parseIcs(body, url, config) {
-  if (!/^BEGIN:VCALENDAR/m.test(body) || !/^END:VCALENDAR\s*$/m.test(body))
-    throw contractChanged("iCalendar feed envelope missing or truncated");
-  const begins = (body.match(/^BEGIN:VEVENT\r?$/gm) ?? []).length,
-    ends = (body.match(/^END:VEVENT\r?$/gm) ?? []).length;
-  if (begins !== ends)
-    throw contractChanged(
-      `iCalendar feed has ${begins} VEVENT starts and ${ends} ends`,
-    );
-  const events = [];
+  const events = [], components = [];
   let current = null;
+  let calendars = 0;
   for (const line of unfold(body)) {
-    if (line === "BEGIN:VEVENT") current = [];
-    else if (line === "END:VEVENT") {
-      if (current) events.push(current);
-      current = null;
-    } else if (current) {
-      const p = parseLine(line);
-      if (p) current.push(p);
+    const boundary = /^(BEGIN|END):([A-Z0-9-]+)$/i.exec(line);
+    if (boundary) {
+      const component = boundary[2].toUpperCase();
+      if (boundary[1].toUpperCase() === "BEGIN") {
+        if ((component === "VCALENDAR") !== (components.length === 0) ||
+            (component === "VEVENT" && components.length !== 1))
+          throw contractChanged("iCalendar feed has an unexpected component boundary");
+        components.push(component);
+        if (component === "VEVENT") current = [];
+      } else {
+        if (components.pop() !== component)
+          throw contractChanged("iCalendar feed has an unexpected component boundary");
+        if (component === "VCALENDAR") calendars++;
+        if (component === "VEVENT") {
+          events.push(current);
+          current = null;
+        }
+      }
+    } else if (current && components.at(-1) === "VEVENT") {
+      const property = parseLine(line);
+      if (property) current.push(property);
     }
   }
+  if (!calendars || components.length)
+    throw contractChanged("iCalendar feed envelope missing or truncated");
   const records = [],
     issues = [];
   const excluded = { past: 0 };
@@ -208,17 +217,19 @@ export function parseIcs(body, url, config) {
   const seen = new Set();
   const get = (props, name) => props.find((p) => p.name === name);
   for (const props of events) {
-    const uid = get(props, "UID")?.value,
+    const uid = get(props, "UID")?.value.trim(),
       summary = get(props, "SUMMARY")?.value,
       startProp = get(props, "DTSTART"),
-      endProp = get(props, "DTEND"),
-      zones = {};
+      endProp = get(props, "DTEND");
     const zoneOf = (tzid) => {
-      if (!tzid) return null;
-      if (WINDOWS_ZONES[tzid]) return WINDOWS_ZONES[tzid];
-      if (/^[A-Za-z_]+\/[A-Za-z_]+/.test(tzid)) return tzid;
-      zones.unknown = tzid;
-      return null;
+      if (tzid && Object.hasOwn(WINDOWS_ZONES, tzid)) return WINDOWS_ZONES[tzid];
+      if (!/^[A-Za-z_]+\/[A-Za-z_]+/.test(tzid ?? "")) return null;
+      try {
+        new Intl.DateTimeFormat("en", { timeZone: tzid });
+        return tzid;
+      } catch {
+        return null;
+      }
     };
     // A past master can still generate future dates. Check recurrence before
     // applying the cutoff, including detached exceptions and date sets.
@@ -226,9 +237,19 @@ export function parseIcs(body, url, config) {
       issues.push({ code: "recurrence_rule_not_expanded", uid: sha(uid) });
       continue;
     }
+    if (uid) {
+      if (seen.has(uid)) {
+        issues.push({ code: "duplicate_calendar_identity", uid: sha(uid) });
+        continue;
+      }
+      seen.add(uid);
+    }
     const start = icsTime(startProp, zoneOf),
       end = icsTime(endProp, zoneOf);
-    const allDay = Boolean(start?.date && !start.local);
+    const allDay = Boolean(start?.date && !start.local && !start.instant);
+    const mixedBoundaryTypes = start && end &&
+      allDay !== Boolean(end.date && !end.local && !end.instant);
+    const duration = get(props, "DURATION");
     let endDate = null,
       endLocal = null;
     if (end?.date) {
@@ -239,35 +260,33 @@ export function parseIcs(body, url, config) {
         endLocal = end.local ?? null;
       }
     }
-    if (start?.instant || end?.instant || (start?.local && !start.zone) ||
-        (end?.local && (!end.zone || start?.zone !== end.zone)) || zones.unknown) {
-      unmapped++;
-      continue;
-    }
-    if ((endProp && !end) || (start && end && Boolean(start.local) !== Boolean(end.local)) ||
-        (start && endDate && endDate < start.date) || get(props, "DURATION")) {
-      rejected++;
-      continue;
-    }
-    // Events that ended before the as-of date are not upcoming observations.
-    const cutoff = config.asOf;
-    if (start?.date && cutoff && (endDate ?? start.date) < cutoff) {
+    const unknownClock = start?.instant || end?.instant ||
+      (start?.local && !start.zone) || (end?.local && (!end.zone || start?.zone !== end.zone));
+    // Leave one day for dates near the cutoff when the clock cannot be mapped.
+    // An unparsed explicit end or duration cannot establish that a listing is past.
+    const cutoff = config.asOf && unknownClock ? addDays(config.asOf, -1) : config.asOf;
+    if (start?.date && cutoff && start.date < cutoff && (!endProp || end) &&
+        (!endDate || endDate < cutoff) && !duration && !mixedBoundaryTypes) {
       excluded.past++;
       continue;
     }
-    if (!uid || !summary || !start) {
+    if (unknownClock) {
+      unmapped++;
+      continue;
+    }
+    if (!uid || !summary || !start || (endProp && !end) || mixedBoundaryTypes ||
+        (endDate && endDate < start.date) || (endProp && duration)) {
       rejected++;
-      examples.push({title: summary?.slice(0, 60), dtstart: startProp?.value});
+      examples.push({ title: summary?.slice(0, 60), dtstart: startProp?.value, dtend: endProp?.value });
+      continue;
+    }
+    if (duration) {
+      issues.push({ code: "calendar_duration_not_expanded", uid: sha(uid) });
       continue;
     }
     const allDayFlag = get(props, "X-MICROSOFT-CDO-ALLDAYEVENT")?.value;
 
     const key = `${uid}|${startProp.value}`;
-    if (seen.has(key)) {
-      issues.push({code: "duplicate_calendar_identity", uid: sha(uid)});
-      continue;
-    }
-    seen.add(key);
     const locationRaw = get(props, "LOCATION")?.value;
     const loc = locationRaw ? unescapeText(locationRaw) : "";
     const withoutMap = loc.replace(/\s+-{1,2}\s+https?:\/\/\S+\s*$/, "").trim();

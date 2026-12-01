@@ -154,7 +154,7 @@ export function parseApi(body, url, config, task, totals) {
       code: "contract_changed",
     });
   }
-  const parsed = parseTribePage(data),
+  const parsed = parseTribePage(data, url),
     page = Number(new URL(url).searchParams.get("page") ?? 1),
     nextRequests = [];
   if (page < parsed.totalPages) {
@@ -190,7 +190,7 @@ export function parseApi(body, url, config, task, totals) {
     rejected: 0,
     observedCount: parsed.records.length,
     scopeWarning:
-      "API start_date filter; ongoing events starting earlier are outside this declared query",
+      "This run covers the publisher's API response for the recorded start_date query",
   };
 }
 export function evaluate(journal, run, stopReason) {
