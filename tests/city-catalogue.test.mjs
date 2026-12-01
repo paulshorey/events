@@ -31,15 +31,16 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
     collection: `url-90${i}`,
   }));
   const place = { venue: "Test hall", streetAddress: "19 North Square" };
+  const sharedRateKey = "shared-rate-key.example.org";
+  await db.query("INSERT INTO sources (id) VALUES ($1)", [sharedRateKey]);
   for (const { publisher, collection } of events) {
-    await db.query("INSERT INTO sources (id) VALUES ($1)", [publisher]);
     await db.query(
       "INSERT INTO collections (id,source_id,url,latest_revision) VALUES ($1,$2,'https://example.org','test')",
-      [collection, publisher],
+      [collection, sharedRateKey],
     );
     await db.query(
       "INSERT INTO collection_revisions (collection_id,revision,config) VALUES ($1,'test',$2)",
-      [collection, { sourceKey: publisher }],
+      [collection, { sourceKey: publisher, rateKey: sharedRateKey }],
     );
     await db.query(
       "INSERT INTO catalogue_venue_aliases VALUES ($1,$2,$3,'paul-revere-house')",
@@ -62,7 +63,7 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
       [hash],
     );
   async function run(
-    { publisher, collection, revision = "test" },
+    { collection, revision = "test" },
     at,
     status,
     rows,
@@ -81,7 +82,7 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
         id,
         collection,
         revision,
-        publisher,
+        sharedRateKey,
         status,
         { ignoreRobots },
         { quality: { status: quality } },
@@ -282,13 +283,15 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
     );
   }
 
-  await db.query("INSERT INTO sources (id) VALUES ('renamed-museum')");
   await db.query(
     "INSERT INTO collection_revisions (collection_id,revision,config) VALUES ($1,'renamed',$2)",
-    [events[0].collection, { sourceKey: "renamed-museum" }],
+    [
+      events[0].collection,
+      { sourceKey: "renamed-museum", rateKey: sharedRateKey },
+    ],
   );
   const renamed = await run(
-    { ...events[0], publisher: "renamed-museum", revision: "renamed" },
+    { collection: events[0].collection, revision: "renamed" },
     "2026-12-03",
     "complete",
     [claim("m", "2026-12-03")],
@@ -298,13 +301,37 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
       r.claims.every((c) => c.collection !== events[0].collection),
     ),
   );
-  assert.equal(
+  assert.deepEqual(
     (
       await db.query(
-        "SELECT resolution FROM catalogue_claims WHERE run_id=$1",
+        "SELECT publisher,resolution FROM catalogue_claims WHERE run_id=$1",
         [renamed],
       )
-    ).rows[0].resolution,
-    "unresolved_locality",
+    ).rows,
+    [{ publisher: "renamed-museum", resolution: "unresolved_locality" }],
+  );
+
+  await db.query(
+    "INSERT INTO catalogue_venue_aliases VALUES ($1,$2,$3,'paul-revere-house')",
+    [events[0].collection, sharedRateKey, place],
+  );
+  await db.query(
+    "INSERT INTO collection_revisions (collection_id,revision,config) VALUES ($1,'legacy',$2)",
+    [events[0].collection, { rateKey: sharedRateKey }],
+  );
+  const legacy = await run(
+    { collection: events[0].collection, revision: "legacy" },
+    "2026-12-04",
+    "complete",
+    [claim("m", "2026-12-05")],
+  );
+  assert.deepEqual(
+    (
+      await db.query(
+        "SELECT publisher,resolution FROM catalogue_claims WHERE run_id=$1",
+        [legacy],
+      )
+    ).rows,
+    [{ publisher: null, resolution: "unresolved_publisher" }],
   );
 });

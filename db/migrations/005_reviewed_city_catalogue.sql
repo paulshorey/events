@@ -54,10 +54,11 @@ INSERT INTO catalogue_venue_aliases VALUES
 
 CREATE VIEW catalogue_claims AS
 WITH candidates AS (
-  SELECT r.collection_id,r.id,r.journal_updated_at,r.created_at,r.source_key AS publisher,
+  -- extraction_runs.source_key is the rate-limit key and may be shared.
+  SELECT r.collection_id,r.id,r.journal_updated_at,r.created_at,nullif(cr.config->>'sourceKey','') AS publisher,
          NOT EXISTS (SELECT 1 FROM run_pages p LEFT JOIN evidence_objects e ON e.content_hash=p.content_hash
                      WHERE p.run_id=r.id AND p.state='done' AND e.content_gzip IS NULL) AS has_captures
-  FROM extraction_runs r
+  FROM extraction_runs r JOIN collection_revisions cr ON (cr.collection_id,cr.revision)=(r.collection_id,r.config_revision)
   WHERE EXISTS (SELECT 1 FROM catalogue_venue_aliases a WHERE a.collection_id=r.collection_id)
     AND r.status='complete' AND r.result->'quality'->>'status'='passed' AND r.options->'ignoreRobots'='false'::jsonb
     AND EXISTS (SELECT 1 FROM import_receipts i WHERE i.run_id=r.id AND i.run_status='complete')
@@ -68,7 +69,7 @@ WITH candidates AS (
   -- Keep the previous evidenced snapshot while the latest delivery awaits
   -- capture backfill. A publisher revision must begin with its own evidence.
   SELECT DISTINCT ON (r.collection_id) r.*
-  FROM candidates r JOIN latest l USING (collection_id,publisher)
+  FROM candidates r JOIN latest l ON r.collection_id=l.collection_id AND r.publisher IS NOT DISTINCT FROM l.publisher
   WHERE r.has_captures
   ORDER BY r.collection_id,r.journal_updated_at DESC,r.created_at DESC,r.id DESC
 ), selected AS (
@@ -116,6 +117,7 @@ SELECT p.collection_id,p.publisher,p.id AS run_id,p.record_key,p.listing_key,p.p
             WHEN NOT p.has_captures THEN 'incomplete_snapshot'
             WHEN p.start_date IS NULL OR (p.end_date IS NULL AND p.payload->>'endDate' IS NOT NULL)
                  OR p.end_date<p.start_date THEN 'invalid_source_dates'
+            WHEN p.publisher IS NULL THEN 'unresolved_publisher'
             WHEN (p.collection_id,p.publisher)=('url-054','boston.gov')
                  AND upper(trim(p.payload->'location'->>'streetAddress'))='BY PHONE ONLY'
                  THEN 'remote_without_city_evidence'
