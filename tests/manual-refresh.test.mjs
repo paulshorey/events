@@ -135,6 +135,7 @@ test("preview dashboard keeps delivery progress when the local scheduler journal
     },
   );
   const journal = new DatabaseSync(join(pilot, "journal.sqlite"));
+  // The unrelated schema also makes the default overlay fail on newer SQLite.
   journal.exec("PRAGMA journal_mode=WAL; CREATE TABLE unrelated (id INTEGER)");
   journal.close();
 
