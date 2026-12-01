@@ -290,25 +290,65 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
       { sourceKey: "renamed-museum", rateKey: sharedRateKey },
     ],
   );
+  const renamedHash = "d".repeat(64);
+  await db.query("INSERT INTO evidence_objects (content_hash) VALUES ($1)", [
+    renamedHash,
+  ]);
   const renamed = await run(
     { collection: events[0].collection, revision: "renamed" },
     "2026-12-03",
     "complete",
     [claim("m", "2026-12-03")],
+    { captureHashes: [renamedHash] },
   );
   assert.ok(
     (await feed()).every((r) =>
       r.claims.every((c) => c.collection !== events[0].collection),
     ),
   );
-  assert.deepEqual(
+  const reviewRun = async (id) =>
     (
       await db.query(
         "SELECT publisher,resolution FROM catalogue_claims WHERE run_id=$1",
-        [renamed],
+        [id],
       )
-    ).rows,
-    [{ publisher: "renamed-museum", resolution: "unresolved_locality" }],
+    ).rows;
+  assert.deepEqual(await reviewRun(renamed), [
+    { publisher: "renamed-museum", resolution: "missing_capture" },
+  ]);
+  await db.query(
+    "UPDATE evidence_objects SET content_gzip='fixture' WHERE content_hash=$1",
+    [renamedHash],
+  );
+  assert.deepEqual(await reviewRun(renamed), [
+    { publisher: "renamed-museum", resolution: "unresolved_locality" },
+  ]);
+
+  const revertedHash = "e".repeat(64);
+  await db.query("INSERT INTO evidence_objects (content_hash) VALUES ($1)", [
+    revertedHash,
+  ]);
+  const reverted = await run(
+    events[0],
+    "2026-12-04",
+    "complete",
+    [claim("m", "2026-12-04")],
+    { captureHashes: [revertedHash] },
+  );
+  assert.deepEqual(await reviewRun(reverted), [
+    { publisher: "museum", resolution: "missing_capture" },
+  ]);
+  assert.ok(
+    (await feed()).every((r) =>
+      r.claims.every((c) => c.collection !== events[0].collection),
+    ),
+  );
+  await db.query(
+    "UPDATE evidence_objects SET content_gzip='fixture' WHERE content_hash=$1",
+    [revertedHash],
+  );
+  assert.ok(
+    (await feed()).some((r) => r.claims.some((c) => c.run === reverted)),
   );
 
   await db.query(
@@ -321,17 +361,11 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
   );
   const legacy = await run(
     { collection: events[0].collection, revision: "legacy" },
-    "2026-12-04",
+    "2026-12-05",
     "complete",
     [claim("m", "2026-12-05")],
   );
-  assert.deepEqual(
-    (
-      await db.query(
-        "SELECT publisher,resolution FROM catalogue_claims WHERE run_id=$1",
-        [legacy],
-      )
-    ).rows,
-    [{ publisher: null, resolution: "unresolved_publisher" }],
-  );
+  assert.deepEqual(await reviewRun(legacy), [
+    { publisher: null, resolution: "unresolved_publisher" },
+  ]);
 });

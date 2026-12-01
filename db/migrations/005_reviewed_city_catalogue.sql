@@ -71,6 +71,12 @@ WITH candidates AS (
   SELECT DISTINCT ON (r.collection_id) r.*
   FROM candidates r JOIN latest l ON r.collection_id=l.collection_id AND r.publisher IS NOT DISTINCT FROM l.publisher
   WHERE r.has_captures
+    AND NOT EXISTS (
+      SELECT 1 FROM candidates intervening
+      WHERE intervening.collection_id=r.collection_id
+        AND (intervening.journal_updated_at,intervening.created_at,intervening.id)>(r.journal_updated_at,r.created_at,r.id)
+        AND intervening.publisher IS DISTINCT FROM r.publisher
+    )
   ORDER BY r.collection_id,r.journal_updated_at DESC,r.created_at DESC,r.id DESC
 ), selected AS (
   SELECT * FROM verified
