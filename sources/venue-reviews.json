@@ -204,6 +204,111 @@
       "url": "https://www.semcoop.com/",
       "fetchedAt": "2026-12-02T03:12:58Z",
       "bytes": 243478
+    },
+    {
+      "hash": "9536d044cb7187d77962d063c76f3254a8af3841ea728aac8be6a56220ee6021",
+      "path": "venue-evidence/9536d044cb7187d77962d063c76f3254a8af3841ea728aac8be6a56220ee6021.gz",
+      "bytes": 4592,
+      "url": "https://media.mapme.com/map/055258dd-10ca-4753-8786-f5e1c8f87fc8/geoFeatures/52b82119-1adf-46aa-8b4e-c20de3f741af/geodata-1.json",
+      "fetchedAt": "2026-12-02T03:43:57Z"
+    },
+    {
+      "hash": "d3058a3865db2703346e1d98a307ea6dbe00cdc73d7c8d09ccdc0e80ef593145",
+      "path": "venue-evidence/d3058a3865db2703346e1d98a307ea6dbe00cdc73d7c8d09ccdc0e80ef593145.gz",
+      "bytes": 105507,
+      "url": "https://datascience.uchicago.edu/events/aly-azeem-khan-uchicago-schmidt-ai-in-science-speaker-series/",
+      "fetchedAt": "2026-12-02T03:43:30Z"
+    },
+    {
+      "hash": "54f3fd13149c444d40b3cc014d74106673aafe16b6b071a9ce0cfc608f9f9b1a",
+      "path": "venue-evidence/54f3fd13149c444d40b3cc014d74106673aafe16b6b071a9ce0cfc608f9f9b1a.gz",
+      "bytes": 69059,
+      "url": "https://cri.uchicago.edu/hpc-and-bioinformatics-updated-office-hours/",
+      "fetchedAt": "2026-12-02T03:43:22Z"
+    },
+    {
+      "hash": "9621eef9b389c3d24dd224982cd69bac5051f1a70e5bc7ed8baa36ae06b516b0",
+      "path": "venue-evidence/9621eef9b389c3d24dd224982cd69bac5051f1a70e5bc7ed8baa36ae06b516b0.gz",
+      "bytes": 87369,
+      "url": "https://cri.uchicago.edu/hpc/",
+      "fetchedAt": "2026-12-02T03:43:23Z"
+    },
+    {
+      "hash": "d91877100e5880d056b7753ab1bce22062bbc03ea00c36b91607470df7dce552",
+      "path": "venue-evidence/d91877100e5880d056b7753ab1bce22062bbc03ea00c36b91607470df7dce552.gz",
+      "bytes": 108323,
+      "url": "https://datascience.uchicago.edu/research/ai-science/partnerships/seminar-series/",
+      "fetchedAt": "2026-12-02T03:43:26Z"
+    },
+    {
+      "hash": "7d5461dd2c8d3c1c6760bc95c4e7c0103fdf0ea76c9992721d25336da177e430",
+      "path": "venue-evidence/7d5461dd2c8d3c1c6760bc95c4e7c0103fdf0ea76c9992721d25336da177e430.gz",
+      "bytes": 104680,
+      "url": "https://datascience.uchicago.edu/events/freddy-bunbury-uchicago-schmidt-ai-in-science-speaker-series/",
+      "fetchedAt": "2026-12-02T03:43:31Z"
+    },
+    {
+      "hash": "7133df94e143d7a9db928c0d09d7a0b559002c3820bbdce8a6c4e3f0e522b6df",
+      "path": "venue-evidence/7133df94e143d7a9db928c0d09d7a0b559002c3820bbdce8a6c4e3f0e522b6df.gz",
+      "bytes": 46761,
+      "url": "https://voices.uchicago.edu/mindandbiology/mike-mccarthy/",
+      "fetchedAt": "2026-12-02T03:43:38Z"
+    },
+    {
+      "hash": "74120e4a272dbbd67aa04c7765ddbd38cea98082c7b5a1c77ac23741875cacc4",
+      "path": "venue-evidence/74120e4a272dbbd67aa04c7765ddbd38cea98082c7b5a1c77ac23741875cacc4.gz",
+      "bytes": 4903,
+      "url": "https://media.mapme.com/map/055258dd-10ca-4753-8786-f5e1c8f87fc8/geoFeatures/c30ffef2-57ab-46c4-bd72-9b03087f661b/geodata-1.json",
+      "fetchedAt": "2026-12-02T03:43:58Z"
+    },
+    {
+      "hash": "ac4a0181350ca42fcbcd24d9e24a19d2efe0df6f383adade1e332d0a411a35c5",
+      "path": "venue-evidence/ac4a0181350ca42fcbcd24d9e24a19d2efe0df6f383adade1e332d0a411a35c5.gz",
+      "bytes": 105562,
+      "url": "https://datascience.uchicago.edu/events/jay-wadekar-ut-austin-schmidt-ai-in-science-speaker-series/",
+      "fetchedAt": "2026-12-02T03:43:29Z"
+    },
+    {
+      "hash": "443401952a01761d29154ee1701e23702ef5197fa4322b4c69a58e7a7257c8aa",
+      "path": "venue-evidence/443401952a01761d29154ee1701e23702ef5197fa4322b4c69a58e7a7257c8aa.gz",
+      "bytes": 113522,
+      "url": "https://publicart.uchicago.edu/temporary-projects-commissions/nuclear-reactions/",
+      "fetchedAt": "2026-12-02T03:44:51Z"
+    },
+    {
+      "hash": "ae651e9e4c13b74f95836551474569624aa3f5dda5f528cba6fc339ef93a14e6",
+      "path": "venue-evidence/ae651e9e4c13b74f95836551474569624aa3f5dda5f528cba6fc339ef93a14e6.gz",
+      "bytes": 12122,
+      "url": "https://chicagostudies.uchicago.edu/research/colloquium",
+      "fetchedAt": "2026-12-02T03:43:36Z"
+    },
+    {
+      "hash": "b1a23c720711b571ae89431791e6fa3feeaa51392b561cdb36ef77b1fb69e0b9",
+      "path": "venue-evidence/b1a23c720711b571ae89431791e6fa3feeaa51392b561cdb36ef77b1fb69e0b9.gz",
+      "bytes": 48490,
+      "url": "https://ssrc.ssd.uchicago.edu/about/reserving-space-at-1155",
+      "fetchedAt": "2026-12-02T03:43:33Z"
+    },
+    {
+      "hash": "dd11b84ce3ff64a0d8e5af29fd99760da68372a480d3017ecf666e2def8a9257",
+      "path": "venue-evidence/dd11b84ce3ff64a0d8e5af29fd99760da68372a480d3017ecf666e2def8a9257.gz",
+      "bytes": 104606,
+      "url": "https://datascience.uchicago.edu/events/suri-vaikuntanathan-schmidt-ai-in-science-speaker-series/",
+      "fetchedAt": "2026-12-02T03:43:27Z"
+    },
+    {
+      "hash": "d9dd1fe87da63009ff3ca42ebded0f9cdfa5768d88f9a294bda36d7710c231de",
+      "path": "venue-evidence/d9dd1fe87da63009ff3ca42ebded0f9cdfa5768d88f9a294bda36d7710c231de.gz",
+      "bytes": 113238,
+      "url": "https://cegu.uchicago.edu/research/exhibitions/land-testifies/",
+      "fetchedAt": "2026-12-02T03:44:53Z"
+    },
+    {
+      "hash": "21179c39b119ac690d3433df68c7765e6283f6cec3fe01ba8fa72100e4ec4541",
+      "path": "venue-evidence/21179c39b119ac690d3433df68c7765e6283f6cec3fe01ba8fa72100e4ec4541.gz",
+      "bytes": 4901,
+      "url": "https://media.mapme.com/map/055258dd-10ca-4753-8786-f5e1c8f87fc8/geoFeatures/3c09aca2-0173-462a-9afd-496dd88990fb/geodata-1.json",
+      "fetchedAt": "2026-12-02T03:43:56Z"
     }
   ],
   "venues": [
@@ -720,6 +825,136 @@
       "referenceUrl": "https://ritchiecenter.du.edu/sports/2020/5/5/parking-directions",
       "evidenceHash": "bd062f86c7c4ea298a7bce2a22d6f1399b8e681190c86b3d6cf09aae36c36ab3",
       "verifiedAt": "2026-12-02T03:07:34Z"
+    },
+    {
+      "id": "uchicago-peck-pavilion",
+      "cityId": "chicago-il-us",
+      "name": "Peck Pavilion",
+      "streetAddress": "",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "addressNote": "The calendar and CRI contact address give 950 E. 59th Street. The HPC office-hours directions give 920 E. 59th Street. Both identify Peck Pavilion, Suite N161. The visitor street number and entrance are unverified.",
+      "directorySectionId": "e9fb01ff-9ccb-49e3-8987-843823eeb3f3",
+      "pointReview": {
+        "decision": "unverified",
+        "basis": "The directory section center is outside its associated building footprint. No building or entrance point approved.",
+        "evidenceHash": "21179c39b119ac690d3433df68c7765e6283f6cec3fe01ba8fa72100e4ec4541",
+        "referenceUrl": "https://media.mapme.com/map/055258dd-10ca-4753-8786-f5e1c8f87fc8/geoFeatures/3c09aca2-0173-462a-9afd-496dd88990fb/geodata-1.json"
+      }
+    },
+    {
+      "id": "uchicago-peck-n161",
+      "cityId": "chicago-il-us",
+      "name": "Peck Pavilion, Suite N161",
+      "streetAddress": "",
+      "type": "suite",
+      "referenceUrl": "https://cri.uchicago.edu/hpc-and-bioinformatics-updated-office-hours/",
+      "evidenceHash": "54f3fd13149c444d40b3cc014d74106673aafe16b6b071a9ce0cfc608f9f9b1a",
+      "verifiedAt": "2026-12-02T03:43:22Z",
+      "parentId": "uchicago-peck-pavilion",
+      "addressNote": "The calendar and CRI contact address give 950 E. 59th Street. The HPC office-hours directions give 920 E. 59th Street. Both identify Peck Pavilion, Suite N161. The visitor street number and entrance are unverified."
+    },
+    {
+      "id": "uchicago-logan-801",
+      "cityId": "chicago-il-us",
+      "name": "Logan Center, Room 801",
+      "streetAddress": "915 East 60th Street",
+      "type": "room",
+      "referenceUrl": "https://publicart.uchicago.edu/temporary-projects-commissions/nuclear-reactions/",
+      "evidenceHash": "443401952a01761d29154ee1701e23702ef5197fa4322b4c69a58e7a7257c8aa",
+      "verifiedAt": "2026-12-02T03:44:51Z",
+      "parentId": "uchicago-logan-center"
+    },
+    {
+      "id": "uchicago-suzuki-center",
+      "cityId": "chicago-il-us",
+      "name": "Lorraine and Yuji Suzuki Center",
+      "streetAddress": "5460 South University Avenue",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "fb8cc803-ccbb-4984-9c9e-f4b4ac5b02b4"
+    },
+    {
+      "id": "uchicago-faraco-commons",
+      "cityId": "chicago-il-us",
+      "name": "Faraco Family Commons, Room 105",
+      "streetAddress": "5460 South University Avenue",
+      "type": "room",
+      "referenceUrl": "https://datascience.uchicago.edu/events/suri-vaikuntanathan-schmidt-ai-in-science-speaker-series/",
+      "evidenceHash": "dd11b84ce3ff64a0d8e5af29fd99760da68372a480d3017ecf666e2def8a9257",
+      "verifiedAt": "2026-12-02T03:43:27Z",
+      "parentId": "uchicago-suzuki-center"
+    },
+    {
+      "id": "uchicago-1155-east-60th",
+      "cityId": "chicago-il-us",
+      "name": "1155 East 60th Street",
+      "streetAddress": "1155 East 60th Street",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "51923fed-f535-4fec-ac38-2dfe14a91f95",
+      "latitude": 41.785602,
+      "longitude": -87.5971239,
+      "precision": "building",
+      "pointReferenceUrl": "https://media.mapme.com/map/055258dd-10ca-4753-8786-f5e1c8f87fc8/geoFeatures/52b82119-1adf-46aa-8b4e-c20de3f741af/geodata-1.json",
+      "pointEvidenceHash": "9536d044cb7187d77962d063c76f3254a8af3841ea728aac8be6a56220ee6021",
+      "footprintId": "52b82119-1adf-46aa-8b4e-c20de3f741af"
+    },
+    {
+      "id": "uchicago-1155-room-344",
+      "cityId": "chicago-il-us",
+      "name": "Social Sciences Research Center, Room 344",
+      "streetAddress": "1155 East 60th Street",
+      "type": "room",
+      "referenceUrl": "https://ssrc.ssd.uchicago.edu/about/reserving-space-at-1155",
+      "evidenceHash": "b1a23c720711b571ae89431791e6fa3feeaa51392b561cdb36ef77b1fb69e0b9",
+      "verifiedAt": "2026-12-02T03:43:33Z",
+      "parentId": "uchicago-1155-east-60th"
+    },
+    {
+      "id": "uchicago-1155-urban-lounge",
+      "cityId": "chicago-il-us",
+      "name": "Urban Lounge, First Floor",
+      "streetAddress": "1155 East 60th Street",
+      "type": "lounge",
+      "referenceUrl": "https://cegu.uchicago.edu/research/exhibitions/land-testifies/",
+      "evidenceHash": "d9dd1fe87da63009ff3ca42ebded0f9cdfa5768d88f9a294bda36d7710c231de",
+      "verifiedAt": "2026-12-02T03:44:53Z",
+      "parentId": "uchicago-1155-east-60th"
+    },
+    {
+      "id": "uchicago-1155-room-101",
+      "cityId": "chicago-il-us",
+      "name": "1155 East 60th Street, Room 101",
+      "streetAddress": "1155 East 60th Street",
+      "type": "room",
+      "referenceUrl": "https://chicagostudies.uchicago.edu/research/colloquium",
+      "evidenceHash": "ae651e9e4c13b74f95836551474569624aa3f5dda5f528cba6fc339ef93a14e6",
+      "verifiedAt": "2026-12-02T03:43:36Z",
+      "parentId": "uchicago-1155-east-60th"
+    },
+    {
+      "id": "uchicago-biopsych-research",
+      "cityId": "chicago-il-us",
+      "name": "Biopsychological Research Building",
+      "streetAddress": "940 East 57th Street",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "1241588c-60e0-4f4f-84a6-45734303d518",
+      "latitude": 41.7915946,
+      "longitude": -87.6022845,
+      "precision": "building",
+      "pointReferenceUrl": "https://media.mapme.com/map/055258dd-10ca-4753-8786-f5e1c8f87fc8/geoFeatures/c30ffef2-57ab-46c4-bd72-9b03087f661b/geodata-1.json",
+      "pointEvidenceHash": "74120e4a272dbbd67aa04c7765ddbd38cea98082c7b5a1c77ac23741875cacc4",
+      "footprintId": "c30ffef2-57ab-46c4-bd72-9b03087f661b"
     }
   ],
   "mappings": [
@@ -1544,11 +1779,11 @@
       "namespace": "livewhale:events.uchicago.edu",
       "nativeId": "1258",
       "label": "950 E. 59th Street Chicago, IL 60637",
-      "decision": "ambiguous",
+      "decision": "accepted",
       "affected": 21,
-      "basis": "950 East 59th Street is shared by Armour Clinical Research Building, Albert Merritt Billings Hospital and Wyler Children’s Hospital in the official directory.",
-      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
-      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "basis": "The secondary calendar wording names Peck Pavilion and N-161. CRI independently places its HPC office hours in this suite. The 950/920 street-number discrepancy remains open. A street label alone is insufficient.",
+      "evidenceHash": "54f3fd13149c444d40b3cc014d74106673aafe16b6b071a9ce0cfc608f9f9b1a",
+      "referenceUrl": "https://cri.uchicago.edu/hpc-and-bioinformatics-updated-office-hours/",
       "sourceAddresses": [
         "Medical Campus, Peck Pavilion, Room N-161"
       ],
@@ -1563,6 +1798,12 @@
         "pageId": 24,
         "index": 13,
         "captureHash": "3c78a49480044dfd6a89136aea3bc5bd88b60f57b2204f0882af7b6788cd5764"
+      },
+      "venueId": "uchicago-peck-n161",
+      "matchContext": {},
+      "addressConflictReference": {
+        "referenceUrl": "https://cri.uchicago.edu/hpc/",
+        "evidenceHash": "9621eef9b389c3d24dd224982cd69bac5051f1a70e5bc7ed8baa36ae06b516b0"
       }
     },
     {
@@ -1571,11 +1812,11 @@
       "namespace": "livewhale:events.uchicago.edu",
       "nativeId": "1314",
       "label": "5460 S University Ave, Chicago, IL 60615",
-      "decision": "ambiguous",
+      "decision": "accepted",
       "affected": 2,
-      "basis": "Street-only publisher label. Several native IDs or facilities share this address; reviewed room or venue identity is missing.",
-      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
-      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "basis": "DSI names Faraco Family Commons 105 for this speaker series. Match only the dated publisher records whose presenter and meeting room were corroborated on the organizer’s individual event page.",
+      "evidenceHash": "d91877100e5880d056b7753ab1bce22062bbc03ea00c36b91607470df7dce552",
+      "referenceUrl": "https://datascience.uchicago.edu/research/ai-science/partnerships/seminar-series/",
       "sourceAddresses": [
         "5460 S University Ave, Chicago, IL 60615"
       ],
@@ -1590,6 +1831,27 @@
         "pageId": 19,
         "index": 70,
         "captureHash": "7b6a24846282f4b57b1f0382238814040c0e25fa80921f18f957d4d441dced71"
+      },
+      "venueId": "uchicago-faraco-commons",
+      "matchContext": {
+        "occurrences": [
+          {
+            "listingKey": "285513|2027-01-19T16:00:00-06:00",
+            "recordKey": "285513|2027-01-19T16:00:00-06:00",
+            "title": "Jay Wadekar (UT Austin): Schmidt AI in Science Speaker Series",
+            "url": "https://events.uchicago.edu/event/285513-jay-wadekar-ut-austin-schmidt-ai-in-science",
+            "referenceUrl": "https://datascience.uchicago.edu/events/jay-wadekar-ut-austin-schmidt-ai-in-science-speaker-series/",
+            "evidenceHash": "ac4a0181350ca42fcbcd24d9e24a19d2efe0df6f383adade1e332d0a411a35c5"
+          },
+          {
+            "listingKey": "285515|2027-01-12T16:00:00-06:00",
+            "recordKey": "285515|2027-01-12T16:00:00-06:00",
+            "title": "Suri Vaikuntanathan (UChicago): Schmidt AI in Science Speaker Series",
+            "url": "https://events.uchicago.edu/event/285515-suri-vaikuntanathan-uchicago-schmidt-ai-in-science-sp",
+            "referenceUrl": "https://datascience.uchicago.edu/events/suri-vaikuntanathan-schmidt-ai-in-science-speaker-series/",
+            "evidenceHash": "dd11b84ce3ff64a0d8e5af29fd99760da68372a480d3017ecf666e2def8a9257"
+          }
+        ]
       }
     },
     {
@@ -1598,11 +1860,11 @@
       "namespace": "livewhale:events.uchicago.edu",
       "nativeId": "1387",
       "label": "5460 S University Ave, Chicago, IL 60615",
-      "decision": "ambiguous",
+      "decision": "accepted",
       "affected": 1,
-      "basis": "Street-only publisher label. Several native IDs or facilities share this address; reviewed room or venue identity is missing.",
-      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
-      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "basis": "DSI names Faraco Family Commons 105 for this speaker series. Match only the dated publisher records whose presenter and meeting room were corroborated on the organizer’s individual event page.",
+      "evidenceHash": "d91877100e5880d056b7753ab1bce22062bbc03ea00c36b91607470df7dce552",
+      "referenceUrl": "https://datascience.uchicago.edu/research/ai-science/partnerships/seminar-series/",
       "sourceAddresses": [
         "5460 S University Ave, Chicago, IL 60615"
       ],
@@ -1617,6 +1879,19 @@
         "pageId": 19,
         "index": 71,
         "captureHash": "7b6a24846282f4b57b1f0382238814040c0e25fa80921f18f957d4d441dced71"
+      },
+      "venueId": "uchicago-faraco-commons",
+      "matchContext": {
+        "occurrences": [
+          {
+            "listingKey": "285517|2027-01-12T16:00:00-06:00",
+            "recordKey": "285517|2027-01-12T16:00:00-06:00",
+            "title": "Suri Vaikuntanathan (UChicago): Schmidt AI in Science Speaker Series",
+            "url": "https://events.uchicago.edu/event/285517-suri-vaikuntanathan-uchicago-schmidt-ai-in-science",
+            "referenceUrl": "https://datascience.uchicago.edu/events/suri-vaikuntanathan-schmidt-ai-in-science-speaker-series/",
+            "evidenceHash": "dd11b84ce3ff64a0d8e5af29fd99760da68372a480d3017ecf666e2def8a9257"
+          }
+        ]
       }
     },
     {
@@ -1625,11 +1900,11 @@
       "namespace": "livewhale:events.uchicago.edu",
       "nativeId": "1386",
       "label": "5460 S University Ave, Chicago, IL 60615",
-      "decision": "ambiguous",
+      "decision": "accepted",
       "affected": 1,
-      "basis": "Street-only publisher label. Several native IDs or facilities share this address; reviewed room or venue identity is missing.",
-      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
-      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "basis": "DSI names Faraco Family Commons 105 for this speaker series. Match only the dated publisher records whose presenter and meeting room were corroborated on the organizer’s individual event page.",
+      "evidenceHash": "d91877100e5880d056b7753ab1bce22062bbc03ea00c36b91607470df7dce552",
+      "referenceUrl": "https://datascience.uchicago.edu/research/ai-science/partnerships/seminar-series/",
       "sourceAddresses": [
         "5460 S University Ave, Chicago, IL 60615"
       ],
@@ -1644,6 +1919,19 @@
         "pageId": 20,
         "index": 44,
         "captureHash": "078cb87d73a0052881437a33db69b40c41cad1b924e3663caee2ecede67b6799"
+      },
+      "venueId": "uchicago-faraco-commons",
+      "matchContext": {
+        "occurrences": [
+          {
+            "listingKey": "285516|2027-01-19T16:00:00-06:00",
+            "recordKey": "285516|2027-01-19T16:00:00-06:00",
+            "title": "Jay Wadekar (UT Austin): Schmidt AI in Science Speaker Series",
+            "url": "https://events.uchicago.edu/event/285516-jay-wadekar-ut-austin-schmidt-ai-in-science",
+            "referenceUrl": "https://datascience.uchicago.edu/events/jay-wadekar-ut-austin-schmidt-ai-in-science-speaker-series/",
+            "evidenceHash": "ac4a0181350ca42fcbcd24d9e24a19d2efe0df6f383adade1e332d0a411a35c5"
+          }
+        ]
       }
     },
     {
@@ -1652,11 +1940,11 @@
       "namespace": "livewhale:events.uchicago.edu",
       "nativeId": "1335",
       "label": "5460 S University Ave, Chicago, IL 60615",
-      "decision": "ambiguous",
+      "decision": "accepted",
       "affected": 1,
-      "basis": "Street-only publisher label. Several native IDs or facilities share this address; reviewed room or venue identity is missing.",
-      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
-      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "basis": "The secondary source location explicitly names Faraco Family Commons. The organizer identifies Room 105 for the same February 2 talk.",
+      "evidenceHash": "7d5461dd2c8d3c1c6760bc95c4e7c0103fdf0ea76c9992721d25336da177e430",
+      "referenceUrl": "https://datascience.uchicago.edu/events/freddy-bunbury-uchicago-schmidt-ai-in-science-speaker-series/",
       "sourceAddresses": [
         "Data Science Institute, Faraco Family Commons"
       ],
@@ -1671,6 +1959,19 @@
         "pageId": 21,
         "index": 65,
         "captureHash": "e656af15e85b39f82730feb7b55df399776a5b7841ea7965d6e62ee360c0634e"
+      },
+      "venueId": "uchicago-faraco-commons",
+      "matchContext": {
+        "occurrences": [
+          {
+            "listingKey": "277888|2027-02-02T16:00:00-06:00",
+            "recordKey": "277888|2027-02-02T16:00:00-06:00",
+            "title": "Freddy Bunbury (UChicago): Schmidt AI in Science Speaker Series",
+            "url": "https://datascience.uchicago.edu/events/freddy-bunbury-uchicago-schmidt-ai-in-science-speaker-series/",
+            "referenceUrl": "https://datascience.uchicago.edu/events/freddy-bunbury-uchicago-schmidt-ai-in-science-speaker-series/",
+            "evidenceHash": "7d5461dd2c8d3c1c6760bc95c4e7c0103fdf0ea76c9992721d25336da177e430"
+          }
+        ]
       }
     },
     {
@@ -1679,11 +1980,11 @@
       "namespace": "livewhale:events.uchicago.edu",
       "nativeId": "1318",
       "label": "915 E 60th Street Chicago, IL 60637",
-      "decision": "ambiguous",
+      "decision": "accepted",
       "affected": 3,
-      "basis": "Street-only publisher label. Several native IDs or facilities share this address; reviewed room or venue identity is missing.",
-      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
-      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "basis": "The secondary location names Logan Center, Room 801. The university public art program independently identifies that room at 915 East 60th. Kiln House shares the address.",
+      "evidenceHash": "443401952a01761d29154ee1701e23702ef5197fa4322b4c69a58e7a7257c8aa",
+      "referenceUrl": "https://publicart.uchicago.edu/temporary-projects-commissions/nuclear-reactions/",
       "sourceAddresses": [
         "Logan Center for the Arts, Room 801"
       ],
@@ -1698,7 +1999,9 @@
         "pageId": 22,
         "index": 68,
         "captureHash": "7aaea7bcb6ad4b1317e6777e40561f8b793a59bc1068159ade331e7284bac608"
-      }
+      },
+      "venueId": "uchicago-logan-801",
+      "matchContext": {}
     },
     {
       "collectionId": "url-096",
@@ -1866,11 +2169,11 @@
       "namespace": "livewhale:events.uchicago.edu",
       "nativeId": "1056",
       "label": "Data Science Institute",
-      "decision": "ambiguous",
+      "decision": "accepted",
       "affected": 1,
-      "basis": "The Data Science Institute is an organization. Two source IDs share its name and point; the Faraco Family Commons is a distinct subspace. A verified building and room reference is needed.",
-      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
-      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "basis": "DSI names Faraco Family Commons 105 for this speaker series. Match only the dated publisher records whose presenter and meeting room were corroborated on the organizer’s individual event page.",
+      "evidenceHash": "d91877100e5880d056b7753ab1bce22062bbc03ea00c36b91607470df7dce552",
+      "referenceUrl": "https://datascience.uchicago.edu/research/ai-science/partnerships/seminar-series/",
       "sourceAddresses": [
         "Data Science Institute"
       ],
@@ -1885,6 +2188,19 @@
         "pageId": 21,
         "index": 4,
         "captureHash": "e656af15e85b39f82730feb7b55df399776a5b7841ea7965d6e62ee360c0634e"
+      },
+      "venueId": "uchicago-faraco-commons",
+      "matchContext": {
+        "occurrences": [
+          {
+            "listingKey": "279629|2027-01-26T16:00:00-06:00",
+            "recordKey": "279629|2027-01-26T16:00:00-06:00",
+            "title": "Aly Azeem Khan (UChicago): Schmidt AI in Science Speaker Series",
+            "url": "https://datascience.uchicago.edu/events/aly-azeem-khan-uchicago-schmidt-ai-in-science-speaker-series/",
+            "referenceUrl": "https://datascience.uchicago.edu/events/aly-azeem-khan-uchicago-schmidt-ai-in-science-speaker-series/",
+            "evidenceHash": "d3058a3865db2703346e1d98a307ea6dbe00cdc73d7c8d09ccdc0e80ef593145"
+          }
+        ]
       }
     },
     {
@@ -1893,11 +2209,11 @@
       "namespace": "livewhale:events.uchicago.edu",
       "nativeId": "1342",
       "label": "Data Science Institute",
-      "decision": "ambiguous",
+      "decision": "accepted",
       "affected": 1,
-      "basis": "The Data Science Institute is an organization. Two source IDs share its name and point; the Faraco Family Commons is a distinct subspace. A verified building and room reference is needed.",
-      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
-      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "basis": "DSI names Faraco Family Commons 105 for this speaker series. Match only the dated publisher records whose presenter and meeting room were corroborated on the organizer’s individual event page.",
+      "evidenceHash": "d91877100e5880d056b7753ab1bce22062bbc03ea00c36b91607470df7dce552",
+      "referenceUrl": "https://datascience.uchicago.edu/research/ai-science/partnerships/seminar-series/",
       "sourceAddresses": [
         "Data Science Institute"
       ],
@@ -1912,6 +2228,19 @@
         "pageId": 21,
         "index": 5,
         "captureHash": "e656af15e85b39f82730feb7b55df399776a5b7841ea7965d6e62ee360c0634e"
+      },
+      "venueId": "uchicago-faraco-commons",
+      "matchContext": {
+        "occurrences": [
+          {
+            "listingKey": "279632|2027-01-26T16:00:00-06:00",
+            "recordKey": "279632|2027-01-26T16:00:00-06:00",
+            "title": "Aly Azeem Khan (UChicago): Schmidt AI in Science Speaker Series",
+            "url": "https://events.uchicago.edu/event/279632-aly-azeem-khan-uchicago-schmidt-ai-in-science",
+            "referenceUrl": "https://datascience.uchicago.edu/events/aly-azeem-khan-uchicago-schmidt-ai-in-science-speaker-series/",
+            "evidenceHash": "d3058a3865db2703346e1d98a307ea6dbe00cdc73d7c8d09ccdc0e80ef593145"
+          }
+        ]
       }
     },
     {
@@ -1920,11 +2249,11 @@
       "namespace": "livewhale:events.uchicago.edu",
       "nativeId": "1337",
       "label": "Data Science Institute, Faraco Family Commons",
-      "decision": "ambiguous",
+      "decision": "accepted",
       "affected": 1,
-      "basis": "The Data Science Institute is an organization. Two source IDs share its name and point; the Faraco Family Commons is a distinct subspace. A verified building and room reference is needed.",
-      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
-      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "basis": "The secondary source location explicitly names Faraco Family Commons. The organizer identifies Room 105 for the same February 2 talk.",
+      "evidenceHash": "7d5461dd2c8d3c1c6760bc95c4e7c0103fdf0ea76c9992721d25336da177e430",
+      "referenceUrl": "https://datascience.uchicago.edu/events/freddy-bunbury-uchicago-schmidt-ai-in-science-speaker-series/",
       "sourceAddresses": [
         "Data Science Institute, Faraco Family Commons"
       ],
@@ -1939,6 +2268,19 @@
         "pageId": 21,
         "index": 66,
         "captureHash": "e656af15e85b39f82730feb7b55df399776a5b7841ea7965d6e62ee360c0634e"
+      },
+      "venueId": "uchicago-faraco-commons",
+      "matchContext": {
+        "occurrences": [
+          {
+            "listingKey": "277898|2027-02-02T16:00:00-06:00",
+            "recordKey": "277898|2027-02-02T16:00:00-06:00",
+            "title": "Freddy Bunbury (UChicago): Schmidt AI in Science Speaker Series",
+            "url": "https://events.uchicago.edu/event/277898-freddy-bunbury-uchicago-schmidt-ai-in-science",
+            "referenceUrl": "https://datascience.uchicago.edu/events/freddy-bunbury-uchicago-schmidt-ai-in-science-speaker-series/",
+            "evidenceHash": "7d5461dd2c8d3c1c6760bc95c4e7c0103fdf0ea76c9992721d25336da177e430"
+          }
+        ]
       }
     },
     {
@@ -2001,11 +2343,11 @@
       "namespace": "livewhale:events.uchicago.edu",
       "nativeId": "1112",
       "label": "940 E 57th St, Chicago, Illinois 60637",
-      "decision": "unresolved",
+      "decision": "accepted",
       "affected": 6,
-      "basis": "The source specifies an address or suite without an independently established venue identity. An address-only row does not select a building or occupant.",
-      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
-      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "basis": "The publisher pairs 940 East 57th with the Institute for Mind and Biology. The institute identifies its building at this address. No room is assigned.",
+      "evidenceHash": "7133df94e143d7a9db928c0d09d7a0b559002c3820bbdce8a6c4e3f0e522b6df",
+      "referenceUrl": "https://voices.uchicago.edu/mindandbiology/mike-mccarthy/",
       "sourceAddresses": [
         "Institute for Mind and Biology"
       ],
@@ -2020,7 +2362,9 @@
         "pageId": 22,
         "index": 44,
         "captureHash": "7aaea7bcb6ad4b1317e6777e40561f8b793a59bc1068159ade331e7284bac608"
-      }
+      },
+      "venueId": "uchicago-biopsych-research",
+      "matchContext": {}
     },
     {
       "collectionId": "url-096",
@@ -2083,11 +2427,11 @@
       "namespace": "livewhale:events.uchicago.edu",
       "nativeId": "1333",
       "label": "1155 E. 60th St.",
-      "decision": "unresolved",
+      "decision": "accepted",
       "affected": 1,
-      "basis": "The source specifies an address or suite without an independently established venue identity. An address-only row does not select a building or occupant.",
-      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
-      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "basis": "The calendar specifies Room 344 at 1155 East 60th. The Social Sciences Research Center independently lists conference room 344 in the building.",
+      "evidenceHash": "b1a23c720711b571ae89431791e6fa3feeaa51392b561cdb36ef77b1fb69e0b9",
+      "referenceUrl": "https://ssrc.ssd.uchicago.edu/about/reserving-space-at-1155",
       "sourceAddresses": [
         "Room 344, 1155 E. 60th St."
       ],
@@ -2102,7 +2446,9 @@
         "pageId": 15,
         "index": 50,
         "captureHash": "706386971c705866359fd8bb39be0479ab198688fe05457731fa0d88d1753e08"
-      }
+      },
+      "venueId": "uchicago-1155-room-344",
+      "matchContext": {}
     },
     {
       "collectionId": "url-096",
@@ -2137,11 +2483,11 @@
       "namespace": "livewhale:events.uchicago.edu",
       "nativeId": "1266",
       "label": "Urban Lounge (first floor), 1155 E. 60th St.",
-      "decision": "unresolved",
+      "decision": "accepted",
       "affected": 1,
-      "basis": "The source gives a room, lounge or floor at 1155 E. 60th Street. The address does not independently establish that subspace.",
-      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
-      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "basis": "CEGU identifies the first-floor Urban Lounge at this street address, matching both location fields. No room number is asserted.",
+      "evidenceHash": "d9dd1fe87da63009ff3ca42ebded0f9cdfa5768d88f9a294bda36d7710c231de",
+      "referenceUrl": "https://cegu.uchicago.edu/research/exhibitions/land-testifies/",
       "sourceAddresses": [
         "Urban Lounge (first floor), 1155 E. 60th St."
       ],
@@ -2156,7 +2502,9 @@
         "pageId": 16,
         "index": 11,
         "captureHash": "ffef41082c9dd7b8d5cc51c77596c77e1e3adb0335cc90549905f44da4712536"
-      }
+      },
+      "venueId": "uchicago-1155-urban-lounge",
+      "matchContext": {}
     },
     {
       "collectionId": "url-096",
@@ -2164,11 +2512,11 @@
       "namespace": "livewhale:events.uchicago.edu",
       "nativeId": "856",
       "label": "1155 E. 60th Street, Room 101, Chicago IL",
-      "decision": "unresolved",
+      "decision": "accepted",
       "affected": 1,
-      "basis": "The source gives a room, lounge or floor at 1155 E. 60th Street. The address does not independently establish that subspace.",
-      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
-      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "basis": "Both source fields specify Room 101. Chicago Studies independently lists room 101 at 1155 East 60th.",
+      "evidenceHash": "ae651e9e4c13b74f95836551474569624aa3f5dda5f528cba6fc339ef93a14e6",
+      "referenceUrl": "https://chicagostudies.uchicago.edu/research/colloquium",
       "sourceAddresses": [
         "1155 E. 60th Street, Room 101, Chicago IL"
       ],
@@ -2183,7 +2531,9 @@
         "pageId": 20,
         "index": 68,
         "captureHash": "078cb87d73a0052881437a33db69b40c41cad1b924e3663caee2ecede67b6799"
-      }
+      },
+      "venueId": "uchicago-1155-room-101",
+      "matchContext": {}
     },
     {
       "collectionId": "url-096",
@@ -2191,9 +2541,9 @@
       "namespace": "livewhale:events.uchicago.edu",
       "nativeId": "1233",
       "label": "1155 E 60th Street, Room 295",
-      "decision": "unresolved",
+      "decision": "accepted",
       "affected": 1,
-      "basis": "The source gives a room, lounge or floor at 1155 E. 60th Street. The address does not independently establish that subspace.",
+      "basis": "The source title says room 295 and the secondary text says 142. Both give the same directory building. Only the building identity is approved; neither room is assigned.",
       "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
       "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
       "sourceAddresses": [
@@ -2210,7 +2560,9 @@
         "pageId": 14,
         "index": 96,
         "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
-      }
+      },
+      "venueId": "uchicago-1155-east-60th",
+      "matchContext": {}
     },
     {
       "collectionId": "url-096",
@@ -3029,9 +3381,9 @@
       "namespace": "livewhale:events.uchicago.edu",
       "nativeId": "102",
       "label": "Biopsychological Research Building, Rm 122/Seminar Room 940",
-      "decision": "unresolved",
+      "decision": "accepted",
       "affected": 1,
-      "basis": "The campus map names the Biopsychological Research Building, 940 East 57th. The multiple room fragments in the publisher label need clarification.",
+      "basis": "Both fields identify the Biopsychological Research Building, but the source label names a seminar room while the other field names the atrium. Resolve only the common building.",
       "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
       "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
       "sourceAddresses": [
@@ -3048,7 +3400,9 @@
         "pageId": 14,
         "index": 63,
         "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
-      }
+      },
+      "venueId": "uchicago-biopsych-research",
+      "matchContext": {}
     },
     {
       "collectionId": "url-096",

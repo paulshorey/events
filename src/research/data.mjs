@@ -130,7 +130,11 @@ export async function queryResearch(db, route, params) {
     if (!event)
       throw Object.assign(new Error("Event not found"), { status: 404 });
     event.places = await rows(
-      `SELECT a.outcome,a.claim,a.venue_id,v.name,v.city_id FROM venue_assignments a
+      `SELECT a.outcome,a.claim,a.venue_id,v.name,v.city_id,a.capture_hash,
+      a.review#>>'{details,basis}' AS match_basis,
+      coalesce(a.review#>>'{occurrenceProof,referenceUrl}',a.review#>>'{details,referenceUrl}') AS match_reference,
+      coalesce(a.review#>>'{occurrenceProof,evidenceHash}',a.review#>>'{details,evidenceHash}') AS match_reference_hash
+      FROM venue_assignments a
       LEFT JOIN catalogue_venues v ON v.id=a.venue_id WHERE (a.run_id,a.listing_key,a.record_key)=($1,$2,$3)
       AND a.retired_at IS NULL ORDER BY a.ordinal`,
       [event.run_id, event.listing_key, event.record_key],

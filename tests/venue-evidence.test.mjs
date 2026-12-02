@@ -108,6 +108,37 @@ test("review revisions update city metadata and withdraw superseded map context 
     }),
     /checksum mismatch/,
   );
+  const scoped = (matchContext, sourceAddresses) =>
+    apply({
+      ...initial,
+      mappings: [{ nativeId: "test", matchContext, sourceAddresses }],
+    });
+  await assert.rejects(
+    scoped({ occurences: [] }, ["Room A"]),
+    /Invalid contextual venue review/,
+  );
+  await assert.rejects(
+    scoped({}, []),
+    /Contextual venue review needs source location text/,
+  );
+  await assert.rejects(
+    scoped(
+      {
+        occurrences: [
+          {
+            listingKey: "event",
+            recordKey: "event",
+            title: "Example event",
+            url: "https://example.test",
+            referenceUrl: "https://example.test/wrong",
+            evidenceHash: directory.hash,
+          },
+        ],
+      },
+      ["Room A"],
+    ),
+    /Unverified occurrence-specific venue review/,
+  );
   assert.deepEqual((await contexts()).rows, [map]);
   await apply({ ...initial, references: [], cities: [chicago], aliases: [] });
   assert.deepEqual((await cities()).rows, [
@@ -189,7 +220,39 @@ test("Chicago review covers every physical ID from the pilot, preserving address
   assert.deepEqual(native("104").sourcePoints, native("690").sourcePoints);
   assert.equal(native("104").decision, "ambiguous");
   assert.equal(native("690").decision, "ambiguous");
-  assert.equal(native("1258").decision, "ambiguous");
+  assert.equal(native("1258").venueId, "uchicago-peck-n161");
+  assert.deepEqual(native("1258").sourceAddresses, [
+    "Medical Campus, Peck Pavilion, Room N-161",
+  ]);
+  assert.ok(native("1258").matchContext);
+  assert.equal(venues.get(native("1258").venueId).streetAddress, "");
+  assert.match(venues.get(native("1258").venueId).addressNote, /920/);
+  const faraco = reviews.filter((m) => m.venueId === "uchicago-faraco-commons");
+  assert.equal(faraco.reduce((count, m) => count + m.affected, 0), 8);
+  const dateFormat = new Intl.DateTimeFormat("en-US", {
+    dateStyle: "long",
+    timeZone: "UTC",
+  });
+  for (const m of faraco) {
+    assert.equal(m.matchContext.occurrences.length, m.affected);
+    assert.ok(
+      m.matchContext.occurrences.some(
+        (occurrence) => occurrence.recordKey === m.sourceExample.recordKey,
+      ),
+    );
+    for (const o of m.matchContext.occurrences) {
+      const evidence = bodies
+        .get(o.evidenceHash)
+        .toString()
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ");
+      const speaker = o.title.split(" (")[0];
+      const date = dateFormat.format(new Date(o.recordKey.split("|")[1]));
+      assert.ok(evidence.includes(speaker), o.title);
+      assert.ok(evidence.includes(date), o.recordKey);
+      assert.ok(evidence.includes("Faraco Family Commons, Room 105"), o.title);
+    }
+  }
   const gallery = venues.get(native("461").venueId);
   assert.notEqual(gallery.id, venues.get(native("464").venueId).id);
   assert.equal(gallery.latitude, undefined);

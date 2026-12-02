@@ -566,7 +566,9 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
           ["room-" + k],
         );
         await db.query(
-          "INSERT INTO venue_native_reviews VALUES($1,$2,$3,$4,$4,'accepted',$5,'r1','{}')",
+          `INSERT INTO venue_native_reviews
+            (collection_id,publisher,namespace,native_id,label,decision,venue_id,revision,details)
+            VALUES($1,$2,$3,$4,$4,'accepted',$5,'r1','{}')`,
           [collection, publisher, namespace, k, "room-" + k],
         );
       }
@@ -667,6 +669,125 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
         ["hybrid", "two"],
       );
       assert(venue.events.every((e) => e.sources[0].event));
+      await t.test(
+        "shared addresses require the reviewed wording and any reviewed occurrence",
+        async () => {
+          const place = site("b", {
+            location: { formattedAddress: "Pavilion, Room B" },
+          });
+          const retained = sample("approved", [place]);
+          const proof = {
+            listingKey: "approved",
+            recordKey: "approved",
+            title: retained.title,
+            url: retained.url,
+            referenceUrl: "https://campus.test/review-approved",
+            evidenceHash: "c".repeat(64),
+          };
+          const earlierProof = {
+            ...proof,
+            title: "Earlier title",
+            url: "https://campus.test/earlier",
+            referenceUrl: "https://campus.test/review-earlier",
+            evidenceHash: "b".repeat(64),
+          };
+          const conditions = {
+            occurrences: [earlierProof, proof],
+          };
+          const setReview = (matchContext) =>
+            db.query(
+              "UPDATE venue_native_reviews SET details=$1,match_context=$2 WHERE native_id='b'",
+              [
+                {
+                  basis: "Verified shared address",
+                  matchContext,
+                  sourceAddresses: ["Pavilion, Room B"],
+                },
+                matchContext,
+              ],
+            );
+          await setReview(conditions);
+          const scoped = await run({ collection }, "2026-12-02", "complete", [
+            retained,
+            sample("absent", [site("b")]),
+            sample("new-key", [place]),
+            sample("moved", [
+              site("b", { location: { formattedAddress: "Other building" } }),
+            ]),
+            sample("virtual", [
+              site("b", { role: "virtual", attendance: "online" }),
+            ]),
+          ]);
+          const results = async () =>
+            Object.fromEntries(
+              (
+                await db.query(
+                  "SELECT record_key,outcome FROM venue_assignments WHERE run_id=$1 AND retired_at IS NULL",
+                  [scoped],
+                )
+              ).rows.map((r) => [r.record_key, r.outcome]),
+            );
+          assert.deepEqual(await results(), {
+            approved: "resolved",
+            absent: "ambiguous",
+            "new-key": "ambiguous",
+            moved: "conflict",
+            virtual: "online",
+          });
+          const {
+            rows: [{ id: eventId }],
+          } = await db.query(
+            "SELECT id FROM research_events WHERE run_id=$1 AND record_key='approved'",
+            [scoped],
+          );
+          const apiRequests = [];
+          const capture = (request) => {
+            if (["xhr", "fetch"].includes(request.resourceType()))
+              apiRequests.push(request.url());
+          };
+          page.on("request", capture);
+          await page.goto(
+            `http://127.0.0.1:${app.server.address().port}/?event=${eventId}`,
+          );
+          await page.getByText("Venue match evidence", { exact: true }).click();
+          const reference = page.getByRole("link", { name: "Open reference" });
+          assert.equal(await reference.getAttribute("href"), proof.referenceUrl);
+          await page.getByText(proof.evidenceHash, { exact: true }).waitFor();
+          assert.deepEqual(apiRequests, [
+            await page.locator("#page-json").evaluate((anchor) => anchor.href),
+          ]);
+          page.off("request", capture);
+          for (const changed of [
+            { url: "https://campus.test/replacement" },
+            { title: "Changed title" },
+          ]) {
+            await setReview({ occurrences: [{ ...proof, ...changed }] });
+            await db.query("SELECT resolve_venue_run($1)", [scoped]);
+            assert.equal((await results()).approved, "ambiguous");
+          }
+          await setReview(conditions);
+          await db.query("SELECT resolve_venue_run($1)", [scoped]);
+          assert.equal((await results()).approved, "resolved");
+          assert.equal(
+            (
+              await db.query(
+                `SELECT id FROM venue_assignments
+                 WHERE run_id=$1 AND record_key='approved'
+                 AND outcome='resolved' AND retired_at IS NOT NULL`,
+                [scoped],
+              )
+            ).rowCount,
+            1,
+          );
+          await setReview({});
+          await db.query("SELECT resolve_venue_run($1)", [scoped]);
+          assert.equal((await results())["new-key"], "resolved");
+          assert.equal((await results()).absent, "ambiguous");
+          await db.query(
+            "UPDATE venue_native_reviews SET details='{}',match_context=NULL WHERE native_id='b'",
+          );
+        },
+      );
       await db.query("DELETE FROM venue_native_reviews WHERE native_id='a'");
       await db.query("SELECT resolve_venue_run($1)", [id]);
       assert.equal(
