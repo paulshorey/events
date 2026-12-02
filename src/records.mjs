@@ -1,6 +1,7 @@
 import { load } from "cheerio";
 import { createHash } from "node:crypto";
 import { parseDateRange } from "../examples/parsers.mjs";
+import { claimsFromLocations } from "./place-claims.mjs";
 import { locationFields, fieldQuality } from "./event-fields.mjs";
 export const text = (value) =>
   value == null
@@ -85,7 +86,12 @@ export function validTimestamp(value) {
   }
   return true;
 }
-export function eventRecord(config, input, evidence) {
+export function eventRecord(
+  config,
+  input,
+  evidence,
+  { placeClaims, placeRole } = {},
+) {
   const title = text(input.title ?? input.name),
     range = dates(input.startDate ?? input.rawDate),
     end = dates(input.endDate ?? "");
@@ -179,6 +185,13 @@ export function eventRecord(config, input, evidence) {
           : null),
     allDay: input.allDay ?? null,
     location: fields.location,
+    placeClaims:
+      placeClaims ??
+      claimsFromLocations(input.location, input.geoCoordinates, {
+        attendanceMode: input.attendanceMode,
+        placeRole,
+        base,
+      }),
     geoCoordinates: fields.geoCoordinates,
     marketCity: config.cityMarket ?? null,
     sourceGroups: [config.group],
@@ -274,6 +287,7 @@ export function recordFromJsonLd(config, event, evidence, references = {}) {
       ...event,
       title: event.name,
       id: identifier ? `${identifier}|${event.startDate}` : undefined,
+      attendanceMode: event.eventAttendanceMode,
       location: Array.isArray(locations)
         ? locations.map((loc) =>
             typeof loc === "object" && loc

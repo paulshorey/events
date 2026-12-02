@@ -3,6 +3,8 @@ const views = {
   events: "Events",
   runs: "Collection runs",
   sources: "Sources",
+  venues: "Venue map",
+  "venue-review": "Venue review",
   local: "Local journals",
   previews: "Manual previews",
 };
@@ -195,6 +197,20 @@ function eventHistory({ event: e, history, pagination }) {
       "Publisher record": e.record_key,
     }),
   );
+  if (e.places?.length)
+    output.append(
+      el("h2", "Places"),
+      ...e.places.map((p) =>
+        el(
+          "p",
+          p.venue_id ? venueLink({ id: p.venue_id, name: p.name }) : p.outcome,
+          " · " +
+            [p.claim.attendance, p.claim.role, p.claim.label]
+              .filter(Boolean)
+              .join(" · "),
+        ),
+      ),
+    );
   output.append(el("h2", "Observation history"));
   history.rows.forEach((r, i) => {
     const summary =
@@ -321,6 +337,13 @@ function inspectRun({
 }) {
   const local = tab === "local";
   title("Run details", r.collection_id + " · " + r.id);
+  if (!local)
+    output.append(
+      link("Review this run’s venue assignments", {
+        tab: "venue-review",
+        run: r.id,
+      }),
+    );
   output.append(
     pairs({
       Outcome: r.status,
@@ -700,6 +723,378 @@ function previews({ reports: list, selected: key, report }) {
       );
   }
 }
+function venueLink(v, from) {
+  return link(v.name, {
+    tab: "venues",
+    venue: v.id,
+    ...(from ? { from } : {}),
+  });
+}
+function external(label, href) {
+  try {
+    const url = new URL(href);
+    if (url.protocol === "https:" || url.protocol === "http:") {
+      const a = el("a", label);
+      a.href = url.href;
+      return a;
+    }
+  } catch {}
+  return label;
+}
+function venueDetail({ venue: v, city, from, events, total, pagination }) {
+  title(v.name, [v.street_address, city.name].filter(Boolean).join(" · "));
+  output.append(
+    pairs({
+      "Place type": v.venue_type,
+      "Parent place": v.parent_name,
+      "Verified point": v.pin_source
+        ? v.pin_source + " · " + v.pin_precision
+        : "Awaiting review",
+      "Last place verification": time(v.verified_at),
+      "Place reference": external("Open directory", v.reference_url),
+      City: link(city.name + " venue map", {
+        tab: "venues",
+        city: city.id,
+        from,
+      }),
+    }),
+    el("h2", "Upcoming events"),
+    el("p", total + " occurrences in the 90-day window starting " + from + "."),
+    table(
+      ["Date", "Event", "Publisher", "Attendance / location"],
+      events.map((e) =>
+        tr(
+          e.date,
+          e.sources[0]?.event
+            ? link(e.title, { event: e.sources[0].event })
+            : e.title,
+          el(
+            "div",
+            e.sources.map((s) => el("div", external(s.publisher, s.url))),
+          ),
+          e.sources
+            .map((s) =>
+              [s.attendance, s.role, s.label].filter(Boolean).join(" · "),
+            )
+            .join(" / "),
+        ),
+      ),
+    ),
+  );
+  pager(pagination);
+}
+function venueReview(data) {
+  title(
+    "Venue review",
+    "Latest delivered run per source. Open an example to inspect its location claim and collection evidence.",
+  );
+  form(
+    select(
+      "Source",
+      "source",
+      [
+        ["", "All delivered sources"],
+        ...data.sources.map((s) => [
+          s.collection_id,
+          s.collection_id + " · " + s.status,
+        ]),
+      ],
+      data.filters.source,
+    ),
+  );
+  if (data.filters.run)
+    output.append(
+      el("p", "Selected run · ", runLink({ id: data.filters.run })),
+    );
+  if (data.summary.length)
+    output.append(
+      table(
+        ["Venue outcome", "Place claims", "Occurrences"],
+        data.summary.map((r) => tr(r.outcome, r.claims, r.occurrences)),
+      ),
+    );
+  const unindexed = data.sources.filter(
+    (s) =>
+      !s.indexed &&
+      (!data.filters.source || s.collection_id === data.filters.source),
+  );
+  if (unindexed.length)
+    output.append(
+      details(
+        "Scopes with no indexed place claims (" + unindexed.length + ")",
+        ...unindexed.map((s) =>
+          el(
+            "p",
+            runLink({ id: s.run_id }, s.collection_id + " · " + s.status),
+          ),
+        ),
+      ),
+    );
+  if (!data.rows.length)
+    output.append(el("p", "No open place claims in this selection."));
+  else
+    output.append(
+      table(
+        ["Occurrences", "Source location", "Decision", "Evidence"],
+        data.rows.map((r) =>
+          tr(
+            r.occurrences,
+            el(
+              "div",
+              r.labels.filter(Boolean).join(" / ") || "No location supplied",
+              el(
+                "small",
+                r.publisher + " · " + (r.native_id ?? r.collection_id),
+              ),
+            ),
+            el(
+              "div",
+              r.outcome,
+              r.suggestions.length
+                ? el(
+                    "small",
+                    "Candidates: " +
+                      r.suggestions
+                        .map((v) => v.name + " (" + v.city + ")")
+                        .join(", "),
+                  )
+                : null,
+            ),
+            details(
+              "Inspect claim",
+              pairs({
+                Event: r.event_id
+                  ? link("Open event", { event: r.event_id })
+                  : r.record_key,
+                Run: runLink({ id: r.run_id }),
+                "Source page": external("Open source", r.capture_url),
+                "Capture SHA-256": r.capture_hash,
+                Observed: r.claim,
+                Review: r.review,
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+  pager(data.pagination);
+}
+function cityVenues(data) {
+  const { city, from, counts } = data;
+  title("Venue map", city.name + " · 90 days starting " + from);
+  const day = el("input");
+  day.type = "date";
+  day.name = "from";
+  day.value = from;
+  const bounds = el("input");
+  bounds.name = "bbox";
+  bounds.placeholder = "west,south,east,north";
+  if (data.bounds) bounds.value = data.bounds.join(",");
+  // Omit a blank optional filter from the submitted URL.
+  form(
+    select(
+      "City",
+      "city",
+      data.cities.map((c) => [c.id, c.name]),
+      city.id,
+    ),
+    el("label", "From", day),
+    el("label", "Map bounds", bounds),
+  );
+  bounds.form.addEventListener("submit", () => {
+    if (!bounds.value.trim()) bounds.disabled = true;
+  });
+  output.append(
+    el(
+      "p",
+      counts.mappedOccurrences +
+        " mapped occurrences · " +
+        counts.cityOccurrences +
+        " across all reviewed venues in this city. " +
+        counts.direct +
+        " direct pins · " +
+        counts.parent +
+        " parent-building pins.",
+    ),
+  );
+  if (data.bounds && !data.venues.length)
+    output.append(
+      link("Show all city venues", { tab: "venues", city: city.id, from }),
+    );
+  if (data.venues.length) {
+    const width = 720,
+      height = 330,
+      ns = "http://www.w3.org/2000/svg";
+    const node = (tag, attrs) => {
+      const n = document.createElementNS(ns, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      return n;
+    };
+    const svg = node("svg", {
+      viewBox: "0 0 720 330",
+      class: "venue-map",
+      "aria-label": city.name + " venue locations, north up",
+    });
+    const lon = data.venues.map((v) => v.pin_longitude),
+      lat = data.venues.map((v) => v.pin_latitude);
+    const [w, s, e, n] = data.bounds ?? [
+      Math.min(...lon),
+      Math.min(...lat),
+      Math.max(...lon),
+      Math.max(...lat),
+    ];
+    const aspect = Math.max(0.01, Math.cos(((n + s) * Math.PI) / 360)),
+      scale = Math.min(
+        (width - 70) / Math.max(0.001, (e - w) * aspect),
+        (height - 60) / Math.max(0.001, n - s),
+      );
+    const cx = (w + e) / 2,
+      cy = (s + n) / 2,
+      dx = Math.max(0.001, e - w),
+      dy = Math.max(0.001, n - s);
+    const zoom = (label, factor) =>
+      link(label, {
+        tab: "venues",
+        city: city.id,
+        from,
+        bbox: [
+          Math.max(-180, cx - dx * factor),
+          Math.max(-90, cy - dy * factor),
+          Math.min(180, cx + dx * factor),
+          Math.min(90, cy + dy * factor),
+        ]
+          .map((v) => v.toFixed(6))
+          .join(","),
+      });
+    output.append(
+      el(
+        "p",
+        zoom("Zoom in", 0.3),
+        " · ",
+        zoom("Zoom out", 0.9),
+        " · ",
+        link("All city venues", { tab: "venues", city: city.id, from }),
+      ),
+    );
+    const point = (x, y) => [
+      width / 2 + (x - (e + w) / 2) * aspect * scale,
+      height / 2 - (y - (n + s) / 2) * scale,
+    ];
+    for (const geometry of data.context?.footprints ?? []) {
+      const polygons =
+        geometry.type === "MultiPolygon"
+          ? geometry.coordinates
+          : [geometry.coordinates];
+      for (const rings of polygons) {
+        const d = rings
+          .map(
+            (r) =>
+              r
+                .map(
+                  ([lon, lat], i) =>
+                    (i ? "L" : "M") +
+                    point(lon, lat)
+                      .map((n) => n.toFixed(2))
+                      .join(" "),
+                )
+                .join(" ") + "Z",
+          )
+          .join(" ");
+        svg.append(
+          node("path", { d, class: "footprint", "fill-rule": "evenodd" }),
+        );
+      }
+    }
+    const venuesByPoint = new Map();
+    for (const [i, venue] of data.venues.entries()) {
+      const key = JSON.stringify([venue.pin_longitude, venue.pin_latitude]);
+      if (!venuesByPoint.has(key)) venuesByPoint.set(key, []);
+      venuesByPoint.get(key).push({ venue, number: i + 1 });
+    }
+    for (const venues of venuesByPoint.values()) {
+      const [{ venue }] = venues;
+      const [x, y] = point(venue.pin_longitude, venue.pin_latitude);
+      const marker =
+        venues.length === 1
+          ? node("a", {
+              href:
+                "?" +
+                new URLSearchParams({ tab: "venues", venue: venue.id, from }),
+              "aria-label": venue.name,
+            })
+          : node("g", {
+              role: "img",
+              "aria-label":
+                "Shared point for pins " +
+                venues.map(({ number }) => number).join(", "),
+            });
+      const tip = node("title", {});
+      tip.textContent = venues
+        .map(
+          ({ venue, number }) =>
+            `${number}. ${venue.name} · ${venue.occurrences} occurrences`,
+        )
+        .join("\n");
+      const label = node("text", {
+        x: x + (x <= width / 2 ? 8 : -8),
+        y: y - 5,
+        "text-anchor": x <= width / 2 ? "start" : "end",
+      });
+      label.textContent = venues.map(({ number }) => number).join(" / ");
+      marker.append(tip, node("circle", { cx: x, cy: y, r: 5 }), label);
+      svg.append(marker);
+    }
+    output.append(
+      svg,
+      el(
+        "small",
+        "North ↑ · Labels list the pins at each reviewed point. Open each venue from the table below.",
+      ),
+    );
+  }
+  if (data.context)
+    output.append(
+      el(
+        "p",
+        external(
+          "University of Chicago campus map data",
+          data.context.reference_url,
+        ),
+      ),
+    );
+  const rows = data.venues.map((v, i) =>
+    tr(
+      i + 1,
+      venueLink(v, from),
+      v.occurrences,
+      v.pin_source + " · " + v.pin_precision,
+      external(
+        "Street map",
+        "https://www.openstreetmap.org/?mlat=" +
+          v.pin_latitude +
+          "&mlon=" +
+          v.pin_longitude +
+          "#map=18/" +
+          v.pin_latitude +
+          "/" +
+          v.pin_longitude,
+      ),
+    ),
+  );
+  if (rows.length)
+    output.append(table(["Pin", "Venue", "Occurrences", "Point", "Map"], rows));
+  if (data.unmapped.length)
+    output.append(
+      el("h2", "Venues awaiting a verified point"),
+      table(
+        ["Venue", "Occurrences"],
+        data.unmapped.map((v) => tr(venueLink(v, from), v.occurrences)),
+      ),
+    );
+  if (!counts.representedVenues)
+    output.append(el("p", "No reviewed venues have events in this window."));
+}
+
 for (const [key, label] of Object.entries(views)) {
   const a = link(label, { tab: key });
   if (tab === key) a.setAttribute("aria-current", "page");
@@ -718,6 +1113,9 @@ try {
     collections: runs,
     collection: inspectRun,
     sources,
+    venues: cityVenues,
+    venue: venueDetail,
+    "venue-review": venueReview,
     journals: local,
     journal: local,
     "local-run": inspectRun,

@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { venuePage } from "../src/research/venues.mjs";
 import test from "node:test";
-import { connect, migrate } from "../src/storage/postgres.mjs";
+import pg from "pg";
+import { chromium } from "playwright";
+import { createService } from "../src/server.mjs";
+import { clientConfig, connect, migrate } from "../src/storage/postgres.mjs";
 import { disposableDatabase } from "./helpers/postgres.mjs";
 
 const query = (
@@ -156,6 +160,20 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
         }),
       ],
     );
+  // A resumed importer commits its changed projection and receipt together.
+  await db.query(
+    "INSERT INTO import_receipts(run_id,digest,run_status,counts) VALUES($1,'resumed','complete','{}')",
+    [revised],
+  );
+  assert.deepEqual(
+    (
+      await db.query(
+        "SELECT record_key FROM venue_assignments WHERE run_id=$1 AND retired_at IS NOT NULL ORDER BY record_key",
+        [revised],
+      )
+    ).rows.map((r) => r.record_key),
+    ["new", "sessions"],
+  );
   let rows = await feed();
   assert.equal(rows.length, 7);
   assert.equal(
@@ -522,4 +540,147 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
       announcement,
     );
   });
+  await t.test(
+    "versioned place resolution and map use the same projected occurrences",
+    async (t) => {
+      const collection = "url-903",
+        publisher = "campus.test",
+        namespace = "livewhale:campus.test";
+      await db.query(
+        "INSERT INTO collections(id,source_id,url,latest_revision) VALUES ($1,$2,'https://campus.test','test')",
+        [collection, sharedRateKey],
+      );
+      await db.query(
+        "INSERT INTO collection_revisions VALUES ($1,'test',$2,DEFAULT)",
+        [collection, { sourceKey: publisher }],
+      );
+      await db.query(
+        "INSERT INTO venue_review_revisions VALUES ('r1','{}',now())",
+      );
+      await db.query(
+        "INSERT INTO catalogue_venues(id,name,city_id,street_address,reference_url,venue_type,latitude,longitude,point_precision) VALUES ('pilot-building','Building','chicago-il-us','10 Test St','https://campus.test','building',41,-87,'building')",
+      );
+      for (const k of ["a", "b"]) {
+        await db.query(
+          "INSERT INTO catalogue_venues(id,name,city_id,street_address,reference_url,parent_id) VALUES($1,$1,'chicago-il-us','10 Test St','https://campus.test','pilot-building')",
+          ["room-" + k],
+        );
+        await db.query(
+          "INSERT INTO venue_native_reviews VALUES($1,$2,$3,$4,$4,'accepted',$5,'r1','{}')",
+          [collection, publisher, namespace, k, "room-" + k],
+        );
+      }
+      const site = (id, extra = {}) => ({
+        namespace,
+        nativeId: id,
+        label: id,
+        role: "site",
+        attendance: "physical",
+        ...extra,
+      });
+      const virtual = site("a", { role: "virtual", attendance: "online" });
+      const sample = (id, places) =>
+        claim(id, "2026-12-03", { location: null, placeClaims: places });
+      const id = await run({ collection }, "2026-12-01", "complete", [
+        sample("two", [
+          site("a", { role: "stop" }),
+          site("b", { role: "stop" }),
+        ]),
+        sample("hybrid", [site("a", { attendance: "hybrid" }), virtual]),
+        sample("online", [virtual]),
+        sample("withheld", [site("a", { attendance: "withheld" })]),
+        sample("moved", [site("a", { address: { locality: "Denver" } })]),
+        sample("renamed", [site("b", { label: "new name" })]),
+        sample("address", [
+          site("a", { location: { formattedAddress: "Other address" } }),
+        ]),
+      ]);
+      const active = async () =>
+        (
+          await db.query(
+            "SELECT id,record_key,outcome FROM venue_assignments WHERE run_id=$1 AND retired_at IS NULL ORDER BY id",
+            [id],
+          )
+        ).rows;
+      const before = await active();
+      assert.equal(before.filter((p) => p.outcome === "conflict").length, 3);
+      await db.query("SELECT resolve_venue_run($1)", [id]);
+      assert.deepEqual(await active(), before);
+      const map = await venuePage(
+        db,
+        "venues",
+        new URLSearchParams({ from: "2026-12-01", city: "chicago-il-us" }),
+      );
+      assert.deepEqual(
+        map.venues.map((v) => [v.id, v.occurrences, v.pin_source]),
+        [
+          ["room-a", 2, "parent"],
+          ["room-b", 1, "parent"],
+        ],
+      );
+      assert.equal(map.counts.mappedOccurrences, 2);
+      const app = createService({
+        readiness: async () => ({}),
+        research: { poolFactory: () => new pg.Pool(clientConfig(url)) },
+      });
+      await new Promise((resolve) =>
+        app.server.listen(0, "127.0.0.1", resolve),
+      );
+      t.after(() => app.close());
+      const browser = await chromium.launch();
+      t.after(() => browser.close());
+      const page = await browser.newPage();
+      page.setDefaultTimeout(10000);
+      await page.goto(
+        `http://127.0.0.1:${app.server.address().port}/?tab=venues&city=chicago-il-us&from=2026-12-01`,
+      );
+      const shared = page.locator(
+        ".venue-map [aria-label='Shared point for pins 1, 2']",
+      );
+      await shared.waitFor();
+      assert.equal(await page.locator(".venue-map circle").count(), 1);
+      assert.equal(await shared.locator("text").textContent(), "1 / 2");
+      for (const id of ["room-a", "room-b"])
+        assert.match(
+          await page
+            .getByRole("link", { name: id, exact: true })
+            .getAttribute("href"),
+          new RegExp(`venue=${id}`),
+        );
+      const outside = await venuePage(
+        db,
+        "venues",
+        new URLSearchParams({
+          from: "2026-12-01",
+          city: "chicago-il-us",
+          bbox: "-80,30,-79,31",
+        }),
+      );
+      assert.equal(outside.counts.mappedOccurrences, 0);
+      const venue = await venuePage(
+        db,
+        "venue",
+        new URLSearchParams({ from: "2026-12-01", venue: "room-a" }),
+      );
+      assert.deepEqual(
+        venue.events.map((e) => e.occurrence_key.at(-1)).sort(),
+        ["hybrid", "two"],
+      );
+      assert(venue.events.every((e) => e.sources[0].event));
+      await db.query("DELETE FROM venue_native_reviews WHERE native_id='a'");
+      await db.query("SELECT resolve_venue_run($1)", [id]);
+      assert.equal(
+        (await active()).filter((p) => p.outcome === "resolved").length,
+        1,
+      );
+      assert(
+        (
+          await db.query(
+            "SELECT count(*)::int n FROM venue_assignments WHERE run_id=$1 AND retired_at IS NOT NULL",
+            [id],
+          )
+        ).rows[0].n > 0,
+      );
+    },
+  );
 });

@@ -24,6 +24,7 @@ import { LeaseLost } from "./storage/journal.mjs";
 export async function buildId() {
   const files = [
     "src/records.mjs",
+    "src/place-claims.mjs",
     "src/event-fields.mjs",
     "src/quality.mjs",
     "src/worker.mjs",

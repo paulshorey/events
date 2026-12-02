@@ -1,3 +1,4 @@
+import { liveWhalePlaceClaims } from "../place-claims.mjs";
 import { eventRecord, text, validDate, validTimestamp } from "../records.mjs";
 
 const fields = ["location", "event_types", "last_modified"];
@@ -201,6 +202,19 @@ export function parseLiveWhaleWindow(body, url, config) {
         },
       },
       { url, jsonPath: "data[" + index + "]" },
+      {
+        // The athletics feed distinguishes “University of Denver … at …” from
+        // home “vs …” fixtures. The claim retains the actual reported place.
+        placeClaims: liveWhalePlaceClaims(
+          item,
+          `livewhale:${config.sourceKey}`,
+          URL.parse(item.url, config.url)?.pathname.startsWith(
+            "/athletics/event/",
+          ) && /^University of Denver .+ at .+/i.test(item.title)
+            ? "away"
+            : "site",
+        ),
+      },
     );
     if (record) records.push(record);
     else issues.push({ code: "invalid_livewhale_record", id, index });

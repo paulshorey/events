@@ -279,6 +279,18 @@ test("every dashboard view renders exactly its advertised JSON response", async 
     assert.deepEqual(await shared.json(), rendered);
     return rendered;
   }
+  await visit("?tab=venues", "venues", "Venue map");
+  await visit(
+    "?tab=venues&venue=gatech-couch-building",
+    "venue",
+    "Upcoming events",
+  );
+  const queue = await visit(
+    "?tab=venue-review&source=url-002",
+    "venue-review",
+    "Venue review",
+  );
+  assert.equal(queue.rows[0].occurrences, 42);
   const events = await visit("", "events", "Title contains");
   const id = events.rows[0].id;
   assert.equal(events.rows.length, 40);

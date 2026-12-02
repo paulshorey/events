@@ -10,11 +10,12 @@ import {
   access,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { DatabaseSync } from "node:sqlite";
 import pg from "pg";
+import { mergeDetail } from "../src/event-fields.mjs";
 import { Journal } from "../src/storage/journal.mjs";
 import { Outbox, targetId } from "../src/storage/outbox.mjs";
 import {
@@ -27,6 +28,7 @@ import {
   MIGRATIONS_DIR,
 } from "../src/storage/postgres.mjs";
 import { queryResearch } from "../src/research/data.mjs";
+import { reviewPlaces } from "../src/research/venues.mjs";
 import { deliver } from "../src/delivery.mjs";
 import { disposableDatabase } from "./helpers/postgres.mjs";
 
@@ -55,7 +57,11 @@ const record = (id, extra = {}) => ({
 // enrichment and a same-day expansion.
 async function journalRoot(
   t,
-  { status = "complete", records = ["a", "b", "c"] } = {},
+  {
+    status = "complete",
+    records = ["a", "b", "c"],
+    venueEvidence = false,
+  } = {},
 ) {
   const root = await mkdtemp(join(tmpdir(), "events-delivery-"));
   t.after(() => rm(root, { recursive: true, force: true }));
@@ -66,19 +72,37 @@ async function journalRoot(
   const listing = j.nextPage(q.runId, r.token);
   const html = "<html>listing é</html>",
     listingPath = join(root, "page-1.html");
+  const listingUrl = "https://example.test/final-listing";
+  const detailUrl = "https://example.test/final-detail";
+  const site = (label) => ({ label, role: "site", attendance: "physical" });
+  const listingRecord = (id) =>
+    record(
+      id,
+      venueEvidence
+        ? {
+            warnings: [],
+            placeClaims: [site("Listing " + id)],
+            evidence: {
+              url: listingUrl,
+              contentHash: sha(html),
+            },
+          }
+        : {},
+    );
   await writeFile(listingPath, html);
   j.commitPage(
     r.id,
     r.token,
     listing,
     {
-      records: records.map((id) => record(id)),
+      ...(venueEvidence ? { acquisition: { url: listingUrl } } : {}),
+      records: records.map(listingRecord),
       nextRequests: [
         {
           url: "https://example.test/e/a",
           kind: "detail",
           depth: 1,
-          meta: { enrichRecordIds: ["a"] },
+          meta: { enrichRecordIds: venueEvidence ? ["a", "c", "d"] : ["a"] },
         },
         {
           url: "https://example.test/e/b",
@@ -96,17 +120,42 @@ async function journalRoot(
     const page = j.nextPage(q.runId, r.token),
       body = `<html>detail ${key}</html>`,
       path = join(root, `page-${page.id}.html`);
+    const enrichedVenue = (id, placeClaims, url = detailUrl) =>
+      mergeDetail(
+        listingRecord(id),
+        record(id, {
+          warnings: [],
+          placeClaims,
+          evidence: {
+            url,
+            contentHash: sha(body),
+          },
+        }),
+      );
     await writeFile(path, body);
     j.commitPage(
       r.id,
       r.token,
       page,
       {
+        ...(venueEvidence && key === "a"
+          ? { acquisition: { url: detailUrl } }
+          : {}),
         records: [],
         nextRequests: [],
         issues: [],
         ...(key === "a"
-          ? { enrichments: [record("a", { location: { venue: "Hall" } })] }
+          ? {
+              enrichments: venueEvidence
+                ? [
+                    enrichedVenue("a", [
+                      { role: "site", attendance: "unknown" },
+                    ]),
+                    enrichedVenue("c", [site("Detail c")]),
+                    enrichedVenue("d", [site("Detail d")], listingUrl),
+                  ]
+                : [record("a", { location: { venue: "Hall" } })],
+            }
           : {
               expansions: [
                 {
@@ -153,6 +202,8 @@ test("migrations apply once, are serialized and reject edited history", async (t
     "008_research_events.sql",
     "009_organizer_date_reviews.sql",
     "010_read_organizer_date_reviews.sql",
+    "011_venue_resolution.sql",
+    "012_venue_claim_provenance.sql",
   ]);
   assert.deepEqual((await migrate(c)).applied, []);
   const dir = await mkdtemp(join(tmpdir(), "events-migrations-"));
@@ -162,6 +213,73 @@ test("migrations apply once, are serialized and reject edited history", async (t
     flag: "a",
   });
   await assert.rejects(migrate(c, { dir }), /was modified/);
+});
+
+test("venue provenance follows inherited or replaced place claims through migration and delivery retry", async (t) => {
+  const url = await withDb(t);
+  if (!url) return;
+  const c = await connect(url);
+  t.after(() => c.end());
+  const oldMigrations = await mkdtemp(
+    join(tmpdir(), "events-old-venue-provenance-"),
+  );
+  t.after(() => rm(oldMigrations, { recursive: true, force: true }));
+  await cp(MIGRATIONS_DIR, oldMigrations, { recursive: true });
+  const migration = "012_venue_claim_provenance.sql";
+  await rm(join(oldMigrations, migration));
+  await migrate(c, { dir: oldMigrations });
+  const { root, runId } = await journalRoot(t, {
+    records: ["a", "b", "c", "d"],
+    venueEvidence: true,
+  });
+  const j = new Journal(join(root, "journal.sqlite"));
+  t.after(() => j.close());
+  const snapshot = snapshotRun(j, runId);
+  const receipt = await deliverSnapshot(c, snapshot);
+  const assignments = async () =>
+    (
+      await c.query(
+        `SELECT id,record_key,claim->>'label' AS label,capture_hash,outcome,retired_at
+     FROM venue_assignments WHERE run_id=$1 AND projection='enriched' ORDER BY id`,
+        [runId],
+      )
+    ).rows;
+  const listing = sha("<html>listing é</html>"),
+    detail = sha("<html>detail a</html>");
+  const before = await assignments();
+  assert.equal(before.length, 3);
+  assert(
+    before.every((a) => a.capture_hash === detail && a.retired_at === null),
+  );
+  assert.deepEqual((await migrate(c)).applied, [migration]);
+  const after = await assignments();
+  const inheritedOld = after.find((a) => a.id === before[0].id);
+  const inherited = after.find((a) => a.record_key === "a" && !a.retired_at);
+  assert.equal(inherited.label, "Listing a");
+  assert.equal(inherited.capture_hash, listing);
+  assert(inheritedOld.retired_at);
+  assert.deepEqual(
+    after.find((a) => a.record_key === "c"),
+    before[1],
+  );
+  assert.equal(after.find((a) => a.record_key === "c").label, "Detail c");
+  const contradicted = after.find((a) => a.record_key === "d" && !a.retired_at);
+  assert.equal(contradicted.outcome, "missing_evidence");
+  assert.equal(contradicted.capture_hash, null);
+  const queue = await reviewPlaces(c, new URLSearchParams({ run: runId }));
+  assert.equal(
+    queue.rows.find((a) => a.record_key === "a").capture_url,
+    "https://example.test/final-listing",
+  );
+  assert.equal(
+    queue.rows.find((a) => a.record_key === "c").capture_url,
+    "https://example.test/final-detail",
+  );
+  assert.equal(queue.rows.find((a) => a.record_key === "d").capture_url, null);
+  const retry = await deliverSnapshot(c, snapshot);
+  assert.equal(retry.duplicate, true);
+  assert.equal(retry.receiptId, receipt.receiptId);
+  assert.deepEqual(await assignments(), after);
 });
 
 test("a complete run is delivered once with counts, evidence and projections intact", async (t) => {
@@ -182,6 +300,8 @@ test("a complete run is delivered once with counts, evidence and projections int
     "008_research_events.sql",
     "009_organizer_date_reviews.sql",
     "010_read_organizer_date_reviews.sql",
+    "011_venue_resolution.sql",
+    "012_venue_claim_provenance.sql",
   ]);
   assert.deepEqual(
     await readFile(join(root, "journal.sqlite")),
@@ -455,7 +575,8 @@ test("resumed listings keep their first ingestion across projection changes and 
   t.after(() => rm(priorMigrations, { recursive: true, force: true }));
   await cp(MIGRATIONS_DIR, priorMigrations, {
     recursive: true,
-    filter: (path) => !/(008_research_events|009_organizer_date_reviews|010_read_organizer_date_reviews)\.sql$/.test(path),
+    filter: (path) =>
+      !/^\d{3}_/.test(basename(path)) || basename(path) < "008_",
   });
   await Promise.all([
     migrate(live),

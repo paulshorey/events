@@ -1,0 +1,3420 @@
+{
+  "cities": [
+    {
+      "id": "chicago-il-us",
+      "name": "Chicago",
+      "region": "IL",
+      "country": "US",
+      "timeZone": "America/Chicago"
+    },
+    {
+      "id": "san-diego-ca-us",
+      "name": "San Diego",
+      "region": "CA",
+      "country": "US",
+      "timeZone": "America/Los_Angeles"
+    },
+    {
+      "id": "denver-co-us",
+      "name": "Denver",
+      "region": "CO",
+      "country": "US",
+      "timeZone": "America/Denver"
+    }
+  ],
+  "references": [
+    {
+      "path": "venue-evidence/1a1c6c77b7b8dad535fd67d7112372f3bd09fff99190954891170f9a9e8264d0.gz",
+      "hash": "1a1c6c77b7b8dad535fd67d7112372f3bd09fff99190954891170f9a9e8264d0",
+      "url": "https://maps.uchicago.edu/",
+      "fetchedAt": "2026-12-02T03:07:34Z",
+      "bytes": 79279
+    },
+    {
+      "path": "venue-evidence/da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2.gz",
+      "hash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "url": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "fetchedAt": "2026-12-02T03:05:22Z",
+      "bytes": 1095586
+    },
+    {
+      "path": "venue-evidence/ab827b6b97f70762ef1d2b5b9fd300325fdeb77507aa4132caeca138d4ebe571.gz",
+      "hash": "ab827b6b97f70762ef1d2b5b9fd300325fdeb77507aa4132caeca138d4ebe571",
+      "url": "https://www.logancenter.uchicago.edu/resources2/facilities",
+      "fetchedAt": "2026-12-02T03:07:34Z",
+      "bytes": 332735
+    },
+    {
+      "path": "venue-evidence/0f66694f23e06c927dc483acbb1a2ab824466c2e010f4b79fe8381a371f58e66.gz",
+      "hash": "0f66694f23e06c927dc483acbb1a2ab824466c2e010f4b79fe8381a371f58e66",
+      "url": "https://events.uchicago.edu/event/283407-eampe-seminar-zachary-hajian-forooshani",
+      "fetchedAt": "2026-12-02T03:07:34Z",
+      "bytes": 99462
+    },
+    {
+      "path": "venue-evidence/3a2fac50a7e259f1c6e5b2ebdd4b3cd4a2af128d01eabe6bdee570f92c657d43.gz",
+      "hash": "3a2fac50a7e259f1c6e5b2ebdd4b3cd4a2af128d01eabe6bdee570f92c657d43",
+      "url": "https://biologicalsciences.uchicago.edu/event/program-computational-biology-seminar-sherif-negm",
+      "fetchedAt": "2026-12-02T03:07:34Z",
+      "bytes": 13571
+    },
+    {
+      "path": "venue-evidence/8cda7077f43693768b8782816cbc729a6ca13061e6696aaf32126be469a50b26.gz",
+      "hash": "8cda7077f43693768b8782816cbc729a6ca13061e6696aaf32126be469a50b26",
+      "url": "https://hbpl.uchicago.edu/new-page-2",
+      "fetchedAt": "2026-12-02T03:07:34Z",
+      "bytes": 76148
+    },
+    {
+      "path": "venue-evidence/b2e2cc36bd5b8782dbb4379596d44548145dcbbb78a768f22dd905ef86c963ae.gz",
+      "hash": "b2e2cc36bd5b8782dbb4379596d44548145dcbbb78a768f22dd905ef86c963ae",
+      "url": "https://www.visitsandiego.com/contact",
+      "fetchedAt": "2026-12-02T03:07:34Z",
+      "bytes": 76436
+    },
+    {
+      "path": "venue-evidence/3319f925c336133ca36f69667fd3226f5464b8a6d27e6fd969e1e42d0961ad7d.gz",
+      "hash": "3319f925c336133ca36f69667fd3226f5464b8a6d27e6fd969e1e42d0961ad7d",
+      "url": "https://newmancenterpresents.com/visit",
+      "fetchedAt": "2026-12-02T03:07:34Z",
+      "bytes": 46154
+    },
+    {
+      "path": "venue-evidence/bd062f86c7c4ea298a7bce2a22d6f1399b8e681190c86b3d6cf09aae36c36ab3.gz",
+      "hash": "bd062f86c7c4ea298a7bce2a22d6f1399b8e681190c86b3d6cf09aae36c36ab3",
+      "url": "https://ritchiecenter.du.edu/sports/2020/5/5/parking-directions",
+      "fetchedAt": "2026-12-02T03:07:34Z",
+      "bytes": 268857
+    },
+    {
+      "path": "venue-evidence/7c5197607236d4d29c5bb1234b4fe49aee2ca632fa04902b24f2c522de307943.gz",
+      "hash": "7c5197607236d4d29c5bb1234b4fe49aee2ca632fa04902b24f2c522de307943",
+      "url": "https://isac.uchicago.edu/admission-hours-directions",
+      "fetchedAt": "2026-12-02T03:08:56Z",
+      "bytes": 190419
+    },
+    {
+      "path": "venue-evidence/a40e3314a88ccb89d94323bf05cc22d83e57d26b39f1e4a2e32af288ebe72850.gz",
+      "hash": "a40e3314a88ccb89d94323bf05cc22d83e57d26b39f1e4a2e32af288ebe72850",
+      "url": "https://www.logancenter.uchicago.edu/visit",
+      "fetchedAt": "2026-12-02T03:08:57Z",
+      "bytes": 448573
+    },
+    {
+      "path": "venue-evidence/54addc4237808c1e7c8434d342b6c3ac6371b214a39aabed856febd1ce96fcf0.gz",
+      "hash": "54addc4237808c1e7c8434d342b6c3ac6371b214a39aabed856febd1ce96fcf0",
+      "url": "https://media.mapme.com/map/055258dd-10ca-4753-8786-f5e1c8f87fc8/geoFeatures/bbe4119d-4792-48d9-aff1-ca4fc6e03455/geodata-1.json",
+      "fetchedAt": "2026-12-02T03:09:07Z",
+      "bytes": 4737
+    },
+    {
+      "path": "venue-evidence/6d7f7d49b8a1740b4751857024483eb75e2874af4eb670b9faba99065488dbb2.gz",
+      "hash": "6d7f7d49b8a1740b4751857024483eb75e2874af4eb670b9faba99065488dbb2",
+      "url": "https://media.mapme.com/map/055258dd-10ca-4753-8786-f5e1c8f87fc8/geoFeatures/c68fd691-e254-4334-9dc5-a20fa3039179/geodata-3.json",
+      "fetchedAt": "2026-12-02T03:09:10Z",
+      "bytes": 10857
+    },
+    {
+      "path": "venue-evidence/e055e1db10fb8fcedeff195a735cab1fcdf1c6379153f7e5ce10983142c9dcfc.gz",
+      "hash": "e055e1db10fb8fcedeff195a735cab1fcdf1c6379153f7e5ce10983142c9dcfc",
+      "url": "https://media.mapme.com/map/055258dd-10ca-4753-8786-f5e1c8f87fc8/geoFeatures/8756f4e5-c6f2-409f-a332-601bad96a741/geodata-1.json",
+      "fetchedAt": "2026-12-02T03:09:11Z",
+      "bytes": 29054
+    },
+    {
+      "path": "venue-evidence/e1d2a48601235b6e369aa29fed6e0cb7c42539dcba9294140ece85036f9351c1.gz",
+      "hash": "e1d2a48601235b6e369aa29fed6e0cb7c42539dcba9294140ece85036f9351c1",
+      "url": "https://media.mapme.com/map/055258dd-10ca-4753-8786-f5e1c8f87fc8/geoFeatures/a7bdc20a-198e-404f-90af-551541e92cd9/geodata-1.json",
+      "fetchedAt": "2026-12-02T03:09:12Z",
+      "bytes": 5512
+    },
+    {
+      "path": "venue-evidence/26380d3ebe2674286ec58c2728410934b7dd7a7accba7c9cee1f19acd4d2d27d.gz",
+      "hash": "26380d3ebe2674286ec58c2728410934b7dd7a7accba7c9cee1f19acd4d2d27d",
+      "url": "https://media.mapme.com/map/055258dd-10ca-4753-8786-f5e1c8f87fc8/geoFeatures/a5416c83-ee57-4905-ad28-dc6ffd8d5de6/geodata-1.json",
+      "fetchedAt": "2026-12-02T03:09:13Z",
+      "bytes": 7524
+    },
+    {
+      "path": "venue-evidence/84d0a84684c7ad1e0456928beda70dbf7784c6318a6674f1bd9fee383c0383c8.gz",
+      "hash": "84d0a84684c7ad1e0456928beda70dbf7784c6318a6674f1bd9fee383c0383c8",
+      "url": "https://media.mapme.com/map/055258dd-10ca-4753-8786-f5e1c8f87fc8/geoFeatures/41951093-80a1-4a3a-b8de-32767b8a1967/geodata-1.json",
+      "fetchedAt": "2026-12-02T03:09:14Z",
+      "bytes": 8721
+    },
+    {
+      "path": "venue-evidence/e94ea7b3b6795cff601e95473a464220ca72efcd3f8c75c2ca5a83f1f407044e.gz",
+      "hash": "e94ea7b3b6795cff601e95473a464220ca72efcd3f8c75c2ca5a83f1f407044e",
+      "url": "https://humanitiesday2011.uchicago.edu/presentations.html",
+      "fetchedAt": "2026-12-02T03:12:03Z",
+      "bytes": 62840
+    },
+    {
+      "path": "venue-evidence/bfb884eeaf8279bd6fc97020c24df31ede85ec3ba73ee140013e52af8f5d5b48.gz",
+      "hash": "bfb884eeaf8279bd6fc97020c24df31ede85ec3ba73ee140013e52af8f5d5b48",
+      "url": "https://ccrf.uchicago.edu/connect-us",
+      "fetchedAt": "2026-12-02T03:12:03Z",
+      "bytes": 45231
+    },
+    {
+      "path": "venue-evidence/f6c18aaca5a0b202111df4aeed52e4c0d081578786edf2649afbe3bb6854c2bb.gz",
+      "hash": "f6c18aaca5a0b202111df4aeed52e4c0d081578786edf2649afbe3bb6854c2bb",
+      "url": "https://cegu.uchicago.edu/events/conference-2026/justice-in-the-water/",
+      "fetchedAt": "2026-12-02T03:12:03Z",
+      "bytes": 120150
+    },
+    {
+      "path": "venue-evidence/ffa2f3f1e5851a94dfddd282b7a41d5d2d0d1294d7a01f350660afb2647d7609.gz",
+      "hash": "ffa2f3f1e5851a94dfddd282b7a41d5d2d0d1294d7a01f350660afb2647d7609",
+      "url": "https://music.uchicago.edu/department/department-music/accessibility",
+      "fetchedAt": "2026-12-02T03:12:03Z",
+      "bytes": 71800
+    },
+    {
+      "path": "venue-evidence/aa7d6227cec1b9eff43d8e3456a495675c8b36b95ea6c9189bcd1f8fbd17bb65.gz",
+      "hash": "aa7d6227cec1b9eff43d8e3456a495675c8b36b95ea6c9189bcd1f8fbd17bb65",
+      "url": "https://chicagopresents.uchicago.edu/visit/directions-and-parking",
+      "fetchedAt": "2026-12-02T03:12:03Z",
+      "bytes": 29327
+    },
+    {
+      "path": "venue-evidence/31169a65d38abe583a693bdafbdc049f1ff1999f9c6c7fe0402e4e86a6aa8232.gz",
+      "hash": "31169a65d38abe583a693bdafbdc049f1ff1999f9c6c7fe0402e4e86a6aa8232",
+      "url": "https://www.logancenter.uchicago.edu/cafelogan",
+      "fetchedAt": "2026-12-02T03:12:03Z",
+      "bytes": 352893
+    },
+    {
+      "path": "venue-evidence/4368b78a3d4f320efed92de78ee5a1f28aed3132d851028e1189d040afc84d20.gz",
+      "hash": "4368b78a3d4f320efed92de78ee5a1f28aed3132d851028e1189d040afc84d20",
+      "url": "https://cme.uchicago.edu/TPWMTK26",
+      "fetchedAt": "2026-12-02T03:12:39Z",
+      "bytes": 60948
+    },
+    {
+      "path": "venue-evidence/f03b3a238d122aeca92ce7ad04654afa0f76bf56d2cf1bac173cde7df5124f88.gz",
+      "hash": "f03b3a238d122aeca92ce7ad04654afa0f76bf56d2cf1bac173cde7df5124f88",
+      "url": "https://www.gleachercenter.com/about/contact-us",
+      "fetchedAt": "2026-12-02T03:12:57Z",
+      "bytes": 101179
+    },
+    {
+      "path": "venue-evidence/13b66f35c72995be798dc5cdf5bf224bdf658e05112057d5a8691ccffc34218e.gz",
+      "hash": "13b66f35c72995be798dc5cdf5bf224bdf658e05112057d5a8691ccffc34218e",
+      "url": "https://www.semcoop.com/",
+      "fetchedAt": "2026-12-02T03:12:58Z",
+      "bytes": 243478
+    }
+  ],
+  "venues": [
+    {
+      "id": "uchicago-court-theatre",
+      "cityId": "chicago-il-us",
+      "name": "Court Theatre",
+      "streetAddress": "5535 South Ellis Avenue",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "46385c7c-6b24-4412-bd37-311240935647",
+      "latitude": 41.7939867,
+      "longitude": -87.6008613,
+      "precision": "building",
+      "pointEvidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "pointReferenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "footprintId": "a0168718-3a2a-4fe4-b860-ea3147053779"
+    },
+    {
+      "id": "uchicago-logan-center",
+      "cityId": "chicago-il-us",
+      "name": "Reva and David Logan Center for the Arts",
+      "streetAddress": "915 East 60th Street",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "2be3557b-fa22-43df-9026-596114f9da74",
+      "latitude": 41.7853289,
+      "longitude": -87.60385513,
+      "precision": "building",
+      "pointEvidenceHash": "54addc4237808c1e7c8434d342b6c3ac6371b214a39aabed856febd1ce96fcf0",
+      "pointReferenceUrl": "https://media.mapme.com/map/055258dd-10ca-4753-8786-f5e1c8f87fc8/geoFeatures/bbe4119d-4792-48d9-aff1-ca4fc6e03455/geodata-1.json",
+      "footprintId": "bbe4119d-4792-48d9-aff1-ca4fc6e03455"
+    },
+    {
+      "id": "uchicago-logan-gallery",
+      "cityId": "chicago-il-us",
+      "name": "Logan Center Gallery",
+      "streetAddress": "915 East 60th Street",
+      "type": "room",
+      "referenceUrl": "https://www.logancenter.uchicago.edu/visit",
+      "evidenceHash": "a40e3314a88ccb89d94323bf05cc22d83e57d26b39f1e4a2e32af288ebe72850",
+      "verifiedAt": "2026-12-02T03:08:57Z",
+      "parentId": "uchicago-logan-center"
+    },
+    {
+      "id": "uchicago-logan-performance-hall",
+      "cityId": "chicago-il-us",
+      "name": "Logan Center Performance Hall",
+      "streetAddress": "915 East 60th Street",
+      "type": "room",
+      "referenceUrl": "https://www.logancenter.uchicago.edu/resources2/facilities",
+      "evidenceHash": "ab827b6b97f70762ef1d2b5b9fd300325fdeb77507aa4132caeca138d4ebe571",
+      "verifiedAt": "2026-12-02T03:07:34Z",
+      "parentId": "uchicago-logan-center"
+    },
+    {
+      "id": "uchicago-logan-theater-west",
+      "cityId": "chicago-il-us",
+      "name": "Logan Center Theater West",
+      "streetAddress": "915 East 60th Street",
+      "type": "room",
+      "referenceUrl": "https://www.logancenter.uchicago.edu/resources2/facilities",
+      "evidenceHash": "ab827b6b97f70762ef1d2b5b9fd300325fdeb77507aa4132caeca138d4ebe571",
+      "verifiedAt": "2026-12-02T03:07:34Z",
+      "parentId": "uchicago-logan-center"
+    },
+    {
+      "id": "uchicago-logan-performance-penthouse",
+      "cityId": "chicago-il-us",
+      "name": "Logan Center Performance Penthouse",
+      "streetAddress": "915 East 60th Street",
+      "type": "room",
+      "referenceUrl": "https://www.logancenter.uchicago.edu/resources2/facilities",
+      "evidenceHash": "ab827b6b97f70762ef1d2b5b9fd300325fdeb77507aa4132caeca138d4ebe571",
+      "verifiedAt": "2026-12-02T03:07:34Z",
+      "parentId": "uchicago-logan-center"
+    },
+    {
+      "id": "uchicago-logan-screening-room",
+      "cityId": "chicago-il-us",
+      "name": "Logan Center Screening Room",
+      "streetAddress": "915 East 60th Street",
+      "type": "room",
+      "referenceUrl": "https://www.logancenter.uchicago.edu/resources2/facilities",
+      "evidenceHash": "ab827b6b97f70762ef1d2b5b9fd300325fdeb77507aa4132caeca138d4ebe571",
+      "verifiedAt": "2026-12-02T03:07:34Z",
+      "parentId": "uchicago-logan-center"
+    },
+    {
+      "id": "uchicago-isac",
+      "cityId": "chicago-il-us",
+      "name": "Institute for the Study of Ancient Cultures",
+      "streetAddress": "1155 East 58th Street",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "c79793c4-cccf-49bd-b0af-e350700fd85e"
+    },
+    {
+      "id": "uchicago-isac-museum",
+      "cityId": "chicago-il-us",
+      "name": "ISAC Museum",
+      "streetAddress": "1155 East 58th Street",
+      "type": "museum",
+      "referenceUrl": "https://isac.uchicago.edu/admission-hours-directions",
+      "evidenceHash": "7c5197607236d4d29c5bb1234b4fe49aee2ca632fa04902b24f2c522de307943",
+      "verifiedAt": "2026-12-02T03:08:56Z",
+      "parentId": "uchicago-isac"
+    },
+    {
+      "id": "uchicago-rockefeller-chapel",
+      "cityId": "chicago-il-us",
+      "name": "Rockefeller Memorial Chapel",
+      "streetAddress": "5850 South Woodlawn Avenue",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "bd15992b-5b11-4c77-aa8b-8234386de81e",
+      "latitude": 41.7885138,
+      "longitude": -87.59706639,
+      "precision": "building",
+      "pointEvidenceHash": "6d7f7d49b8a1740b4751857024483eb75e2874af4eb670b9faba99065488dbb2",
+      "pointReferenceUrl": "https://media.mapme.com/map/055258dd-10ca-4753-8786-f5e1c8f87fc8/geoFeatures/c68fd691-e254-4334-9dc5-a20fa3039179/geodata-3.json",
+      "footprintId": "c68fd691-e254-4334-9dc5-a20fa3039179"
+    },
+    {
+      "id": "uchicago-neubauer-collegium",
+      "cityId": "chicago-il-us",
+      "name": "Neubauer Collegium for Culture and Society",
+      "streetAddress": "5701 South Woodlawn Avenue",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "117dc250-cbb6-4415-9ad8-195dc57b8cbe",
+      "latitude": 41.7912882,
+      "longitude": -87.59601994,
+      "precision": "building",
+      "pointEvidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "pointReferenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "footprintId": "3814bce9-0de4-40ab-b2fa-9e0872ccbc1c"
+    },
+    {
+      "id": "uchicago-knapp",
+      "cityId": "chicago-il-us",
+      "name": "Knapp Center for Biomedical Discovery",
+      "streetAddress": "900 East 57th Street",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "589d88e5-4fc2-4abe-a973-4200166642cb",
+      "latitude": 41.7916469,
+      "longitude": -87.6034081,
+      "precision": "building",
+      "pointEvidenceHash": "e055e1db10fb8fcedeff195a735cab1fcdf1c6379153f7e5ce10983142c9dcfc",
+      "pointReferenceUrl": "https://media.mapme.com/map/055258dd-10ca-4753-8786-f5e1c8f87fc8/geoFeatures/8756f4e5-c6f2-409f-a332-601bad96a741/geodata-1.json",
+      "footprintId": "8756f4e5-c6f2-409f-a332-601bad96a741"
+    },
+    {
+      "id": "uchicago-knapp-1103",
+      "cityId": "chicago-il-us",
+      "name": "Knapp Center for Biomedical Discovery, Auditorium 1103",
+      "streetAddress": "900 East 57th Street",
+      "type": "room",
+      "referenceUrl": "https://events.uchicago.edu/event/283407-eampe-seminar-zachary-hajian-forooshani",
+      "evidenceHash": "0f66694f23e06c927dc483acbb1a2ab824466c2e010f4b79fe8381a371f58e66",
+      "verifiedAt": "2026-12-02T03:07:34Z",
+      "parentId": "uchicago-knapp"
+    },
+    {
+      "id": "uchicago-cummings",
+      "cityId": "chicago-il-us",
+      "name": "Cummings Life Sciences Center",
+      "streetAddress": "920 East 58th Street",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "80a1e25b-861a-41ba-a14f-cfd95ee324b0",
+      "latitude": 41.789865,
+      "longitude": -87.6027639,
+      "precision": "building",
+      "pointEvidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "pointReferenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "footprintId": "11f5377c-0357-41f3-b9a7-a439da0193c8"
+    },
+    {
+      "id": "uchicago-cummings-119",
+      "cityId": "chicago-il-us",
+      "name": "Cummings Life Sciences Center, Room 119",
+      "streetAddress": "920 East 58th Street",
+      "type": "room",
+      "referenceUrl": "https://biologicalsciences.uchicago.edu/event/program-computational-biology-seminar-sherif-negm",
+      "evidenceHash": "3a2fac50a7e259f1c6e5b2ebdd4b3cd4a2af128d01eabe6bdee570f92c657d43",
+      "verifiedAt": "2026-12-02T03:07:34Z",
+      "parentId": "uchicago-cummings"
+    },
+    {
+      "id": "uchicago-bslc",
+      "cityId": "chicago-il-us",
+      "name": "Biological Science Learning Center",
+      "streetAddress": "924 East 57th Street",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "e8dfb296-6917-449a-914e-4b2b04242b74",
+      "latitude": 41.79180156,
+      "longitude": -87.60277229,
+      "precision": "building",
+      "pointEvidenceHash": "e1d2a48601235b6e369aa29fed6e0cb7c42539dcba9294140ece85036f9351c1",
+      "pointReferenceUrl": "https://media.mapme.com/map/055258dd-10ca-4753-8786-f5e1c8f87fc8/geoFeatures/a7bdc20a-198e-404f-90af-551541e92cd9/geodata-1.json",
+      "footprintId": "a7bdc20a-198e-404f-90af-551541e92cd9"
+    },
+    {
+      "id": "uchicago-bslc-115",
+      "cityId": "chicago-il-us",
+      "name": "Biological Sciences Learning Center, Auditorium 115",
+      "streetAddress": "924 East 57th Street",
+      "type": "room",
+      "referenceUrl": "https://hbpl.uchicago.edu/new-page-2",
+      "evidenceHash": "8cda7077f43693768b8782816cbc729a6ca13061e6696aaf32126be469a50b26",
+      "verifiedAt": "2026-12-02T03:07:34Z",
+      "parentId": "uchicago-bslc"
+    },
+    {
+      "id": "uchicago-surgery-brain",
+      "cityId": "chicago-il-us",
+      "name": "Surgery Brain Research Institute",
+      "streetAddress": "5812 South Ellis Avenue",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "b23db7ad-311c-499a-88aa-34dd7d1a228c",
+      "latitude": 41.7891207,
+      "longitude": -87.6018054,
+      "precision": "building",
+      "pointEvidenceHash": "26380d3ebe2674286ec58c2728410934b7dd7a7accba7c9cee1f19acd4d2d27d",
+      "pointReferenceUrl": "https://media.mapme.com/map/055258dd-10ca-4753-8786-f5e1c8f87fc8/geoFeatures/a5416c83-ee57-4905-ad28-dc6ffd8d5de6/geodata-1.json",
+      "footprintId": "a5416c83-ee57-4905-ad28-dc6ffd8d5de6"
+    },
+    {
+      "id": "uchicago-student-wellness",
+      "cityId": "chicago-il-us",
+      "name": "Student Wellness Center",
+      "streetAddress": "840 East 59th Street",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "1bc76a64-d9f2-4df5-8581-ea6e1518bf5a"
+    },
+    {
+      "id": "uchicago-smart-museum",
+      "cityId": "chicago-il-us",
+      "name": "Smart Museum of Art",
+      "streetAddress": "5550 South Greenwood Avenue",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "430c9f82-2183-454e-b55a-f1378870a724",
+      "latitude": 41.79350071,
+      "longitude": -87.60020212,
+      "precision": "building",
+      "pointEvidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "pointReferenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "footprintId": "2a4e1756-1305-4b08-bfce-bb64a897423f"
+    },
+    {
+      "id": "uchicago-arts-incubator",
+      "cityId": "chicago-il-us",
+      "name": "Washington Park Arts Incubator",
+      "streetAddress": "301 East Garfield Blvd",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "fda5ea77-fd06-4d03-9893-f0e0a53d0178",
+      "latitude": 41.7941347,
+      "longitude": -87.61895858,
+      "precision": "building",
+      "pointEvidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "pointReferenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "footprintId": "ed275c74-bd9f-428c-b66f-3b2ce68475eb"
+    },
+    {
+      "id": "uchicago-logan-cafe",
+      "cityId": "chicago-il-us",
+      "name": "Café Logan",
+      "streetAddress": "915 East 60th Street",
+      "type": "room",
+      "referenceUrl": "https://www.logancenter.uchicago.edu/cafelogan",
+      "evidenceHash": "31169a65d38abe583a693bdafbdc049f1ff1999f9c6c7fe0402e4e86a6aa8232",
+      "verifiedAt": "2026-12-02T03:12:03Z",
+      "parentId": "uchicago-logan-center"
+    },
+    {
+      "id": "uchicago-kent",
+      "cityId": "chicago-il-us",
+      "name": "Kent Chemical Laboratory",
+      "streetAddress": "1020-24 East 58th Street",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "9189ab8c-9d47-4daa-be8f-1f093204ebae",
+      "latitude": 41.7900849,
+      "longitude": -87.6001529,
+      "precision": "building",
+      "pointEvidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "pointReferenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "footprintId": "75fdc1fa-4a86-4eed-9c84-82994a02814f"
+    },
+    {
+      "id": "uchicago-kent-120",
+      "cityId": "chicago-il-us",
+      "name": "Kent Chemical Laboratory, Room 120",
+      "streetAddress": "1020-24 East 58th Street",
+      "type": "room",
+      "referenceUrl": "https://humanitiesday2011.uchicago.edu/presentations.html",
+      "evidenceHash": "e94ea7b3b6795cff601e95473a464220ca72efcd3f8c75c2ca5a83f1f407044e",
+      "verifiedAt": "2026-12-02T03:12:03Z",
+      "parentId": "uchicago-kent"
+    },
+    {
+      "id": "uchicago-stuart",
+      "cityId": "chicago-il-us",
+      "name": "Stuart Hall",
+      "streetAddress": "5835 South Greenwood Avenue",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "844b0068-c1b8-419c-84f8-b0a0a0a59908"
+    },
+    {
+      "id": "uchicago-stuart-102",
+      "cityId": "chicago-il-us",
+      "name": "Stuart Hall, Room 102",
+      "streetAddress": "5835 South Greenwood Avenue",
+      "type": "room",
+      "referenceUrl": "https://humanitiesday2011.uchicago.edu/presentations.html",
+      "evidenceHash": "e94ea7b3b6795cff601e95473a464220ca72efcd3f8c75c2ca5a83f1f407044e",
+      "verifiedAt": "2026-12-02T03:12:03Z",
+      "parentId": "uchicago-stuart"
+    },
+    {
+      "id": "uchicago-social-science",
+      "cityId": "chicago-il-us",
+      "name": "Social Science Research Building",
+      "streetAddress": "1126 East 59th Street",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "a94bb01a-60bf-4cb0-8dd2-197b6ad236ce"
+    },
+    {
+      "id": "uchicago-social-science-tea",
+      "cityId": "chicago-il-us",
+      "name": "Social Science Research Building, Tea Room",
+      "streetAddress": "1126 East 59th Street",
+      "type": "room",
+      "referenceUrl": "https://cegu.uchicago.edu/events/conference-2026/justice-in-the-water/",
+      "evidenceHash": "f6c18aaca5a0b202111df4aeed52e4c0d081578786edf2649afbe3bb6854c2bb",
+      "verifiedAt": "2026-12-02T03:12:03Z",
+      "parentId": "uchicago-social-science"
+    },
+    {
+      "id": "uchicago-goodspeed",
+      "cityId": "chicago-il-us",
+      "name": "Goodspeed Hall",
+      "streetAddress": "5845 South Ellis Avenue",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "5a159a74-659c-4326-82d7-5fe95d8575b7",
+      "latitude": 41.7881215,
+      "longitude": -87.60096086,
+      "precision": "building",
+      "pointEvidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "pointReferenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "footprintId": "dcee0e0b-d2f0-4618-80a7-ab85a2b9905e"
+    },
+    {
+      "id": "uchicago-goodspeed-fulton",
+      "cityId": "chicago-il-us",
+      "name": "Fulton Recital Hall",
+      "streetAddress": "5845 South Ellis Avenue",
+      "type": "room",
+      "referenceUrl": "https://music.uchicago.edu/department/department-music/accessibility",
+      "evidenceHash": "ffa2f3f1e5851a94dfddd282b7a41d5d2d0d1294d7a01f350660afb2647d7609",
+      "verifiedAt": "2026-12-02T03:12:03Z",
+      "parentId": "uchicago-goodspeed"
+    },
+    {
+      "id": "uchicago-billings",
+      "cityId": "chicago-il-us",
+      "name": "Albert Merritt Billings Hospital",
+      "streetAddress": "950 East 59th Street",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "71469d0a-788a-4698-bc8c-e51d20c7d6f9"
+    },
+    {
+      "id": "uchicago-billings-w229",
+      "cityId": "chicago-il-us",
+      "name": "Albert Merritt Billings Hospital, Room W229",
+      "streetAddress": "950 East 59th Street",
+      "type": "room",
+      "referenceUrl": "https://cme.uchicago.edu/TPWMTK26",
+      "evidenceHash": "4368b78a3d4f320efed92de78ee5a1f28aed3132d851028e1189d040afc84d20",
+      "verifiedAt": "2026-12-02T03:12:39Z",
+      "parentId": "uchicago-billings"
+    },
+    {
+      "id": "uchicago-harper-library",
+      "cityId": "chicago-il-us",
+      "name": "Harper Memorial Library",
+      "streetAddress": "1116 East 59th Street",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "2a5529b6-1f8a-4476-9dcd-3a36756e0f61"
+    },
+    {
+      "id": "uchicago-harper-library-284",
+      "cityId": "chicago-il-us",
+      "name": "Harper Memorial Library, Room 284",
+      "streetAddress": "1116 East 59th Street",
+      "type": "room",
+      "referenceUrl": "https://ccrf.uchicago.edu/connect-us",
+      "evidenceHash": "bfb884eeaf8279bd6fc97020c24df31ede85ec3ba73ee140013e52af8f5d5b48",
+      "verifiedAt": "2026-12-02T03:12:03Z",
+      "parentId": "uchicago-harper-library"
+    },
+    {
+      "id": "uchicago-harper-library-286",
+      "cityId": "chicago-il-us",
+      "name": "Harper Memorial Library, Room 286",
+      "streetAddress": "1116 East 59th Street",
+      "type": "room",
+      "referenceUrl": "https://ccrf.uchicago.edu/connect-us",
+      "evidenceHash": "bfb884eeaf8279bd6fc97020c24df31ede85ec3ba73ee140013e52af8f5d5b48",
+      "verifiedAt": "2026-12-02T03:12:03Z",
+      "parentId": "uchicago-harper-library"
+    },
+    {
+      "id": "uchicago-mandel",
+      "cityId": "chicago-il-us",
+      "name": "Mandel Hall",
+      "streetAddress": "1131 East 57th Street",
+      "type": "building",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "verifiedAt": "2026-12-02T03:05:22Z",
+      "directorySectionId": "0ef876a9-1eaa-474b-8491-eecbc87fe536",
+      "latitude": 41.79066803,
+      "longitude": -87.59839367,
+      "precision": "building",
+      "pointEvidenceHash": "84d0a84684c7ad1e0456928beda70dbf7784c6318a6674f1bd9fee383c0383c8",
+      "pointReferenceUrl": "https://media.mapme.com/map/055258dd-10ca-4753-8786-f5e1c8f87fc8/geoFeatures/41951093-80a1-4a3a-b8de-32767b8a1967/geodata-1.json",
+      "footprintId": "41951093-80a1-4a3a-b8de-32767b8a1967"
+    },
+    {
+      "id": "chicago-gleacher",
+      "cityId": "chicago-il-us",
+      "name": "Gleacher Center",
+      "streetAddress": "450 North Cityfront Plaza Dr.",
+      "type": "building",
+      "referenceUrl": "https://www.gleachercenter.com/about/contact-us",
+      "evidenceHash": "f03b3a238d122aeca92ce7ad04654afa0f76bf56d2cf1bac173cde7df5124f88",
+      "verifiedAt": "2026-12-02T03:12:57Z"
+    },
+    {
+      "id": "chicago-seminary-coop",
+      "cityId": "chicago-il-us",
+      "name": "Seminary Co-op Bookstore",
+      "streetAddress": "5751 S. Woodlawn Ave.",
+      "type": "building",
+      "referenceUrl": "https://www.semcoop.com/",
+      "evidenceHash": "13b66f35c72995be798dc5cdf5bf224bdf658e05112057d5a8691ccffc34218e",
+      "verifiedAt": "2026-12-02T03:12:58Z"
+    },
+    {
+      "id": "san-diego-convention-center",
+      "cityId": "san-diego-ca-us",
+      "name": "San Diego Convention Center",
+      "streetAddress": "111 W. Harbor Drive",
+      "type": "convention-center",
+      "referenceUrl": "https://www.visitsandiego.com/contact",
+      "evidenceHash": "b2e2cc36bd5b8782dbb4379596d44548145dcbbb78a768f22dd905ef86c963ae",
+      "verifiedAt": "2026-12-02T03:07:34Z"
+    },
+    {
+      "id": "du-hamilton-gymnasium",
+      "cityId": "denver-co-us",
+      "name": "Hamilton Gymnasium",
+      "streetAddress": "2240 E. Buchtel Blvd.",
+      "type": "gymnasium",
+      "referenceUrl": "https://ritchiecenter.du.edu/sports/2020/5/5/parking-directions",
+      "evidenceHash": "bd062f86c7c4ea298a7bce2a22d6f1399b8e681190c86b3d6cf09aae36c36ab3",
+      "verifiedAt": "2026-12-02T03:07:34Z"
+    }
+  ],
+  "mappings": [
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "202",
+      "label": "Court Theatre",
+      "decision": "accepted",
+      "affected": 60,
+      "basis": "The directory identifies Court Theatre at 5535 South Ellis. The separately named production center is at a different address.",
+      "venueId": "uchicago-court-theatre",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Court Theatre"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.793987,
+          "longitude": -87.600861
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "282065|2027-03-12T19:30:00-06:00",
+        "pageId": 24,
+        "index": 44,
+        "captureHash": "3c78a49480044dfd6a89136aea3bc5bd88b60f57b2204f0882af7b6788cd5764"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "791",
+      "label": "Logan Center for the Arts",
+      "decision": "accepted",
+      "affected": 6,
+      "basis": "Named building in the campus directory.",
+      "venueId": "uchicago-logan-center",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Logan Center for the Arts",
+        "Logan Center for the Arts, Performance Hall",
+        "Logan Center for the Arts, Room 801"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.785866,
+          "longitude": -87.603828
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "269492|2027-03-25T19:30:00-05:00",
+        "pageId": 25,
+        "index": 18,
+        "captureHash": "ee42bd6c711b59743cfe8ed9ab5cfc1b6da2ddb4cc1e651603d45a9b663483bd"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "461",
+      "label": "Logan Center, Gallery",
+      "decision": "accepted",
+      "affected": 55,
+      "basis": "The published room label agrees with the university's venue or departmental reference. The address and any map pin belong to its parent building.",
+      "venueId": "uchicago-logan-gallery",
+      "evidenceHash": "a40e3314a88ccb89d94323bf05cc22d83e57d26b39f1e4a2e32af288ebe72850",
+      "referenceUrl": "https://www.logancenter.uchicago.edu/visit",
+      "sourceAddresses": [
+        "Logan Center, Gallery"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.785727,
+          "longitude": -87.603803
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "274073|2026-12-19T09:00:00-06:00",
+        "pageId": 18,
+        "index": 6,
+        "captureHash": "0ac6623953d4363c80d229409b44a30b4a0187107a51c734946647325011fac3"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "464",
+      "label": "Logan Center, Performance Hall",
+      "decision": "accepted",
+      "affected": 12,
+      "basis": "The published room label agrees with the university's venue or departmental reference. The address and any map pin belong to its parent building.",
+      "venueId": "uchicago-logan-performance-hall",
+      "evidenceHash": "ab827b6b97f70762ef1d2b5b9fd300325fdeb77507aa4132caeca138d4ebe571",
+      "referenceUrl": "https://www.logancenter.uchicago.edu/resources2/facilities",
+      "sourceAddresses": [
+        "Logan Center, Performance Hall"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.785727,
+          "longitude": -87.603803
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "269480|2027-04-04T15:00:00-05:00",
+        "pageId": 25,
+        "index": 71,
+        "captureHash": "ee42bd6c711b59743cfe8ed9ab5cfc1b6da2ddb4cc1e651603d45a9b663483bd"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "473",
+      "label": "Logan Center, Theater West",
+      "decision": "accepted",
+      "affected": 3,
+      "basis": "The published room label agrees with the university's venue or departmental reference. The address and any map pin belong to its parent building.",
+      "venueId": "uchicago-logan-theater-west",
+      "evidenceHash": "ab827b6b97f70762ef1d2b5b9fd300325fdeb77507aa4132caeca138d4ebe571",
+      "referenceUrl": "https://www.logancenter.uchicago.edu/resources2/facilities",
+      "sourceAddresses": [
+        "Logan Center, Theater West"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.785727,
+          "longitude": -87.603803
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285704|2026-12-02T18:00:00-06:00",
+        "pageId": 14,
+        "index": 73,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "467",
+      "label": "Logan Center, Performance Penthouse",
+      "decision": "accepted",
+      "affected": 2,
+      "basis": "The published room label agrees with the university's venue or departmental reference. The address and any map pin belong to its parent building.",
+      "venueId": "uchicago-logan-performance-penthouse",
+      "evidenceHash": "ab827b6b97f70762ef1d2b5b9fd300325fdeb77507aa4132caeca138d4ebe571",
+      "referenceUrl": "https://www.logancenter.uchicago.edu/resources2/facilities",
+      "sourceAddresses": [
+        "Logan Center, Performance Penthouse"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.785727,
+          "longitude": -87.603803
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "273129|2026-12-06T15:00:00-06:00",
+        "pageId": 15,
+        "index": 97,
+        "captureHash": "706386971c705866359fd8bb39be0479ab198688fe05457731fa0d88d1753e08"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "470",
+      "label": "Logan Center, Screening Room",
+      "decision": "accepted",
+      "affected": 1,
+      "basis": "The published room label agrees with the university's venue or departmental reference. The address and any map pin belong to its parent building.",
+      "venueId": "uchicago-logan-screening-room",
+      "evidenceHash": "ab827b6b97f70762ef1d2b5b9fd300325fdeb77507aa4132caeca138d4ebe571",
+      "referenceUrl": "https://www.logancenter.uchicago.edu/resources2/facilities",
+      "sourceAddresses": [
+        "Logan Center, Screening Room"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.785727,
+          "longitude": -87.603803
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285100|2026-12-04T19:00:00-06:00",
+        "pageId": 15,
+        "index": 65,
+        "captureHash": "706386971c705866359fd8bb39be0479ab198688fe05457731fa0d88d1753e08"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "497",
+      "label": "The Institute for the Study of Ancient Cultures (ISAC) Museum",
+      "decision": "accepted",
+      "affected": 33,
+      "basis": "The published room label agrees with the university's venue or departmental reference. The address and any map pin belong to its parent building.",
+      "venueId": "uchicago-isac-museum",
+      "evidenceHash": "7c5197607236d4d29c5bb1234b4fe49aee2ca632fa04902b24f2c522de307943",
+      "referenceUrl": "https://isac.uchicago.edu/admission-hours-directions",
+      "sourceAddresses": [
+        "The Institute for the Study of Ancient Cultures (ISAC) Museum"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.789252,
+          "longitude": -87.597472
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "283346|2027-03-11T00:00:00-06:00",
+        "pageId": 24,
+        "index": 31,
+        "captureHash": "3c78a49480044dfd6a89136aea3bc5bd88b60f57b2204f0882af7b6788cd5764"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "576",
+      "label": "Rockefeller Memorial Chapel",
+      "decision": "accepted",
+      "affected": 32,
+      "basis": "Named chapel in the campus directory.",
+      "venueId": "uchicago-rockefeller-chapel",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Rockefeller Memorial Chapel"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.788547,
+          "longitude": -87.597034
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "283579|2027-03-14T11:00:00-05:00",
+        "pageId": 24,
+        "index": 52,
+        "captureHash": "3c78a49480044dfd6a89136aea3bc5bd88b60f57b2204f0882af7b6788cd5764"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "572",
+      "label": "Rockefeller Chapel",
+      "decision": "accepted",
+      "affected": 10,
+      "basis": "Short publisher label exactly matches the directory name for this chapel.",
+      "venueId": "uchicago-rockefeller-chapel",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Rockefeller Chapel"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.788547,
+          "longitude": -87.597034
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "282024|2026-12-18T19:30:00-06:00",
+        "pageId": 18,
+        "index": 2,
+        "captureHash": "0ac6623953d4363c80d229409b44a30b4a0187107a51c734946647325011fac3"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "484",
+      "label": "Neubauer Collegium for Culture and Society",
+      "decision": "accepted",
+      "affected": 29,
+      "basis": "Named building in the campus directory.",
+      "venueId": "uchicago-neubauer-collegium",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Neubauer Collegium for Culture and Society"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.791282,
+          "longitude": -87.596087
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "276679|2026-12-21T09:00:00-06:00",
+        "pageId": 18,
+        "index": 19,
+        "captureHash": "0ac6623953d4363c80d229409b44a30b4a0187107a51c734946647325011fac3"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "410",
+      "label": "Knapp Center for Biomedical Discovery, Room 1103",
+      "decision": "accepted",
+      "affected": 28,
+      "basis": "The published room label agrees with the university's venue or departmental reference. The address and any map pin belong to its parent building.",
+      "venueId": "uchicago-knapp-1103",
+      "evidenceHash": "0f66694f23e06c927dc483acbb1a2ab824466c2e010f4b79fe8381a371f58e66",
+      "referenceUrl": "https://events.uchicago.edu/event/283407-eampe-seminar-zachary-hajian-forooshani",
+      "sourceAddresses": [
+        "Knapp Center for Biomedical Discovery, Room 1103"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.791647,
+          "longitude": -87.603408
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "272127|2027-03-09T11:00:00-06:00",
+        "pageId": 24,
+        "index": 16,
+        "captureHash": "3c78a49480044dfd6a89136aea3bc5bd88b60f57b2204f0882af7b6788cd5764"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "213",
+      "label": "Cummings Life Science Center, Room 119",
+      "decision": "accepted",
+      "affected": 22,
+      "basis": "The published room label agrees with the university's venue or departmental reference. The address and any map pin belong to its parent building.",
+      "venueId": "uchicago-cummings-119",
+      "evidenceHash": "3a2fac50a7e259f1c6e5b2ebdd4b3cd4a2af128d01eabe6bdee570f92c657d43",
+      "referenceUrl": "https://biologicalsciences.uchicago.edu/event/program-computational-biology-seminar-sherif-negm",
+      "sourceAddresses": [
+        "Cummings Life Science Center, Room 119"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.789865,
+          "longitude": -87.602764
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "283150|2027-03-24T12:00:00-05:00",
+        "pageId": 25,
+        "index": 8,
+        "captureHash": "ee42bd6c711b59743cfe8ed9ab5cfc1b6da2ddb4cc1e651603d45a9b663483bd"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "96",
+      "label": "Biological Sciences Learning Center, Room 115",
+      "decision": "accepted",
+      "affected": 18,
+      "basis": "The published room label agrees with the university's venue or departmental reference. The address and any map pin belong to its parent building.",
+      "venueId": "uchicago-bslc-115",
+      "evidenceHash": "8cda7077f43693768b8782816cbc729a6ca13061e6696aaf32126be469a50b26",
+      "referenceUrl": "https://hbpl.uchicago.edu/new-page-2",
+      "sourceAddresses": [
+        "Biological Sciences Learning Center, Room 115"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.791942,
+          "longitude": -87.602839
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "275105|2027-03-10T12:10:00-06:00",
+        "pageId": 24,
+        "index": 29,
+        "captureHash": "3c78a49480044dfd6a89136aea3bc5bd88b60f57b2204f0882af7b6788cd5764"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "653",
+      "label": "Surgery Brain Research Institutes",
+      "decision": "accepted",
+      "affected": 17,
+      "basis": "Named place and campus directory building entry agree on the identity.",
+      "venueId": "uchicago-surgery-brain",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Surgery Brain Research Institutes, G217",
+        "Surgery Brain Research Institutes, J461"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.789177,
+          "longitude": -87.601951
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285665|2027-03-08T11:00:00-06:00",
+        "pageId": 24,
+        "index": 4,
+        "captureHash": "3c78a49480044dfd6a89136aea3bc5bd88b60f57b2204f0882af7b6788cd5764"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "868",
+      "label": "Student Wellness Center",
+      "decision": "accepted",
+      "affected": 13,
+      "basis": "Named place and campus directory building entry agree on the identity.",
+      "venueId": "uchicago-student-wellness",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Student Wellness Center"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.78791,
+          "longitude": -87.604176
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285043|2026-12-18T15:00:00-06:00",
+        "pageId": 18,
+        "index": 1,
+        "captureHash": "0ac6623953d4363c80d229409b44a30b4a0187107a51c734946647325011fac3"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "621",
+      "label": "Smart Museum of Art",
+      "decision": "accepted",
+      "affected": 10,
+      "basis": "Named place and campus directory building entry agree on the identity.",
+      "venueId": "uchicago-smart-museum",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Smart Museum of Art"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.793464,
+          "longitude": -87.6002
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "281298|2027-02-11T17:30:00-06:00",
+        "pageId": 22,
+        "index": 37,
+        "captureHash": "7aaea7bcb6ad4b1317e6777e40561f8b793a59bc1068159ade331e7284bac608"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "57",
+      "label": "Arts Incubator, Washington Park",
+      "decision": "accepted",
+      "affected": 10,
+      "basis": "Named place and campus directory building entry agree on the identity.",
+      "venueId": "uchicago-arts-incubator",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Arts Incubator, Washington Park"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.794153,
+          "longitude": -87.618985
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "277269|2026-12-19T11:00:00-06:00",
+        "pageId": 18,
+        "index": 7,
+        "captureHash": "0ac6623953d4363c80d229409b44a30b4a0187107a51c734946647325011fac3"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "455",
+      "label": "Logan Center, Café Logan",
+      "decision": "accepted",
+      "affected": 4,
+      "basis": "The published room label agrees with the university's venue or departmental reference. The address and any map pin belong to its parent building.",
+      "venueId": "uchicago-logan-cafe",
+      "evidenceHash": "31169a65d38abe583a693bdafbdc049f1ff1999f9c6c7fe0402e4e86a6aa8232",
+      "referenceUrl": "https://www.logancenter.uchicago.edu/cafelogan",
+      "sourceAddresses": [
+        "Logan Center, Café Logan"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.785727,
+          "longitude": -87.603803
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285801|2027-02-16T19:30:00-06:00",
+        "pageId": 22,
+        "index": 69,
+        "captureHash": "7aaea7bcb6ad4b1317e6777e40561f8b793a59bc1068159ade331e7284bac608"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "402",
+      "label": "Kent Chemical Laboratory, Room 120",
+      "decision": "accepted",
+      "affected": 15,
+      "basis": "The published room label agrees with the university's venue or departmental reference. The address and any map pin belong to its parent building.",
+      "venueId": "uchicago-kent-120",
+      "evidenceHash": "e94ea7b3b6795cff601e95473a464220ca72efcd3f8c75c2ca5a83f1f407044e",
+      "referenceUrl": "https://humanitiesday2011.uchicago.edu/presentations.html",
+      "sourceAddresses": [
+        "Kent Chemical Laboratory, Room 120"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.790085,
+          "longitude": -87.600153
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "273822|2027-03-22T15:45:00-05:00",
+        "pageId": 24,
+        "index": 93,
+        "captureHash": "3c78a49480044dfd6a89136aea3bc5bd88b60f57b2204f0882af7b6788cd5764"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "642",
+      "label": "Stuart Hall, Room 102",
+      "decision": "accepted",
+      "affected": 6,
+      "basis": "The published room label agrees with the university's venue or departmental reference. The address and any map pin belong to its parent building.",
+      "venueId": "uchicago-stuart-102",
+      "evidenceHash": "e94ea7b3b6795cff601e95473a464220ca72efcd3f8c75c2ca5a83f1f407044e",
+      "referenceUrl": "https://humanitiesday2011.uchicago.edu/presentations.html",
+      "sourceAddresses": [
+        "Stuart Hall, Room 102"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.788401,
+          "longitude": -87.599099
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285440|2027-03-23T15:30:00-05:00",
+        "pageId": 25,
+        "index": 2,
+        "captureHash": "ee42bd6c711b59743cfe8ed9ab5cfc1b6da2ddb4cc1e651603d45a9b663483bd"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "634",
+      "label": "Social Science Research, Tea Room",
+      "decision": "accepted",
+      "affected": 6,
+      "basis": "The published room label agrees with the university's venue or departmental reference. The address and any map pin belong to its parent building.",
+      "venueId": "uchicago-social-science-tea",
+      "evidenceHash": "f6c18aaca5a0b202111df4aeed52e4c0d081578786edf2649afbe3bb6854c2bb",
+      "referenceUrl": "https://cegu.uchicago.edu/events/conference-2026/justice-in-the-water/",
+      "sourceAddresses": [
+        "Social Science Research, Tea Room"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.788009,
+          "longitude": -87.598771
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285581|2027-02-11T12:30:00-06:00",
+        "pageId": 22,
+        "index": 35,
+        "captureHash": "7aaea7bcb6ad4b1317e6777e40561f8b793a59bc1068159ade331e7284bac608"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "263",
+      "label": "Goodspeed Hall, Fulton Recital Hall",
+      "decision": "accepted",
+      "affected": 3,
+      "basis": "The published room label agrees with the university's venue or departmental reference. The address and any map pin belong to its parent building.",
+      "venueId": "uchicago-goodspeed-fulton",
+      "evidenceHash": "ffa2f3f1e5851a94dfddd282b7a41d5d2d0d1294d7a01f350660afb2647d7609",
+      "referenceUrl": "https://music.uchicago.edu/department/department-music/accessibility",
+      "sourceAddresses": [
+        "Goodspeed Hall, Fulton Recital Hall"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.788344,
+          "longitude": -87.600903
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "273125|2026-12-01T19:00:00-06:00",
+        "pageId": 14,
+        "index": 36,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "86",
+      "label": "Billings Hospital, Room W229",
+      "decision": "accepted",
+      "affected": 6,
+      "basis": "The published room label agrees with the university's venue or departmental reference. The address and any map pin belong to its parent building.",
+      "venueId": "uchicago-billings-w229",
+      "evidenceHash": "4368b78a3d4f320efed92de78ee5a1f28aed3132d851028e1189d040afc84d20",
+      "referenceUrl": "https://cme.uchicago.edu/TPWMTK26",
+      "sourceAddresses": [
+        "Billings Hospital, Room W229"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.787864,
+          "longitude": -87.602117
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "282893|2027-03-24T09:00:00-05:00",
+        "pageId": 25,
+        "index": 6,
+        "captureHash": "ee42bd6c711b59743cfe8ed9ab5cfc1b6da2ddb4cc1e651603d45a9b663483bd"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "313",
+      "label": "Harper Memorial Library, Room 284",
+      "decision": "accepted",
+      "affected": 4,
+      "basis": "The published room label agrees with the university's venue or departmental reference. The address and any map pin belong to its parent building.",
+      "venueId": "uchicago-harper-library-284",
+      "evidenceHash": "bfb884eeaf8279bd6fc97020c24df31ede85ec3ba73ee140013e52af8f5d5b48",
+      "referenceUrl": "https://ccrf.uchicago.edu/connect-us",
+      "sourceAddresses": [
+        "Harper Memorial Library, Room 284"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.787966,
+          "longitude": -87.599536
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "256160|2027-01-13T14:00:00-06:00",
+        "pageId": 19,
+        "index": 82,
+        "captureHash": "7b6a24846282f4b57b1f0382238814040c0e25fa80921f18f957d4d441dced71"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "314",
+      "label": "Harper Memorial Library, Room 286",
+      "decision": "accepted",
+      "affected": 1,
+      "basis": "The published room label agrees with the university's venue or departmental reference. The address and any map pin belong to its parent building.",
+      "venueId": "uchicago-harper-library-286",
+      "evidenceHash": "bfb884eeaf8279bd6fc97020c24df31ede85ec3ba73ee140013e52af8f5d5b48",
+      "referenceUrl": "https://ccrf.uchicago.edu/connect-us",
+      "sourceAddresses": [
+        "Harper Memorial Library, Room 286"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.787966,
+          "longitude": -87.599536
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285423|2027-01-27T15:00:00-06:00",
+        "pageId": 21,
+        "index": 16,
+        "captureHash": "e656af15e85b39f82730feb7b55df399776a5b7841ea7965d6e62ee360c0634e"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "474",
+      "label": "Mandel Hall",
+      "decision": "accepted",
+      "affected": 5,
+      "basis": "University of Chicago Presents identifies Mandel Hall at 1131 East 57th Street, independently of the shared complex.",
+      "venueId": "uchicago-mandel",
+      "evidenceHash": "aa7d6227cec1b9eff43d8e3456a495675c8b36b95ea6c9189bcd1f8fbd17bb65",
+      "referenceUrl": "https://chicagopresents.uchicago.edu/visit/directions-and-parking",
+      "sourceAddresses": [
+        "Mandel Hall"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.791237,
+          "longitude": -87.59826
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "274022|2026-12-05T20:00:00-06:00",
+        "pageId": 15,
+        "index": 84,
+        "captureHash": "706386971c705866359fd8bb39be0479ab198688fe05457731fa0d88d1753e08"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "259",
+      "label": "Gleacher Center",
+      "decision": "accepted",
+      "affected": 1,
+      "basis": "The operator identifies this named venue and its Chicago street address.",
+      "venueId": "chicago-gleacher",
+      "evidenceHash": "f03b3a238d122aeca92ce7ad04654afa0f76bf56d2cf1bac173cde7df5124f88",
+      "referenceUrl": "https://www.gleachercenter.com/about/contact-us",
+      "sourceAddresses": [
+        "Gleacher Center"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.889648,
+          "longitude": -87.622223
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "282674|2026-12-14T17:00:00-06:00",
+        "pageId": 17,
+        "index": 57,
+        "captureHash": "cd7f5ed76e968e2f9c79de6fd8947fc771e12d002809b09293f9924e06e5f04f"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "620",
+      "label": "Seminary Co-op Bookstore",
+      "decision": "accepted",
+      "affected": 2,
+      "basis": "The operator identifies this named venue and its Chicago street address.",
+      "venueId": "chicago-seminary-coop",
+      "evidenceHash": "13b66f35c72995be798dc5cdf5bf224bdf658e05112057d5a8691ccffc34218e",
+      "referenceUrl": "https://www.semcoop.com/",
+      "sourceAddresses": [
+        "Seminary Co-op Bookstore"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.790145,
+          "longitude": -87.596059
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285544|2026-12-03T16:00:00-06:00",
+        "pageId": 15,
+        "index": 13,
+        "captureHash": "706386971c705866359fd8bb39be0479ab198688fe05457731fa0d88d1753e08"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "1258",
+      "label": "950 E. 59th Street Chicago, IL 60637",
+      "decision": "ambiguous",
+      "affected": 21,
+      "basis": "950 East 59th Street is shared by Armour Clinical Research Building, Albert Merritt Billings Hospital and Wyler Children’s Hospital in the official directory.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Medical Campus, Peck Pavilion, Room N-161"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.78854,
+          "longitude": -87.601935
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "264653|2027-03-09T09:00:00-06:00",
+        "pageId": 24,
+        "index": 13,
+        "captureHash": "3c78a49480044dfd6a89136aea3bc5bd88b60f57b2204f0882af7b6788cd5764"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "1314",
+      "label": "5460 S University Ave, Chicago, IL 60615",
+      "decision": "ambiguous",
+      "affected": 2,
+      "basis": "Street-only publisher label. Several native IDs or facilities share this address; reviewed room or venue identity is missing.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "5460 S University Ave, Chicago, IL 60615"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.796338,
+          "longitude": -87.599132
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285515|2027-01-12T16:00:00-06:00",
+        "pageId": 19,
+        "index": 70,
+        "captureHash": "7b6a24846282f4b57b1f0382238814040c0e25fa80921f18f957d4d441dced71"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "1387",
+      "label": "5460 S University Ave, Chicago, IL 60615",
+      "decision": "ambiguous",
+      "affected": 1,
+      "basis": "Street-only publisher label. Several native IDs or facilities share this address; reviewed room or venue identity is missing.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "5460 S University Ave, Chicago, IL 60615"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.796338,
+          "longitude": -87.599132
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285517|2027-01-12T16:00:00-06:00",
+        "pageId": 19,
+        "index": 71,
+        "captureHash": "7b6a24846282f4b57b1f0382238814040c0e25fa80921f18f957d4d441dced71"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "1386",
+      "label": "5460 S University Ave, Chicago, IL 60615",
+      "decision": "ambiguous",
+      "affected": 1,
+      "basis": "Street-only publisher label. Several native IDs or facilities share this address; reviewed room or venue identity is missing.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "5460 S University Ave, Chicago, IL 60615"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.796338,
+          "longitude": -87.599132
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285516|2027-01-19T16:00:00-06:00",
+        "pageId": 20,
+        "index": 44,
+        "captureHash": "078cb87d73a0052881437a33db69b40c41cad1b924e3663caee2ecede67b6799"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "1335",
+      "label": "5460 S University Ave, Chicago, IL 60615",
+      "decision": "ambiguous",
+      "affected": 1,
+      "basis": "Street-only publisher label. Several native IDs or facilities share this address; reviewed room or venue identity is missing.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Data Science Institute, Faraco Family Commons"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.796338,
+          "longitude": -87.599132
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "277888|2027-02-02T16:00:00-06:00",
+        "pageId": 21,
+        "index": 65,
+        "captureHash": "e656af15e85b39f82730feb7b55df399776a5b7841ea7965d6e62ee360c0634e"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "1318",
+      "label": "915 E 60th Street Chicago, IL 60637",
+      "decision": "ambiguous",
+      "affected": 3,
+      "basis": "Street-only publisher label. Several native IDs or facilities share this address; reviewed room or venue identity is missing.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Logan Center for the Arts, Room 801"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.785164,
+          "longitude": -87.603517
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "274112|2027-02-16T17:00:00-06:00",
+        "pageId": 22,
+        "index": 68,
+        "captureHash": "7aaea7bcb6ad4b1317e6777e40561f8b793a59bc1068159ade331e7284bac608"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "104",
+      "label": "Bond Chapel",
+      "decision": "ambiguous",
+      "affected": 2,
+      "basis": "Bond Chapel and Wieboldt Hall Room 310 D/E share a publisher point while the campus directory places them separately. The source point cannot verify either building or room.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Bond Chapel"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.788653,
+          "longitude": -87.600412
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "283498|2026-12-03T18:30:00-06:00",
+        "pageId": 15,
+        "index": 26,
+        "captureHash": "706386971c705866359fd8bb39be0479ab198688fe05457731fa0d88d1753e08"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "690",
+      "label": "Wieboldt Hall, Room 310 D/E",
+      "decision": "ambiguous",
+      "affected": 7,
+      "basis": "Bond Chapel and Wieboldt Hall Room 310 D/E share a publisher point while the campus directory places them separately. The source point cannot verify either building or room.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Wieboldt Hall, Room 310 D/E"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.788653,
+          "longitude": -87.600412
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "274599|2027-03-29T13:30:00-05:00",
+        "pageId": 25,
+        "index": 38,
+        "captureHash": "ee42bd6c711b59743cfe8ed9ab5cfc1b6da2ddb4cc1e651603d45a9b663483bd"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "1187",
+      "label": "The University of Chicago John W. Boyer Center in Paris",
+      "decision": "unresolved",
+      "affected": 13,
+      "basis": "This is the UChicago center in Paris. The Chicago pilot excludes it from Chicago assignments.",
+      "sourceAddresses": [
+        "The University of Chicago John W. Boyer Center in Paris"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 48.828166,
+          "longitude": 2.378268
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "274626|2026-12-01T02:30:00-06:00",
+        "pageId": 14,
+        "index": 7,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "672",
+      "label": "TechBarSouth, Regenstein Library, room 160",
+      "decision": "ambiguous",
+      "affected": 9,
+      "basis": "Regenstein Library includes distinct TechBarSouth, TechBarEast and Studio labels using the same feed point. The library TechBar reference returned a challenge. A subspace-specific identity still needs corroboration.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "TechBarSouth, Regenstein Library, room 160"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.792279,
+          "longitude": -87.599954
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "278353|2026-12-01T13:00:00-06:00",
+        "pageId": 14,
+        "index": 22,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "670",
+      "label": "TechBarEast , Regenstein Library, room 160",
+      "decision": "ambiguous",
+      "affected": 1,
+      "basis": "Regenstein Library includes distinct TechBarSouth, TechBarEast and Studio labels using the same feed point. The library TechBar reference returned a challenge. A subspace-specific identity still needs corroboration.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "TechBarEast , Regenstein Library, room 160"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.792279,
+          "longitude": -87.599954
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "273501|2026-12-02T15:00:00-06:00",
+        "pageId": 14,
+        "index": 62,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "673",
+      "label": "TechBarStudio",
+      "decision": "ambiguous",
+      "affected": 1,
+      "basis": "Regenstein Library includes distinct TechBarSouth, TechBarEast and Studio labels using the same feed point. The library TechBar reference returned a challenge. A subspace-specific identity still needs corroboration.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "TechBarStudio"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.792279,
+          "longitude": -87.599954
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "282682|2026-12-04T10:00:00-06:00",
+        "pageId": 15,
+        "index": 45,
+        "captureHash": "706386971c705866359fd8bb39be0479ab198688fe05457731fa0d88d1753e08"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "1056",
+      "label": "Data Science Institute",
+      "decision": "ambiguous",
+      "affected": 1,
+      "basis": "The Data Science Institute is an organization. Two source IDs share its name and point; the Faraco Family Commons is a distinct subspace. A verified building and room reference is needed.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Data Science Institute"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.790225,
+          "longitude": -87.602556
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "279629|2027-01-26T16:00:00-06:00",
+        "pageId": 21,
+        "index": 4,
+        "captureHash": "e656af15e85b39f82730feb7b55df399776a5b7841ea7965d6e62ee360c0634e"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "1342",
+      "label": "Data Science Institute",
+      "decision": "ambiguous",
+      "affected": 1,
+      "basis": "The Data Science Institute is an organization. Two source IDs share its name and point; the Faraco Family Commons is a distinct subspace. A verified building and room reference is needed.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Data Science Institute"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.790225,
+          "longitude": -87.602556
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "279632|2027-01-26T16:00:00-06:00",
+        "pageId": 21,
+        "index": 5,
+        "captureHash": "e656af15e85b39f82730feb7b55df399776a5b7841ea7965d6e62ee360c0634e"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "1337",
+      "label": "Data Science Institute, Faraco Family Commons",
+      "decision": "ambiguous",
+      "affected": 1,
+      "basis": "The Data Science Institute is an organization. Two source IDs share its name and point; the Faraco Family Commons is a distinct subspace. A verified building and room reference is needed.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Data Science Institute, Faraco Family Commons"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.796338,
+          "longitude": -87.599132
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "277898|2027-02-02T16:00:00-06:00",
+        "pageId": 21,
+        "index": 66,
+        "captureHash": "e656af15e85b39f82730feb7b55df399776a5b7841ea7965d6e62ee360c0634e"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "839",
+      "label": "Green Line Performing Arts Center, 329 E. Garfield Blvd",
+      "decision": "ambiguous",
+      "affected": 1,
+      "basis": "The Green Line Performing Arts Center label says 329 E. Garfield Blvd. The independent directory gives 325 East Garfield Blvd. Hold the street discrepancy.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Green Line Performing Arts Center, 329 E. Garfield Blvd"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.794156,
+          "longitude": -87.617978
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285158|2026-12-07T19:00:00-06:00",
+        "pageId": 16,
+        "index": 29,
+        "captureHash": "ffef41082c9dd7b8d5cc51c77596c77e1e3adb0335cc90549905f44da4712536"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "1388",
+      "label": "Renyolds Club",
+      "decision": "ambiguous",
+      "affected": 1,
+      "basis": "The source spells the name Renyolds Club. The directory lists Reynolds Clubhouse at 1131 East 57th, which it shares with Mandel Hall. A spelling similarity cannot resolve the venue.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Reynolds Club (5706 S University Ave) Room 002A"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.7913,
+          "longitude": -87.598436
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285715|2026-12-02T18:00:00-06:00",
+        "pageId": 14,
+        "index": 71,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "1112",
+      "label": "940 E 57th St, Chicago, Illinois 60637",
+      "decision": "unresolved",
+      "affected": 6,
+      "basis": "The source specifies an address or suite without an independently established venue identity. An address-only row does not select a building or occupant.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Institute for Mind and Biology"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.791595,
+          "longitude": -87.602285
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "281922|2027-02-12T13:00:00-06:00",
+        "pageId": 22,
+        "index": 44,
+        "captureHash": "7aaea7bcb6ad4b1317e6777e40561f8b793a59bc1068159ade331e7284bac608"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "27",
+      "label": "5737 S. University",
+      "decision": "unresolved",
+      "affected": 5,
+      "basis": "The source specifies an address or suite without an independently established venue identity. An address-only row does not select a building or occupant.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "5737 S. University",
+        "5737 S. University (Chicago Forum)"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.790265,
+          "longitude": -87.597634
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285372|2026-12-01T17:00:00-06:00",
+        "pageId": 14,
+        "index": 30,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "1097",
+      "label": "875 N Michigan Ave, Suite 3500",
+      "decision": "unresolved",
+      "affected": 2,
+      "basis": "The source specifies an address or suite without an independently established venue identity. An address-only row does not select a building or occupant.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "875 N Michigan Ave, Suite 3500"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.898883,
+          "longitude": -87.62315
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "281526|2026-12-08T00:00:00-06:00",
+        "pageId": 16,
+        "index": 35,
+        "captureHash": "ffef41082c9dd7b8d5cc51c77596c77e1e3adb0335cc90549905f44da4712536"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "1333",
+      "label": "1155 E. 60th St.",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The source specifies an address or suite without an independently established venue identity. An address-only row does not select a building or occupant.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Room 344, 1155 E. 60th St."
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.785723,
+          "longitude": -87.597518
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "277294|2026-12-04T12:30:00-06:00",
+        "pageId": 15,
+        "index": 50,
+        "captureHash": "706386971c705866359fd8bb39be0479ab198688fe05457731fa0d88d1753e08"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "874",
+      "label": "1010 E. 59th Street",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The source specifies an address or suite without an independently established venue identity. An address-only row does not select a building or occupant.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "1010 E. 59th Street"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 40.758474,
+          "longitude": -73.959266
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285463|2027-01-26T16:00:00-06:00",
+        "pageId": 21,
+        "index": 6,
+        "captureHash": "e656af15e85b39f82730feb7b55df399776a5b7841ea7965d6e62ee360c0634e"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "1266",
+      "label": "Urban Lounge (first floor), 1155 E. 60th St.",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The source gives a room, lounge or floor at 1155 E. 60th Street. The address does not independently establish that subspace.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Urban Lounge (first floor), 1155 E. 60th St."
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.785689,
+          "longitude": -87.59754
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285432|2026-12-07T09:00:00-06:00",
+        "pageId": 16,
+        "index": 11,
+        "captureHash": "ffef41082c9dd7b8d5cc51c77596c77e1e3adb0335cc90549905f44da4712536"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "856",
+      "label": "1155 E. 60th Street, Room 101, Chicago IL",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The source gives a room, lounge or floor at 1155 E. 60th Street. The address does not independently establish that subspace.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "1155 E. 60th Street, Room 101, Chicago IL"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.785602,
+          "longitude": -87.597124
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285655|2027-01-21T17:30:00-06:00",
+        "pageId": 20,
+        "index": 68,
+        "captureHash": "078cb87d73a0052881437a33db69b40c41cad1b924e3663caee2ecede67b6799"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "1233",
+      "label": "1155 E 60th Street, Room 295",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The source gives a room, lounge or floor at 1155 E. 60th Street. The address does not independently establish that subspace.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "1155 E 60th Street, Room 142 (Please ring the bell at the front door of the building if the door is locked)"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.785689,
+          "longitude": -87.59754
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285125|2026-12-03T11:00:00-06:00",
+        "pageId": 14,
+        "index": 96,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "16",
+      "label": "5710 South Woodlawn Avenue, Room 005 (RSO Office)",
+      "decision": "unresolved",
+      "affected": 2,
+      "basis": "The source gives an RSO Office / room 005 at 5710 South Woodlawn. The office identity and public address need a corroborating source.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "5710 South Woodlawn Avenue"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.791028,
+          "longitude": -87.596749
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "282635|2026-12-01T11:30:00-06:00",
+        "pageId": 14,
+        "index": 17,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "119",
+      "label": "Centers for Gender/Race Studies, Community Room (105)",
+      "decision": "unresolved",
+      "affected": 3,
+      "basis": "The venue label describes shared Gender/Race Studies space. The first-floor seminar room and community room need separate room evidence.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Centers for Gender/Race Studies, Community Room (105)"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.790439,
+          "longitude": -87.597759
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285503|2026-12-02T16:30:00-06:00",
+        "pageId": 14,
+        "index": 67,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "120",
+      "label": "Centers for Gender/Race Studies, First Floor Seminar Room (103)",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The venue label describes shared Gender/Race Studies space. The first-floor seminar room and community room need separate room evidence.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Centers for Gender/Race Studies, First Floor Seminar Room (103)"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.790441,
+          "longitude": -87.597759
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "275404|2026-12-03T12:30:00-06:00",
+        "pageId": 15,
+        "index": 4,
+        "captureHash": "706386971c705866359fd8bb39be0479ab198688fe05457731fa0d88d1753e08"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "95",
+      "label": "Biological Sciences Learning Center, Room 109",
+      "decision": "unresolved",
+      "affected": 4,
+      "basis": "The campus map confirms Biological Science Learning Center at 924 East 57th and the reference confirms Auditorium 115. It does not confirm room 109.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Biological Sciences Learning Center, Room 109"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.791942,
+          "longitude": -87.602839
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "279673|2026-12-02T12:10:00-06:00",
+        "pageId": 14,
+        "index": 55,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "144",
+      "label": "Classics Building, Room 21",
+      "decision": "unresolved",
+      "affected": 5,
+      "basis": "The directory confirms Classics Building, 1010 East 59th. The specific room number lacks an independent room reference.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Classics Building, Room 21"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.787912,
+          "longitude": -87.600829
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "282938|2027-02-18T15:30:00-06:00",
+        "pageId": 22,
+        "index": 87,
+        "captureHash": "7aaea7bcb6ad4b1317e6777e40561f8b793a59bc1068159ade331e7284bac608"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "141",
+      "label": "Classics Building, Room 110",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The directory confirms Classics Building, 1010 East 59th. The specific room number lacks an independent room reference.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Classics Building, Room 110"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.787912,
+          "longitude": -87.600829
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285157|2027-02-18T12:30:00-06:00",
+        "pageId": 22,
+        "index": 85,
+        "captureHash": "7aaea7bcb6ad4b1317e6777e40561f8b793a59bc1068159ade331e7284bac608"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "140",
+      "label": "Classics Building, Room 101",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The directory confirms Classics Building, 1010 East 59th. The specific room number lacks an independent room reference.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Classics Building, Room 20"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.787912,
+          "longitude": -87.600829
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285810|2026-12-03T16:00:00-06:00",
+        "pageId": 15,
+        "index": 16,
+        "captureHash": "706386971c705866359fd8bb39be0479ab198688fe05457731fa0d88d1753e08"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "1285",
+      "label": "Comer Children’s Hospital, Room K145 (PMEO Conference Room)",
+      "decision": "unresolved",
+      "affected": 4,
+      "basis": "The directory distinguishes Comer Children’s Hospital and Comer Center for Children and Specialty Care. The reported hospital room needs a room-specific reference.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Comer Children’s Hospital, Room K145 (PMEO Conference Room)"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.790287,
+          "longitude": -87.604476
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "269202|2027-04-06T12:00:00-05:00",
+        "pageId": 25,
+        "index": 81,
+        "captureHash": "ee42bd6c711b59743cfe8ed9ab5cfc1b6da2ddb4cc1e651603d45a9b663483bd"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "191",
+      "label": "Comer Children’s Hospital, Room K160C",
+      "decision": "unresolved",
+      "affected": 2,
+      "basis": "The directory distinguishes Comer Children’s Hospital and Comer Center for Children and Specialty Care. The reported hospital room needs a room-specific reference.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Comer Children’s Hospital, Room K160G"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.790185,
+          "longitude": -87.604585
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "269333|2027-03-23T16:00:00-05:00",
+        "pageId": 25,
+        "index": 3,
+        "captureHash": "ee42bd6c711b59743cfe8ed9ab5cfc1b6da2ddb4cc1e651603d45a9b663483bd"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "585",
+      "label": "Rosenwald Hall, Room 329",
+      "decision": "unresolved",
+      "affected": 3,
+      "basis": "The directory identifies Rosenwald Hall at 1101–11 East 58th. The claimed room needs independent room evidence.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Rosenwald Hall, Room 329"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.788936,
+          "longitude": -87.599153
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "284892|2027-03-23T12:30:00-05:00",
+        "pageId": 25,
+        "index": 1,
+        "captureHash": "ee42bd6c711b59743cfe8ed9ab5cfc1b6da2ddb4cc1e651603d45a9b663483bd"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "586",
+      "label": "Rosenwald Hall, Room 405",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The directory identifies Rosenwald Hall at 1101–11 East 58th. The claimed room needs independent room evidence.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Rosenwald Hall, Room 405"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.788936,
+          "longitude": -87.599153
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285953|2026-12-04T12:30:00-06:00",
+        "pageId": 15,
+        "index": 51,
+        "captureHash": "706386971c705866359fd8bb39be0479ab198688fe05457731fa0d88d1753e08"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "186",
+      "label": "Cochrane-Woods Art Center 157",
+      "decision": "unresolved",
+      "affected": 3,
+      "basis": "The directory identifies Cochrane-Woods Art Center at 5530 South Greenwood. The numbered rooms require separate corroboration.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Cochrane-Woods Art Center 157"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.793991,
+          "longitude": -87.600179
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "282886|2027-04-08T17:00:00-05:00",
+        "pageId": 25,
+        "index": 99,
+        "captureHash": "ee42bd6c711b59743cfe8ed9ab5cfc1b6da2ddb4cc1e651603d45a9b663483bd"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "190",
+      "label": "Cochrane-Woods Art Center, 156",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The directory identifies Cochrane-Woods Art Center at 5530 South Greenwood. The numbered rooms require separate corroboration.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Cochrane-Woods Art Center, 156"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.793991,
+          "longitude": -87.600179
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285868|2026-12-04T14:45:00-06:00",
+        "pageId": 15,
+        "index": 59,
+        "captureHash": "706386971c705866359fd8bb39be0479ab198688fe05457731fa0d88d1753e08"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "341",
+      "label": "Henry Hinds Laboratory, Room 101",
+      "decision": "unresolved",
+      "affected": 3,
+      "basis": "The campus directory lists Hinds Laboratory at 5734 South Ellis. The room numbers and Henry Hinds naming need corroboration.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Henry Hinds Laboratory, Room 101"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.790293,
+          "longitude": -87.601651
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "274666|2027-02-19T14:00:00-06:00",
+        "pageId": 22,
+        "index": 92,
+        "captureHash": "7aaea7bcb6ad4b1317e6777e40561f8b793a59bc1068159ade331e7284bac608"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "342",
+      "label": "Henry Hinds Laboratory, Room 176",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The campus directory lists Hinds Laboratory at 5734 South Ellis. The room numbers and Henry Hinds naming need corroboration.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Henry Hinds Laboratory, Room 176"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.790293,
+          "longitude": -87.601651
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285960|2026-12-03T12:45:00-06:00",
+        "pageId": 15,
+        "index": 5,
+        "captureHash": "706386971c705866359fd8bb39be0479ab198688fe05457731fa0d88d1753e08"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "1028",
+      "label": "Ida Noyes Hall, Spiritual Life, 034",
+      "decision": "unresolved",
+      "affected": 3,
+      "basis": "The claim describes a specific space in Ida Noyes Hall. A building location alone cannot verify Spiritual Life Room 034 or the Cloister Club.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Ida Noyes Hall, Spiritual Life, 034"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.78807,
+          "longitude": -87.595622
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "283534|2026-12-01T18:00:00-06:00",
+        "pageId": 14,
+        "index": 35,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "350",
+      "label": "Ida Noyes Hall, Cloister Club",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The claim describes a specific space in Ida Noyes Hall. A building location alone cannot verify Spiritual Life Room 034 or the Cloister Club.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Ida Noyes Hall, Cloister Club"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.78807,
+          "longitude": -87.595622
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285717|2027-01-11T18:00:00-06:00",
+        "pageId": 19,
+        "index": 57,
+        "captureHash": "7b6a24846282f4b57b1f0382238814040c0e25fa80921f18f957d4d441dced71"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "222",
+      "label": "Eckhardt Research Center, Auditorium Room 161",
+      "decision": "unresolved",
+      "affected": 3,
+      "basis": "The directory identifies William Eckhardt Research Center. The auditorium and fourth-floor KICP seminar room are distinct spaces without verified room references.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Eckhardt Research Center, Auditorium Room 161"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.791952,
+          "longitude": -87.601731
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "272644|2026-12-02T15:30:00-06:00",
+        "pageId": 14,
+        "index": 64,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "694",
+      "label": "William Eckhardt Research Center (ERC), 4th Floor KICP Seminar Room",
+      "decision": "unresolved",
+      "affected": 2,
+      "basis": "The directory identifies William Eckhardt Research Center. The auditorium and fourth-floor KICP seminar room are distinct spaces without verified room references.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "William Eckhardt Research Center (ERC), 4th Floor KICP Seminar Room"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.791952,
+          "longitude": -87.601731
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "272655|2026-12-03T11:00:00-06:00",
+        "pageId": 14,
+        "index": 95,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "276",
+      "label": "Gordon Center for Integrative Science, Room W301",
+      "decision": "unresolved",
+      "affected": 3,
+      "basis": "The campus directory identifies Gordon Center for Integrative Science. Room W301 lacks a corroborating room reference.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Gordon Center for Integrative Science, Room W301",
+        "Gordon Center for Integrative Science, Room W301/303"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.791131,
+          "longitude": -87.602749
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285571|2026-12-03T10:30:00-06:00",
+        "pageId": 14,
+        "index": 94,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "370",
+      "label": "International House, Assembly Hall",
+      "decision": "unresolved",
+      "affected": 3,
+      "basis": "The map places International House at 1414 East 59th. A room reference must confirm its Assembly Hall.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "International House, Assembly Hall"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.788247,
+          "longitude": -87.59099
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285456|2026-12-03T12:00:00-06:00",
+        "pageId": 15,
+        "index": 1,
+        "captureHash": "706386971c705866359fd8bb39be0479ab198688fe05457731fa0d88d1753e08"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "82",
+      "label": "Billings Hospital, Room P-117",
+      "decision": "unresolved",
+      "affected": 2,
+      "basis": "The university confirms Billings Hospital and W229 at the shared medical-center address. The captured room is different and requires its own reference.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Billings Hospital, Room P-117"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.787864,
+          "longitude": -87.602117
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285562|2026-12-01T12:00:00-06:00",
+        "pageId": 14,
+        "index": 19,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "84",
+      "label": "Billings Hospital, Room Q207B (AMB)",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The university confirms Billings Hospital and W229 at the shared medical-center address. The captured room is different and requires its own reference.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Billings Hospital, Room Q207B (AMB)"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.787864,
+          "longitude": -87.602117
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285695|2026-12-11T10:30:00-06:00",
+        "pageId": 17,
+        "index": 17,
+        "captureHash": "cd7f5ed76e968e2f9c79de6fd8947fc771e12d002809b09293f9924e06e5f04f"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "500",
+      "label": "The Institute for the Study of Ancient Cultures (ISAC), Breasted Hall",
+      "decision": "unresolved",
+      "affected": 2,
+      "basis": "The museum publishes its address. Breasted Hall and the La Salle Banks Room require distinct room references.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "The Institute for the Study of Ancient Cultures (ISAC), Breasted Hall"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.789242,
+          "longitude": -87.597491
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285465|2026-12-02T19:00:00-06:00",
+        "pageId": 14,
+        "index": 74,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "501",
+      "label": "The Institute for the Study of Ancient Cultures (ISAC), La Salle Banks Room",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The museum publishes its address. Breasted Hall and the La Salle Banks Room require distinct room references.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "The Institute for the Study of Ancient Cultures (ISAC), La Salle Banks Room"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.789242,
+          "longitude": -87.597491
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "282423|2027-04-04T13:00:00-05:00",
+        "pageId": 25,
+        "index": 69,
+        "captureHash": "ee42bd6c711b59743cfe8ed9ab5cfc1b6da2ddb4cc1e651603d45a9b663483bd"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "334",
+      "label": "Haskell Hall, Room 101",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The publisher names Haskell Hall, Room 101. A reliable independent room identity is still missing.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Haskell Hall, Room 101"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.794205,
+          "longitude": -87.59969
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "283650|2026-12-01T16:30:00-06:00",
+        "pageId": 14,
+        "index": 28,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "575",
+      "label": "Rockefeller Chapel, Interreligious Center, Room 019",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The main Rockefeller Chapel identity is confirmed. The interreligious center and room 019 are more specific than the chapel.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Rockefeller Chapel, Uncommon Room, Room 019"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.788547,
+          "longitude": -87.597034
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "283537|2026-12-01T17:00:00-06:00",
+        "pageId": 14,
+        "index": 32,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "633",
+      "label": "Social Science Research, Room 305 (Albion Small Room)",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The directory confirms the Social Science Research Building. Its Tea Room evidence does not identify other named or numbered rooms.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Social Science Research, Room 305 (Albion Small Room)"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.788009,
+          "longitude": -87.598771
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "282160|2026-12-02T12:30:00-06:00",
+        "pageId": 14,
+        "index": 58,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "629",
+      "label": "Social Science Research, Room 122",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The directory confirms the Social Science Research Building. Its Tea Room evidence does not identify other named or numbered rooms.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Social Science Research, Room 122"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.788009,
+          "longitude": -87.598771
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285354|2026-12-03T19:30:00-06:00",
+        "pageId": 15,
+        "index": 27,
+        "captureHash": "706386971c705866359fd8bb39be0479ab198688fe05457731fa0d88d1753e08"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "623",
+      "label": "Social Science Research Building, John Hope Franklin Room (Room 224)",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The directory confirms the Social Science Research Building. Its Tea Room evidence does not identify other named or numbered rooms.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Social Science Research Building, John Hope Franklin Room (Room 224)"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.788009,
+          "longitude": -87.598771
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285033|2027-01-14T12:30:00-06:00",
+        "pageId": 19,
+        "index": 96,
+        "captureHash": "7b6a24846282f4b57b1f0382238814040c0e25fa80921f18f957d4d441dced71"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "102",
+      "label": "Biopsychological Research Building, Rm 122/Seminar Room 940",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The campus map names the Biopsychological Research Building, 940 East 57th. The multiple room fragments in the publisher label need clarification.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Biopsychological Research Building, Atrium"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.791595,
+          "longitude": -87.602285
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285967|2026-12-02T15:00:00-06:00",
+        "pageId": 14,
+        "index": 63,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "254",
+      "label": "Foster Hall, Room 505",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The campus map confirms Foster Hall at 1130 East 59th. Room 505 is uncorroborated.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Foster Hall, Room 505"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.78794,
+          "longitude": -87.598194
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "281502|2026-12-02T16:30:00-06:00",
+        "pageId": 14,
+        "index": 65,
+        "captureHash": "bbd98d8f43752023f3a54d40fbfbbf9ff2e155d302ac70d6ea825f4a9e5b9b49"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "255",
+      "label": "Franke Institute for the Humanities Regenstein Library, Room S-102",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The directory identifies Regenstein Library. Its named center, lobby or floor requires a separate public space reference.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Franke Institute for the Humanities Regenstein Library, Room S-102"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.792279,
+          "longitude": -87.599954
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285660|2026-12-03T12:30:00-06:00",
+        "pageId": 15,
+        "index": 3,
+        "captureHash": "706386971c705866359fd8bb39be0479ab198688fe05457731fa0d88d1753e08"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "532",
+      "label": "Regenstein Library, Lobby",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The directory identifies Regenstein Library. Its named center, lobby or floor requires a separate public space reference.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Regenstein Library, Lobby"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.792279,
+          "longitude": -87.599954
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285574|2026-12-08T12:30:00-06:00",
+        "pageId": 16,
+        "index": 51,
+        "captureHash": "ffef41082c9dd7b8d5cc51c77596c77e1e3adb0335cc90549905f44da4712536"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "554",
+      "label": "Regenstein Library, The Special Collections Research Center",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The directory identifies Regenstein Library. Its named center, lobby or floor requires a separate public space reference.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Regenstein Library, The Special Collections Research Center"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.792279,
+          "longitude": -87.599954
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285359|2026-12-08T15:00:00-06:00",
+        "pageId": 16,
+        "index": 54,
+        "captureHash": "ffef41082c9dd7b8d5cc51c77596c77e1e3adb0335cc90549905f44da4712536"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "389",
+      "label": "Joseph Regenstein Library First Floor",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The directory identifies Regenstein Library. Its named center, lobby or floor requires a separate public space reference.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Joseph Regenstein Library, Room 122"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.792279,
+          "longitude": -87.599954
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "281562|2027-02-02T12:00:00-06:00",
+        "pageId": 21,
+        "index": 62,
+        "captureHash": "e656af15e85b39f82730feb7b55df399776a5b7841ea7965d6e62ee360c0634e"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "395",
+      "label": "Kelly Hall, Room 114",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The directory confirms Kelly Hall at 5848 South University. Room 114 is uncorroborated.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Kelly Hall, Room 108"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.788274,
+          "longitude": -87.598276
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "282014|2026-12-03T16:00:00-06:00",
+        "pageId": 15,
+        "index": 17,
+        "captureHash": "706386971c705866359fd8bb39be0479ab198688fe05457731fa0d88d1753e08"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "564",
+      "label": "Reynolds Club, Hallowed Grounds Coffee Shop",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The publisher specifies Hallowed Grounds inside Reynolds Club. The clubhouse address is shared and does not verify this individual coffee shop.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Reynolds Club, Hallowed Grounds Coffee Shop"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.791124,
+          "longitude": -87.598227
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "285825|2026-12-04T16:30:00-06:00",
+        "pageId": 15,
+        "index": 62,
+        "captureHash": "706386971c705866359fd8bb39be0479ab198688fe05457731fa0d88d1753e08"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "404",
+      "label": "Kersten Physics Teaching Center, Room 106",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The map identifies Kersten Physics Teaching Center. The publisher names a particular classroom; a room reference is missing.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Kersten Physics Teaching Center, Room 106"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.79107,
+          "longitude": -87.602022
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "275041|2026-12-05T11:00:00-06:00",
+        "pageId": 15,
+        "index": 78,
+        "captureHash": "706386971c705866359fd8bb39be0479ab198688fe05457731fa0d88d1753e08"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "405",
+      "label": "Kersten Physics Teaching Center, Room 206",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The map identifies Kersten Physics Teaching Center. The publisher names a particular classroom; a room reference is missing.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [],
+      "sourcePoints": [
+        {
+          "latitude": 41.79107,
+          "longitude": -87.602022
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "262737|2027-01-14T12:30:00-06:00",
+        "pageId": 19,
+        "index": 95,
+        "captureHash": "7b6a24846282f4b57b1f0382238814040c0e25fa80921f18f957d4d441dced71"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "658",
+      "label": "Swift Hall, Common Room",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The map identifies Swift Hall. The named Common Room needs its own reference.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Swift Hall, Common Room"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.788964,
+          "longitude": -87.600091
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "282644|2027-01-19T09:00:00-06:00",
+        "pageId": 20,
+        "index": 33,
+        "captureHash": "078cb87d73a0052881437a33db69b40c41cad1b924e3663caee2ecede67b6799"
+      }
+    },
+    {
+      "collectionId": "url-096",
+      "publisher": "events.uchicago.edu",
+      "namespace": "livewhale:events.uchicago.edu",
+      "nativeId": "1102",
+      "label": "Charles M. Harper Center, Room 100-9H",
+      "decision": "unresolved",
+      "affected": 1,
+      "basis": "The directory confirms the Charles M. Harper Center, 5807 South Woodlawn. Room 100-9H needs corroboration.",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "Charles M. Harper Center, Room 100-9H"
+      ],
+      "sourcePoints": [
+        {
+          "latitude": 41.789139,
+          "longitude": -87.595456
+        }
+      ],
+      "sourceExample": {
+        "recordKey": "281345|2026-12-07T13:00:00-06:00",
+        "pageId": 16,
+        "index": 18,
+        "captureHash": "ffef41082c9dd7b8d5cc51c77596c77e1e3adb0335cc90549905f44da4712536"
+      }
+    }
+  ],
+  "aliases": [
+    {
+      "collectionId": "url-082",
+      "publisher": "visitsandiego.com",
+      "signature": {
+        "venue": "San Diego Convention Center",
+        "locality": "San Diego",
+        "region": "CA",
+        "country": "US"
+      },
+      "label": "San Diego Convention Center",
+      "affected": 53,
+      "decision": "accepted",
+      "basis": "The public bookings calendar is scoped to this single venue. The operator confirms its name and address.",
+      "evidenceHash": "b2e2cc36bd5b8782dbb4379596d44548145dcbbb78a768f22dd905ef86c963ae",
+      "referenceUrl": "https://www.visitsandiego.com/contact",
+      "venueId": "san-diego-convention-center"
+    },
+    {
+      "collectionId": "url-101",
+      "publisher": "calendar.du.edu",
+      "signature": {
+        "formattedAddress": "Denver, Colo., Hamilton Gymnasium"
+      },
+      "label": "Denver, Colo., Hamilton Gymnasium",
+      "affected": 2,
+      "decision": "accepted",
+      "basis": "The DU facilities office identifies Hamilton Gymnasium and its Buchtel Boulevard address.",
+      "evidenceHash": "bd062f86c7c4ea298a7bce2a22d6f1399b8e681190c86b3d6cf09aae36c36ab3",
+      "referenceUrl": "https://ritchiecenter.du.edu/sports/2020/5/5/parking-directions",
+      "venueId": "du-hamilton-gymnasium"
+    },
+    {
+      "collectionId": "url-101",
+      "publisher": "calendar.du.edu",
+      "signature": {
+        "formattedAddress": "Gates Concert Hall, Newman Center for the Performing Arts, 2199 S University Blvd, Denver, CO 80208, United States"
+      },
+      "label": "Gates Concert Hall, Newman Center for the Performing Arts, 2199 S University Blvd, Denver, CO 80208, United States",
+      "affected": 6,
+      "decision": "ambiguous",
+      "basis": "The feed prints 2199 S University Blvd. The Newman Center gives its visitor address as 2344 East Iliff Avenue. Review the conflicting address before approving this alias.",
+      "evidenceHash": "3319f925c336133ca36f69667fd3226f5464b8a6d27e6fd969e1e42d0961ad7d",
+      "referenceUrl": "https://newmancenterpresents.com/visit"
+    },
+    {
+      "collectionId": "url-101",
+      "publisher": "calendar.du.edu",
+      "signature": {
+        "formattedAddress": "Hamilton Recital Hall, Newman Center for the Performing Arts, 2199 S University Blvd, Denver, CO 80208, United States"
+      },
+      "label": "Hamilton Recital Hall, Newman Center for the Performing Arts, 2199 S University Blvd, Denver, CO 80208, United States",
+      "affected": 1,
+      "decision": "ambiguous",
+      "basis": "The feed prints 2199 S University Blvd. The Newman Center gives its visitor address as 2344 East Iliff Avenue. Review the conflicting address before approving this alias.",
+      "evidenceHash": "3319f925c336133ca36f69667fd3226f5464b8a6d27e6fd969e1e42d0961ad7d",
+      "referenceUrl": "https://newmancenterpresents.com/visit"
+    }
+  ],
+  "pendingChicagoNativeIds": [],
+  "reviewScope": {
+    "chicagoRun": "0433f5a2-1e9f-47fe-8bd5-0bc86213903e",
+    "sanDiegoRun": "499da645-5a18-4569-8b47-ead0889ab438",
+    "denverRun": "be81b7bc-9d50-4ae2-9596-43eaa8f00d66",
+    "affectedUnit": "Retained named physical-venue candidates in the cited Chicago run, including hybrid. Denver and San Diego alias counts use exact normalized location signatures.",
+    "pointMethod": "UChicago building pins use the published directory building center only when it falls inside a polygon associated with that named building. Room locations inherit the parent pin. No event feed point is a venue or entrance pin.",
+    "unlocatedCases": [
+      "588 retained Chicago rows have a non-null native ID field: 572 physical candidates have an actual ID, 9 online-only rows carry an actual ID and 7 online-only rows carry a redacted value. Attendance takes precedence; redacted values are never native identifiers.",
+      "Denver supplied no native IDs in 66 calendar rows. It retains explicit away-city, online, missing and withheld records outside verified Denver venue matches."
+    ]
+  }
+}
