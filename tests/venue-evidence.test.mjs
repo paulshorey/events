@@ -21,7 +21,7 @@ for (const reference of seed.references) {
   bodies.set(reference.hash, body);
 }
 
-test("review revisions update city metadata and withdraw superseded map context", async (t) => {
+test("review revisions update city metadata and withdraw superseded map context and alias decisions", async (t) => {
   const url = await disposableDatabase(t);
   if (!url) return t.skip("Disposable PostgreSQL unavailable");
   const db = await connect(url);
@@ -45,6 +45,22 @@ test("review revisions update city metadata and withdraw superseded map context"
   const directory = seed.references.find((ref) =>
     ref.url.endsWith("/uchicago-directory"),
   );
+  await db.query(`
+    INSERT INTO sources(id) VALUES ('example.test');
+    INSERT INTO collections(id,source_id,url,latest_revision)
+      VALUES ('url-901','example.test','https://example.test','r1');
+    INSERT INTO collection_revisions(collection_id,revision,config)
+      VALUES ('url-901','r1','{"sourceKey":"example.test"}');
+    INSERT INTO extraction_runs(id,collection_id,config_revision,source_key,status,options,requests,active_ms,created_at,journal_updated_at,origin)
+      VALUES ('00000000-0000-0000-0000-000000000001','url-901','r1','example.test','partial','{}',1,0,now(),now(),'{}');
+    INSERT INTO evidence_objects(content_hash) VALUES (repeat('a',64));
+    INSERT INTO run_pages(run_id,page_id,url,kind,depth,state,tries,meta,content_hash)
+      VALUES ('00000000-0000-0000-0000-000000000001',1,'https://example.test','listing',0,'done',1,'{}',repeat('a',64));
+    INSERT INTO source_observations(run_id,record_key,page_id,payload,payload_hash,collection_id)
+      VALUES ('00000000-0000-0000-0000-000000000001','event',1,
+              '{"title":"Example event","startDate":"2026-12-01","location":{"venue":"Hall"}}','test','url-901');
+    INSERT INTO import_receipts(run_id,digest,run_status,counts)
+      VALUES ('00000000-0000-0000-0000-000000000001','test','partial','{}');`);
   const initial = {
     references: [
       { ...directory, path: new URL(directory.path, reviewUrl).href },
@@ -54,6 +70,14 @@ test("review revisions update city metadata and withdraw superseded map context"
     ],
     venues: [],
     mappings: [],
+    aliases: [
+      {
+        collectionId: "url-901",
+        publisher: "example.test",
+        signature: { venue: "Hall" },
+        decision: "ambiguous",
+      },
+    ],
   };
   await apply(initial);
   const cities = () =>
@@ -70,6 +94,13 @@ test("review revisions update city metadata and withdraw superseded map context"
   const map = (await contexts()).rows[0];
   assert.equal(map.evidence_hash, directory.hash);
   assert(map.count > 0);
+  const currentOutcomes = async () =>
+    (
+      await db.query(
+        "SELECT outcome FROM venue_assignments WHERE collection_id='url-901' AND retired_at IS NULL",
+      )
+    ).rows;
+  assert.deepEqual(await currentOutcomes(), [{ outcome: "ambiguous" }]);
   await assert.rejects(
     apply({
       ...initial,
@@ -78,11 +109,20 @@ test("review revisions update city metadata and withdraw superseded map context"
     /checksum mismatch/,
   );
   assert.deepEqual((await contexts()).rows, [map]);
-  await apply({ ...initial, references: [], cities: [chicago] });
+  await apply({ ...initial, references: [], cities: [chicago], aliases: [] });
   assert.deepEqual((await cities()).rows, [
     { name: "Chicago", time_zone: "America/Chicago" },
   ]);
   assert.deepEqual((await contexts()).rows, []);
+  assert.deepEqual(await currentOutcomes(), [{ outcome: "unresolved" }]);
+  assert.equal(
+    (
+      await db.query(
+        "SELECT id FROM venue_assignments WHERE outcome='ambiguous' AND retired_at IS NOT NULL",
+      )
+    ).rowCount,
+    1,
+  );
   assert.equal(
     (await db.query("SELECT revision FROM venue_review_revisions")).rowCount,
     2,

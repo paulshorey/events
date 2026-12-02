@@ -29,7 +29,9 @@ export async function applyVenueReviews(db, file) {
     doc.mappings.concat(doc.aliases ?? []).map((x) => x.collectionId),
   );
   const old = await db.query(
-    "SELECT collection_id FROM venue_native_reviews UNION SELECT collection_id FROM catalogue_venue_aliases WHERE review_revision IS NOT NULL",
+    `SELECT collection_id FROM venue_native_reviews
+     UNION SELECT collection_id FROM venue_alias_reviews
+     UNION SELECT collection_id FROM catalogue_venue_aliases WHERE review_revision IS NOT NULL`,
   );
   for (const s of old.rows) scopes.add(s.collection_id);
   await db.query(
