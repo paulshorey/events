@@ -202,12 +202,24 @@ function eventHistory({ event: e, history, pagination }) {
       el("h2", "Places"),
       ...e.places.map((p) =>
         el(
-          "p",
+          "div",
           p.venue_id ? venueLink({ id: p.venue_id, name: p.name }) : p.outcome,
           " · " +
             [p.claim.attendance, p.claim.role, p.claim.label]
               .filter(Boolean)
               .join(" · "),
+          p.venue_id && p.match_basis
+            ? details(
+                "Venue match evidence",
+                el("p", p.match_basis),
+                pairs({
+                  "Source wording": p.claim.location?.formattedAddress,
+                  "Source capture": p.capture_hash,
+                  Reference: external("Open reference", p.match_reference),
+                  "Reference capture": p.match_reference_hash,
+                }),
+              )
+            : null,
         ),
       ),
     );
@@ -747,6 +759,7 @@ function venueDetail({ venue: v, city, from, events, total, pagination }) {
     pairs({
       "Place type": v.venue_type,
       "Parent place": v.parent_name,
+      ...(v.address_note ? { "Address evidence": v.address_note } : {}),
       "Verified point": v.pin_source
         ? v.pin_source + " · " + v.pin_precision
         : "Awaiting review",

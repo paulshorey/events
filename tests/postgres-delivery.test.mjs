@@ -204,6 +204,7 @@ test("migrations apply once, are serialized and reject edited history", async (t
     "010_read_organizer_date_reviews.sql",
     "011_venue_resolution.sql",
     "012_venue_claim_provenance.sql",
+    "013_shared_address_context.sql",
   ]);
   assert.deepEqual((await migrate(c)).applied, []);
   const dir = await mkdtemp(join(tmpdir(), "events-migrations-"));
@@ -227,6 +228,7 @@ test("venue provenance follows inherited or replaced place claims through migrat
   await cp(MIGRATIONS_DIR, oldMigrations, { recursive: true });
   const migration = "012_venue_claim_provenance.sql";
   await rm(join(oldMigrations, migration));
+  await rm(join(oldMigrations, "013_shared_address_context.sql"));
   await migrate(c, { dir: oldMigrations });
   const { root, runId } = await journalRoot(t, {
     records: ["a", "b", "c", "d"],
@@ -251,7 +253,10 @@ test("venue provenance follows inherited or replaced place claims through migrat
   assert(
     before.every((a) => a.capture_hash === detail && a.retired_at === null),
   );
-  assert.deepEqual((await migrate(c)).applied, [migration]);
+  assert.deepEqual((await migrate(c)).applied, [
+    migration,
+    "013_shared_address_context.sql",
+  ]);
   const after = await assignments();
   const inheritedOld = after.find((a) => a.id === before[0].id);
   const inherited = after.find((a) => a.record_key === "a" && !a.retired_at);
@@ -302,6 +307,7 @@ test("a complete run is delivered once with counts, evidence and projections int
     "010_read_organizer_date_reviews.sql",
     "011_venue_resolution.sql",
     "012_venue_claim_provenance.sql",
+    "013_shared_address_context.sql",
   ]);
   assert.deepEqual(
     await readFile(join(root, "journal.sqlite")),

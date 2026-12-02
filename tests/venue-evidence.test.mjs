@@ -189,7 +189,18 @@ test("Chicago review covers every physical ID from the pilot, preserving address
   assert.deepEqual(native("104").sourcePoints, native("690").sourcePoints);
   assert.equal(native("104").decision, "ambiguous");
   assert.equal(native("690").decision, "ambiguous");
-  assert.equal(native("1258").decision, "ambiguous");
+  assert.equal(native("1258").venueId, "uchicago-peck-n161");
+  assert.deepEqual(native("1258").sourceAddresses, [
+    "Medical Campus, Peck Pavilion, Room N-161",
+  ]);
+  assert.ok(native("1258").matchContext);
+  assert.equal(venues.get(native("1258").venueId).streetAddress, "");
+  assert.match(venues.get(native("1258").venueId).addressNote, /920/);
+  for (const m of reviews.filter((m) => m.matchContext?.occurrences)) {
+    assert.equal(m.matchContext.occurrences.length, m.affected);
+    for (const o of m.matchContext.occurrences)
+      assert.ok(bodies.has(o.evidenceHash));
+  }
   const gallery = venues.get(native("461").venueId);
   assert.notEqual(gallery.id, venues.get(native("464").venueId).id);
   assert.equal(gallery.latitude, undefined);

@@ -22,6 +22,29 @@ export async function applyVenueReviews(db, file) {
       throw new Error("Venue reference checksum mismatch: " + ref.path);
     refs.set(hash, { ...ref, gzip, raw });
   }
+  for (const m of doc.mappings) {
+    if (!m.matchContext) continue;
+    if (
+      !m.sourceAddresses?.length ||
+      m.sourceAddresses.some((s) => typeof s !== "string" || !s.trim())
+    )
+      throw new Error(
+        "Contextual venue review needs source location text: " + m.nativeId,
+      );
+    for (const o of m.matchContext.occurrences ?? []) {
+      if (
+        !o.recordKey ||
+        !o.listingKey ||
+        !o.title ||
+        !o.url ||
+        !o.referenceUrl ||
+        refs.get(o.evidenceHash)?.url !== o.referenceUrl
+      )
+        throw new Error(
+          "Unverified occurrence-specific venue review: " + m.nativeId,
+        );
+    }
+  }
   await db.query(
     "SELECT pg_advisory_xact_lock(hashtext('events.venue-reviews'))",
   );
@@ -61,10 +84,10 @@ export async function applyVenueReviews(db, file) {
     )
       throw new Error("Uncaptured venue reference: " + v.id);
     await db.query(
-      `INSERT INTO catalogue_venues(id,city_id,name,street_address,reference_url,parent_id,venue_type,latitude,longitude,point_precision,verified_at,evidence_hash,point_reference_url,point_evidence_hash)
-   VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
-   ON CONFLICT(id) DO UPDATE SET (city_id,name,street_address,reference_url,parent_id,venue_type,latitude,longitude,point_precision,verified_at,evidence_hash,point_reference_url,point_evidence_hash)=
-   (excluded.city_id,excluded.name,excluded.street_address,excluded.reference_url,excluded.parent_id,excluded.venue_type,excluded.latitude,excluded.longitude,excluded.point_precision,excluded.verified_at,excluded.evidence_hash,excluded.point_reference_url,excluded.point_evidence_hash)`,
+      `INSERT INTO catalogue_venues(id,city_id,name,street_address,reference_url,parent_id,venue_type,latitude,longitude,point_precision,verified_at,evidence_hash,point_reference_url,point_evidence_hash,address_note)
+   VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
+   ON CONFLICT(id) DO UPDATE SET (city_id,name,street_address,reference_url,parent_id,venue_type,latitude,longitude,point_precision,verified_at,evidence_hash,point_reference_url,point_evidence_hash,address_note)=
+   (excluded.city_id,excluded.name,excluded.street_address,excluded.reference_url,excluded.parent_id,excluded.venue_type,excluded.latitude,excluded.longitude,excluded.point_precision,excluded.verified_at,excluded.evidence_hash,excluded.point_reference_url,excluded.point_evidence_hash,excluded.address_note)`,
       [
         v.id,
         v.cityId,
@@ -80,6 +103,7 @@ export async function applyVenueReviews(db, file) {
         v.evidenceHash,
         v.latitude == null ? null : (v.pointReferenceUrl ?? v.referenceUrl),
         v.latitude == null ? null : (v.pointEvidenceHash ?? v.evidenceHash),
+        v.addressNote ?? null,
       ],
     );
   }
@@ -92,7 +116,8 @@ export async function applyVenueReviews(db, file) {
   );
   for (const m of doc.mappings)
     await db.query(
-      "INSERT INTO venue_native_reviews VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+      `INSERT INTO venue_native_reviews(collection_id,publisher,namespace,native_id,label,decision,venue_id,revision,details,match_context)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
       [
         m.collectionId,
         m.publisher,
@@ -103,6 +128,7 @@ export async function applyVenueReviews(db, file) {
         m.venueId,
         revision,
         m,
+        m.matchContext ?? null,
       ],
     );
   for (const a of doc.aliases ?? [])
