@@ -4,6 +4,8 @@ The first product milestone is a 90-day Boston feed in development. Each occurre
 
 The [organizer and university follow-up plan](research-followups.md) tracks corrections, Tulane busy-day coverage, and Chicago occurrence quality.
 
+The [venue matching plan](venue_matching_plan.md) defines the Chicago pilot, reviewed place identities, and the requirements for venue pages and map pins.
+
 ## 1. Measure the starting inventory
 
 The first implementation delivers the [source report](../db/queries/source_inventory.sql), its [registry and scheduler join](../scripts/source-inventory.py), and the Javits date-window regression fix. Run the command in the [README](../README.md#source-inventory-and-implementation-roadmap) before selecting each batch. Keep the dated output with the campaign evidence so later deliveries can be compared against the same event window.
