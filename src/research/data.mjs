@@ -132,11 +132,9 @@ export async function queryResearch(db, route, params) {
     event.places = await rows(
       `SELECT a.outcome,a.claim,a.venue_id,v.name,v.city_id,a.capture_hash,
       a.review#>>'{details,basis}' AS match_basis,
-      coalesce(proof.item->>'referenceUrl',a.review#>>'{details,referenceUrl}') AS match_reference,
-      coalesce(proof.item->>'evidenceHash',a.review#>>'{details,evidenceHash}') AS match_reference_hash
+      coalesce(a.review#>>'{occurrenceProof,referenceUrl}',a.review#>>'{details,referenceUrl}') AS match_reference,
+      coalesce(a.review#>>'{occurrenceProof,evidenceHash}',a.review#>>'{details,evidenceHash}') AS match_reference_hash
       FROM venue_assignments a
-      LEFT JOIN LATERAL (SELECT item FROM jsonb_array_elements(a.review#>'{details,matchContext,occurrences}') item
-       WHERE item->>'recordKey'=a.record_key AND item->>'listingKey'=a.listing_key AND a.outcome='resolved' LIMIT 1) proof ON true
       LEFT JOIN catalogue_venues v ON v.id=a.venue_id WHERE (a.run_id,a.listing_key,a.record_key)=($1,$2,$3)
       AND a.retired_at IS NULL ORDER BY a.ordinal`,
       [event.run_id, event.listing_key, event.record_key],

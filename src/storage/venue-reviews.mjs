@@ -23,9 +23,19 @@ export async function applyVenueReviews(db, file) {
     refs.set(hash, { ...ref, gzip, raw });
   }
   for (const m of doc.mappings) {
-    if (!m.matchContext) continue;
+    if (!Object.hasOwn(m, "matchContext")) continue;
     if (
-      !m.sourceAddresses?.length ||
+      !m.matchContext ||
+      typeof m.matchContext !== "object" ||
+      Array.isArray(m.matchContext) ||
+      Object.keys(m.matchContext).some((key) => key !== "occurrences") ||
+      (Object.hasOwn(m.matchContext, "occurrences") &&
+        !Array.isArray(m.matchContext.occurrences))
+    )
+      throw new Error("Invalid contextual venue review: " + m.nativeId);
+    if (
+      !Array.isArray(m.sourceAddresses) ||
+      !m.sourceAddresses.length ||
       m.sourceAddresses.some((s) => typeof s !== "string" || !s.trim())
     )
       throw new Error(
@@ -33,11 +43,10 @@ export async function applyVenueReviews(db, file) {
       );
     for (const o of m.matchContext.occurrences ?? []) {
       if (
-        !o.recordKey ||
-        !o.listingKey ||
-        !o.title ||
-        !o.url ||
-        !o.referenceUrl ||
+        !o ||
+        [o.recordKey, o.listingKey, o.title, o.url, o.referenceUrl].some(
+          (s) => typeof s !== "string" || !s.trim(),
+        ) ||
         refs.get(o.evidenceHash)?.url !== o.referenceUrl
       )
         throw new Error(

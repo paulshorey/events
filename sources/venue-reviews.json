@@ -1961,7 +1961,18 @@
         "captureHash": "e656af15e85b39f82730feb7b55df399776a5b7841ea7965d6e62ee360c0634e"
       },
       "venueId": "uchicago-faraco-commons",
-      "matchContext": {}
+      "matchContext": {
+        "occurrences": [
+          {
+            "listingKey": "277888|2027-02-02T16:00:00-06:00",
+            "recordKey": "277888|2027-02-02T16:00:00-06:00",
+            "title": "Freddy Bunbury (UChicago): Schmidt AI in Science Speaker Series",
+            "url": "https://datascience.uchicago.edu/events/freddy-bunbury-uchicago-schmidt-ai-in-science-speaker-series/",
+            "referenceUrl": "https://datascience.uchicago.edu/events/freddy-bunbury-uchicago-schmidt-ai-in-science-speaker-series/",
+            "evidenceHash": "7d5461dd2c8d3c1c6760bc95c4e7c0103fdf0ea76c9992721d25336da177e430"
+          }
+        ]
+      }
     },
     {
       "collectionId": "url-096",
@@ -2259,7 +2270,18 @@
         "captureHash": "e656af15e85b39f82730feb7b55df399776a5b7841ea7965d6e62ee360c0634e"
       },
       "venueId": "uchicago-faraco-commons",
-      "matchContext": {}
+      "matchContext": {
+        "occurrences": [
+          {
+            "listingKey": "277898|2027-02-02T16:00:00-06:00",
+            "recordKey": "277898|2027-02-02T16:00:00-06:00",
+            "title": "Freddy Bunbury (UChicago): Schmidt AI in Science Speaker Series",
+            "url": "https://events.uchicago.edu/event/277898-freddy-bunbury-uchicago-schmidt-ai-in-science",
+            "referenceUrl": "https://datascience.uchicago.edu/events/freddy-bunbury-uchicago-schmidt-ai-in-science-speaker-series/",
+            "evidenceHash": "7d5461dd2c8d3c1c6760bc95c4e7c0103fdf0ea76c9992721d25336da177e430"
+          }
+        ]
+      }
     },
     {
       "collectionId": "url-096",

@@ -18,12 +18,19 @@ BEGIN
  WHERE p.run_id=wanted
  ), matches AS (
  SELECT p.*,x.claim,x.ordinal::int,
- n.decision,n.label AS reviewed_label,n.venue_id AS native_venue,n.revision,n.details,n.match_context,ar.details AS alias_details,coalesce(a.review_revision,ar.revision) AS alias_revision,
+ n.decision,n.label AS reviewed_label,n.venue_id AS native_venue,n.revision,n.details,n.match_context,proof.item AS occurrence_proof,
+ ar.details AS alias_details,coalesce(a.review_revision,ar.revision) AS alias_revision,
  a.venue_id AS alias_venue,v.street_address,c.name AS city,c.region,c.country,
  coalesce(x.claim->'address',x.claim->'location') AS address
  FROM inputs p CROSS JOIN LATERAL jsonb_array_elements(p.claims) WITH ORDINALITY x(claim,ordinal)
  LEFT JOIN venue_native_reviews n ON (n.collection_id,n.publisher,n.namespace,n.native_id)=
  (p.collection_id,p.publisher,x.claim->>'namespace',x.claim->>'nativeId')
+ LEFT JOIN LATERAL (
+ SELECT item FROM jsonb_array_elements(n.match_context->'occurrences') WITH ORDINALITY candidates(item,position)
+ WHERE item @> jsonb_build_object('listingKey',p.listing_key,'recordKey',p.record_key,
+                                  'url',p.payload->>'url','title',p.payload->>'title')
+ ORDER BY position LIMIT 1
+ ) proof ON true
  LEFT JOIN catalogue_venues v ON v.id=n.venue_id LEFT JOIN catalogue_cities c ON c.id=v.city_id
  CROSS JOIN LATERAL (SELECT jsonb_strip_nulls(coalesce(nullif(x.claim->'location','null'),
  CASE WHEN jsonb_array_length(p.claims)=1 THEN nullif(p.payload->'location','null') END)-'basis'-'address') AS sig) normalized
@@ -48,16 +55,16 @@ BEGIN
  WHEN match_context IS NOT NULL AND (
    nullif(claim#>>'{location,formattedAddress}','') IS NULL
    OR NOT coalesce(details->'sourceAddresses' ? (claim#>>'{location,formattedAddress}'),false)
-   OR (match_context ? 'occurrences' AND NOT (match_context->'occurrences' @>
-       jsonb_build_array(jsonb_build_object('listingKey',listing_key,'recordKey',record_key,
-                          'url',payload->>'url','title',payload->>'title'))))
+   OR (match_context ? 'occurrences' AND occurrence_proof IS NULL)
  ) THEN 'ambiguous'
  WHEN native_venue IS NOT NULL OR alias_venue IS NOT NULL THEN 'resolved' ELSE 'unresolved' END AS outcome
  FROM matches m
  ), desired AS MATERIALIZED (
  SELECT run_id,collection_id,coalesce(publisher,'') AS publisher,listing_key,record_key,projection,payload_digest,
  ordinal,claim,capture_hash,jsonb_strip_nulls(jsonb_build_object('native',native_venue,'alias',alias_venue,
- 'label',reviewed_label,'revision',revision,'aliasRevision',alias_revision,'aliasDetails',alias_details,'details',details)) AS review,CASE WHEN match_context IS NULL THEN 'places-v1' ELSE 'places-context-v1' END AS resolver_revision,
+ 'label',reviewed_label,'revision',revision,'aliasRevision',alias_revision,'aliasDetails',alias_details,'details',details,
+ 'occurrenceProof',CASE WHEN outcome='resolved' THEN occurrence_proof END)) AS review,
+ CASE WHEN match_context IS NULL THEN 'places-v1' ELSE 'places-context-v1' END AS resolver_revision,
  outcome,CASE WHEN outcome='resolved' THEN coalesce(native_venue,alias_venue) END AS venue_id FROM decisions
  ), unchanged AS MATERIALIZED (
  SELECT a.id,d.listing_key,d.record_key,d.ordinal FROM desired d JOIN venue_assignments a ON
