@@ -1,8 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { gunzipSync } from "node:zlib";
+import { connect, migrate } from "../src/storage/postgres.mjs";
+import { applyVenueReviews } from "../src/storage/venue-reviews.mjs";
+import { disposableDatabase } from "./helpers/postgres.mjs";
 
 const reviewUrl = new URL("../sources/venue-reviews.json", import.meta.url);
 const seed = JSON.parse(await readFile(reviewUrl));
@@ -14,6 +20,74 @@ for (const reference of seed.references) {
   assert.equal(body.byteLength, reference.bytes);
   bodies.set(reference.hash, body);
 }
+
+test("review revisions update city metadata and withdraw superseded map context", async (t) => {
+  const url = await disposableDatabase(t);
+  if (!url) return t.skip("Disposable PostgreSQL unavailable");
+  const db = await connect(url);
+  t.after(() => db.end());
+  await migrate(db);
+  const dir = await mkdtemp(join(tmpdir(), "events-venue-revision-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = pathToFileURL(join(dir, "review.json"));
+  async function apply(doc) {
+    await writeFile(file, JSON.stringify(doc));
+    await db.query("BEGIN");
+    try {
+      await applyVenueReviews(db, file);
+      await db.query("COMMIT");
+    } catch (error) {
+      await db.query("ROLLBACK");
+      throw error;
+    }
+  }
+  const chicago = seed.cities.find((city) => city.id === "chicago-il-us");
+  const directory = seed.references.find((ref) =>
+    ref.url.endsWith("/uchicago-directory"),
+  );
+  const initial = {
+    references: [
+      { ...directory, path: new URL(directory.path, reviewUrl).href },
+    ],
+    cities: [
+      { ...chicago, name: "Chicago (initial)", timeZone: "America/New_York" },
+    ],
+    venues: [],
+    mappings: [],
+  };
+  await apply(initial);
+  const cities = () =>
+    db.query(
+      "SELECT name, time_zone FROM catalogue_cities WHERE id='chicago-il-us'",
+    );
+  const contexts = () =>
+    db.query(
+      "SELECT evidence_hash, jsonb_array_length(footprints) AS count FROM venue_map_context WHERE city_id='chicago-il-us'",
+    );
+  assert.deepEqual((await cities()).rows, [
+    { name: "Chicago (initial)", time_zone: "America/New_York" },
+  ]);
+  const map = (await contexts()).rows[0];
+  assert.equal(map.evidence_hash, directory.hash);
+  assert(map.count > 0);
+  await assert.rejects(
+    apply({
+      ...initial,
+      references: [{ ...initial.references[0], hash: "invalid" }],
+    }),
+    /checksum mismatch/,
+  );
+  assert.deepEqual((await contexts()).rows, [map]);
+  await apply({ ...initial, references: [], cities: [chicago] });
+  assert.deepEqual((await cities()).rows, [
+    { name: "Chicago", time_zone: "America/Chicago" },
+  ]);
+  assert.deepEqual((await contexts()).rows, []);
+  assert.equal(
+    (await db.query("SELECT revision FROM venue_review_revisions")).rowCount,
+    2,
+  );
+});
 
 function insideRing(longitude, latitude, ring) {
   let inside = false;

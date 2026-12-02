@@ -5,6 +5,8 @@ import { parseLiveWhaleWindow } from "../adapters/livewhale.mjs";
 import { chicagoPlaceClaims } from "../place-claims.mjs";
 
 const digest = (body) => createHash("sha256").update(body).digest("hex");
+const chicagoDirectory =
+  "https://api.mapme.com/api/stories/aggregated/uchicago-directory";
 
 // The caller owns the transaction. Verify all bytes before applying reviews.
 export async function applyVenueReviews(db, file) {
@@ -43,7 +45,9 @@ export async function applyVenueReviews(db, file) {
   }
   for (const city of doc.cities ?? [])
     await db.query(
-      "INSERT INTO catalogue_cities VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO NOTHING",
+      `INSERT INTO catalogue_cities(id,name,region,country,time_zone) VALUES($1,$2,$3,$4,$5)
+       ON CONFLICT(id) DO UPDATE SET (name,region,country,time_zone) =
+       (excluded.name,excluded.region,excluded.country,excluded.time_zone)`,
       [city.id, city.name, city.region, city.country, city.timeZone],
     );
   for (const v of [...doc.venues].sort(
@@ -113,25 +117,25 @@ export async function applyVenueReviews(db, file) {
         "INSERT INTO catalogue_venue_aliases VALUES($1,$2,$3,$4,$5)",
         [a.collectionId, a.publisher, a.signature, a.venueId, revision],
       );
-  // Directory footprints give the Chicago points geographic context without a tile service.
-  for (const ref of refs.values()) {
-    if (ref.raw[0] !== 123) continue;
-    let shapes;
-    try {
-      shapes = JSON.parse(ref.raw).scene?.geofeatures;
-    } catch {
-      continue;
-    }
-    if (!shapes) continue;
+  // This review owns the Chicago directory layer and can withdraw it.
+  const directory = [...refs.values()].find(
+    (ref) => ref.url === chicagoDirectory,
+  );
+  if (directory) {
+    const shapes = JSON.parse(directory.raw).scene?.geofeatures;
+    if (!shapes) throw new Error("Chicago directory has no map features");
     const polygons = Object.values(shapes)
       .flatMap((g) => (g.drawFeatures?.features ?? []).map((f) => f.geometry))
       .filter((g) => g?.type === "Polygon" || g?.type === "MultiPolygon");
     await db.query(
       `INSERT INTO venue_map_context VALUES('chicago-il-us',$1,$2,$3) ON CONFLICT(city_id) DO UPDATE
    SET (reference_url,evidence_hash,footprints)=(excluded.reference_url,excluded.evidence_hash,excluded.footprints)`,
-      [ref.url, ref.hash, JSON.stringify(polygons)],
+      [directory.url, directory.hash, JSON.stringify(polygons)],
     );
-  }
+  } else
+    await db.query(
+      "DELETE FROM venue_map_context WHERE city_id='chicago-il-us'",
+    );
   const runs = await db.query(
     `SELECT DISTINCT run_id FROM venue_assignments WHERE collection_id=ANY($1::text[])
  UNION SELECT id FROM venue_catalogue_snapshots WHERE collection_id=ANY($1::text[])
