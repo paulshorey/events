@@ -78,11 +78,14 @@ test("Denver seeds the bounded query and conserves source identities across page
   assert.equal(away.startLocal, "2026-12-01T19:00:00-07:00");
   assert.equal(away.location.formattedAddress, "Colorado Springs, Colo.");
   assert.equal(away.location.locality, null);
+  assert.equal(away.placeClaims[0].role, "away");
+  assert.equal(online.placeClaims[0].role, "virtual");
   assert.equal(online.location, null);
   assert.ok(online.warnings.includes("online_or_hybrid_event"));
   for (const r of [withheld, tbd]) {
     assert.equal(r.location, null);
     assert.equal(r.geoCoordinates, null);
+    assert.equal(r.placeClaims[0].attendance, "withheld");
     assert.ok(r.warnings.includes("physical_location_withheld_or_unconfirmed"));
   }
 });

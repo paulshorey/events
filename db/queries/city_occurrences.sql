@@ -22,7 +22,7 @@ SELECT city_id,city,venue_id,venue,street_address,reference_url AS venue_referen
          'run',run_id,'record',record_key,'listing_key',listing_key,'projection',projection,
          'start_date',start_date,'end_date',end_date,'start_local',start_local,'end_local',end_local,
          'zone',time_zone,'zone_label',time_zone_label,'precision',precision,'cancellation_claim',cancellation_claim,'verified_at',verified_at,
-         'source_location',source_location,'listing_page',listing_page,'listing_hash',listing_hash,
+         'source_location',source_location,'attendance',attendance,'role',role,'place_label',place_label,'listing_page',listing_page,'listing_hash',listing_hash,
          'capture_page',capture_page,'capture_hash',capture_hash,'edition_reference',edition_reference)
          ORDER BY publisher,collection_id,listing_key,record_key) AS claims
 FROM claims GROUP BY city_id,city,venue_id,venue,street_address,reference_url,occurrence_key

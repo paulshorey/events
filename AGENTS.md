@@ -92,3 +92,24 @@ Consider what was recently done, what is in progress, and how it serves the goal
 Decide and recommend what to do next.
 
 **Goal:** Collect reliable events worldwide for discovery and reuse.
+
+## Venue matching and replay
+
+Open `?tab=venue-review` for the latest delivered run per source, or pass
+`&source=url-096`. From a run, **Review this run’s venue assignments** opens
+`?tab=venue-review&run=RUN_UUID` for that snapshot. Read the outcome counts,
+scoped native ID or exact signature, affected occurrences, review rationale,
+capture hash and example. Suggestions are candidates for a source review.
+Open `?tab=venues&city=chicago-il-us&from=2026-12-02` for the 90-day city
+map and `?tab=venues&venue=uchicago-court-theatre&from=2026-12-02` for the
+venue's events. Use the same JSON negotiation as for every other page.
+
+The receipt transaction resolves the final projected occurrences. From the
+primary checkout, `node scripts/resolve-venues.mjs --run RUN_UUID` replays
+one delivered run against current reviews. Historical Chicago and Denver LiveWhale listings recover
+place claims from verified capture bytes. `--latest` fills unindexed latest
+runs. `--reviews` applies the versioned, independently evidenced set in
+`sources/venue-reviews.json` and re-resolves affected runs. Each command is
+pinned to development. A verified parent point locates the building. Keep
+online-only, withheld, ambiguous and unresolved claims eligible for research.
+See [the pilot results](_working/venue-resolution-pilot.md).

@@ -1,0 +1,250 @@
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { gunzipSync } from "node:zlib";
+import { parseLiveWhaleWindow } from "../adapters/livewhale.mjs";
+import { chicagoPlaceClaims } from "../place-claims.mjs";
+
+const digest = (body) => createHash("sha256").update(body).digest("hex");
+
+// The caller owns the transaction. Verify all bytes before applying reviews.
+export async function applyVenueReviews(db, file) {
+  const bytes = await readFile(file),
+    doc = JSON.parse(bytes),
+    revision = digest(bytes);
+  const refs = new Map();
+  for (const ref of doc.references) {
+    const hash = ref.hash;
+    const gzip = await readFile(new URL(ref.path, file));
+    const raw = gunzipSync(gzip);
+    if (digest(raw) !== hash)
+      throw new Error("Venue reference checksum mismatch: " + ref.path);
+    refs.set(hash, { ...ref, gzip, raw });
+  }
+  await db.query(
+    "SELECT pg_advisory_xact_lock(hashtext('events.venue-reviews'))",
+  );
+  const scopes = new Set(
+    doc.mappings.concat(doc.aliases ?? []).map((x) => x.collectionId),
+  );
+  const old = await db.query(
+    "SELECT collection_id FROM venue_native_reviews UNION SELECT collection_id FROM catalogue_venue_aliases WHERE review_revision IS NOT NULL",
+  );
+  for (const s of old.rows) scopes.add(s.collection_id);
+  await db.query(
+    "INSERT INTO venue_review_revisions VALUES ($1,$2,now()) ON CONFLICT DO NOTHING",
+    [revision, doc],
+  );
+  for (const ref of refs.values()) {
+    await db.query(
+      `INSERT INTO evidence_objects(content_hash,byte_size,content_gzip) VALUES ($1,$2,$3)
+   ON CONFLICT(content_hash) DO UPDATE SET content_gzip=coalesce(evidence_objects.content_gzip,excluded.content_gzip)`,
+      [ref.hash, ref.raw.length, ref.gzip],
+    );
+  }
+  for (const city of doc.cities ?? [])
+    await db.query(
+      "INSERT INTO catalogue_cities VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO NOTHING",
+      [city.id, city.name, city.region, city.country, city.timeZone],
+    );
+  for (const v of [...doc.venues].sort(
+    (a, b) => Number(!!a.parentId) - Number(!!b.parentId),
+  )) {
+    if (
+      !refs.has(v.evidenceHash) ||
+      (v.latitude != null && !refs.has(v.pointEvidenceHash ?? v.evidenceHash))
+    )
+      throw new Error("Uncaptured venue reference: " + v.id);
+    await db.query(
+      `INSERT INTO catalogue_venues(id,city_id,name,street_address,reference_url,parent_id,venue_type,latitude,longitude,point_precision,verified_at,evidence_hash,point_reference_url,point_evidence_hash)
+   VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+   ON CONFLICT(id) DO UPDATE SET (city_id,name,street_address,reference_url,parent_id,venue_type,latitude,longitude,point_precision,verified_at,evidence_hash,point_reference_url,point_evidence_hash)=
+   (excluded.city_id,excluded.name,excluded.street_address,excluded.reference_url,excluded.parent_id,excluded.venue_type,excluded.latitude,excluded.longitude,excluded.point_precision,excluded.verified_at,excluded.evidence_hash,excluded.point_reference_url,excluded.point_evidence_hash)`,
+      [
+        v.id,
+        v.cityId,
+        v.name,
+        v.streetAddress,
+        v.referenceUrl,
+        v.parentId,
+        v.type,
+        v.latitude,
+        v.longitude,
+        v.precision,
+        v.verifiedAt,
+        v.evidenceHash,
+        v.latitude == null ? null : (v.pointReferenceUrl ?? v.referenceUrl),
+        v.latitude == null ? null : (v.pointEvidenceHash ?? v.evidenceHash),
+      ],
+    );
+  }
+  // Replacing the reviewed set also withdraws decisions removed from its document.
+  // Hand-reviewed pre-pilot aliases are owned by their original migrations.
+  await db.query("DELETE FROM venue_native_reviews");
+  await db.query("DELETE FROM venue_alias_reviews");
+  await db.query(
+    "DELETE FROM catalogue_venue_aliases WHERE review_revision IS NOT NULL",
+  );
+  for (const m of doc.mappings)
+    await db.query(
+      "INSERT INTO venue_native_reviews VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+      [
+        m.collectionId,
+        m.publisher,
+        m.namespace,
+        m.nativeId,
+        m.label,
+        m.decision,
+        m.venueId,
+        revision,
+        m,
+      ],
+    );
+  for (const a of doc.aliases ?? [])
+    await db.query("INSERT INTO venue_alias_reviews VALUES($1,$2,$3,$4,$5)", [
+      a.collectionId,
+      a.publisher,
+      a.signature,
+      revision,
+      a,
+    ]);
+  for (const a of doc.aliases ?? [])
+    if (a.decision === "accepted")
+      await db.query(
+        "INSERT INTO catalogue_venue_aliases VALUES($1,$2,$3,$4,$5)",
+        [a.collectionId, a.publisher, a.signature, a.venueId, revision],
+      );
+  // Directory footprints give the Chicago points geographic context without a tile service.
+  for (const ref of refs.values()) {
+    if (ref.raw[0] !== 123) continue;
+    let shapes;
+    try {
+      shapes = JSON.parse(ref.raw).scene?.geofeatures;
+    } catch {
+      continue;
+    }
+    if (!shapes) continue;
+    const polygons = Object.values(shapes)
+      .flatMap((g) => (g.drawFeatures?.features ?? []).map((f) => f.geometry))
+      .filter((g) => g?.type === "Polygon" || g?.type === "MultiPolygon");
+    await db.query(
+      `INSERT INTO venue_map_context VALUES('chicago-il-us',$1,$2,$3) ON CONFLICT(city_id) DO UPDATE
+   SET (reference_url,evidence_hash,footprints)=(excluded.reference_url,excluded.evidence_hash,excluded.footprints)`,
+      [ref.url, ref.hash, JSON.stringify(polygons)],
+    );
+  }
+  const runs = await db.query(
+    `SELECT DISTINCT run_id FROM venue_assignments WHERE collection_id=ANY($1::text[])
+ UNION SELECT id FROM venue_catalogue_snapshots WHERE collection_id=ANY($1::text[])
+ UNION SELECT id FROM (SELECT DISTINCT ON (r.collection_id) r.id FROM extraction_runs r WHERE r.collection_id=ANY($1::text[])
+ AND EXISTS(SELECT FROM import_receipts i WHERE i.run_id=r.id) ORDER BY r.collection_id,r.journal_updated_at DESC,r.created_at DESC,r.id DESC) latest ORDER BY 1`,
+    [[...scopes]],
+  );
+  for (const { run_id } of runs.rows)
+    await db.query("SELECT resolve_venue_run($1)", [run_id]);
+  return {
+    revision,
+    references: refs.size,
+    venues: doc.venues.length,
+    mappings: doc.mappings.length,
+    runs: runs.rowCount,
+  };
+}
+
+export async function replayVenueRun(db, id) {
+  await db.query(
+    "SELECT pg_advisory_xact_lock_shared(hashtext('events.venue-reviews'))",
+  );
+  await db.query("SELECT pg_advisory_xact_lock(hashtext($1::text))", [id]);
+  const {
+    rows: [r],
+  } = await db.query(
+    `SELECT r.collection_id,c.config,c.config->>'sourceKey' AS publisher,r.options->>'asOf' AS as_of FROM extraction_runs r
+ JOIN collection_revisions c ON (c.collection_id,c.revision)=(r.collection_id,r.config_revision)
+ WHERE r.id=$1 AND EXISTS(SELECT FROM import_receipts i WHERE i.run_id=r.id)`,
+    [id],
+  );
+  if (!r) throw new Error("A delivered run is required");
+  let restored = 0;
+  const chicago =
+    r.collection_id === "url-096" && r.publisher === "events.uchicago.edu";
+  const denver =
+    r.collection_id === "url-101" &&
+    r.publisher === "calendar.du.edu" &&
+    r.config.apiEndpoint;
+  if (chicago || denver) {
+    const obs = (
+      await db.query(
+        `SELECT o.record_key,o.payload->'evidence' AS evidence,p.content_hash,
+  coalesce(p.result#>>'{acquisition,url}',p.url) AS url FROM source_observations o
+  JOIN run_pages p ON (p.run_id,p.page_id)=(o.run_id,o.page_id) WHERE o.run_id=$1 AND NOT (o.payload ? 'placeClaims')`,
+        [id],
+      )
+    ).rows;
+    const hashes = [...new Set(obs.map((o) => o.content_hash))];
+    if (hashes.length) {
+      const pages = new Map();
+      const pageUrls = new Map(obs.map((o) => [o.content_hash, o.url]));
+      for (const p of (
+        await db.query(
+          "SELECT content_hash,content_gzip FROM evidence_objects WHERE content_hash=ANY($1::text[])",
+          [hashes],
+        )
+      ).rows) {
+        if (!p.content_gzip)
+          throw new Error("Missing frozen venue capture " + p.content_hash);
+        const raw = gunzipSync(p.content_gzip);
+        if (digest(raw) !== p.content_hash)
+          throw new Error("Frozen venue capture checksum mismatch");
+        const body = raw.toString("utf8");
+        const records = denver
+          ? parseLiveWhaleWindow(body, pageUrls.get(p.content_hash), {
+              ...r.config,
+              asOf: r.as_of,
+            }).records.map((e) => [
+              e.evidence.jsonPath,
+              { key: e.sourceRecordId, claims: e.placeClaims },
+            ])
+          : JSON.parse(body).data.map((row, index) => [
+              "data[" + index + "]",
+              {
+                key: row.id + "|" + row.date_iso,
+                claims: chicagoPlaceClaims(row),
+              },
+            ]);
+        pages.set(p.content_hash, new Map(records));
+      }
+      const rows = obs.map((o) => {
+        const row = pages.get(o.content_hash)?.get(o.evidence?.jsonPath);
+        if (
+          !row ||
+          o.url !== o.evidence.url ||
+          o.content_hash !== o.evidence.contentHash ||
+          row.key !== o.record_key
+        )
+          throw new Error(
+            "Frozen occurrence cannot be verified: " + o.record_key,
+          );
+        return {
+          listing_key: o.record_key,
+          capture_hash: o.content_hash,
+          claims: row.claims,
+        };
+      });
+      await db.query(
+        `INSERT INTO venue_replay_claims SELECT $1,t.* FROM jsonb_to_recordset($2) AS t(listing_key text,capture_hash text,claims jsonb)
+    ON CONFLICT(run_id,listing_key,capture_hash) DO UPDATE SET claims=excluded.claims WHERE venue_replay_claims.claims<>excluded.claims`,
+        [id, JSON.stringify(rows)],
+      );
+      restored = rows.length;
+    }
+  }
+  await db.query("SELECT resolve_venue_run($1)", [id]);
+  const counts = (
+    await db.query(
+      `SELECT outcome,count(*)::int AS claims,count(DISTINCT (listing_key,record_key))::int AS occurrences
+ FROM venue_assignments WHERE run_id=$1 AND retired_at IS NULL GROUP BY outcome ORDER BY outcome`,
+      [id],
+    )
+  ).rows;
+  return { run: id, restored, counts };
+}

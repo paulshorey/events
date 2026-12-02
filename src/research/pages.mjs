@@ -3,7 +3,12 @@ import { badInput } from "./data.mjs";
 import { pilotStatus } from "./pilot.mjs";
 import { localPage } from "./local.mjs";
 
+import { reviewPlaces, venuePage } from "./venues.mjs";
+
 const tabs = {
+  venues: "venues",
+  venue: "venues",
+  "venue-review": "venue-review",
   events: "events",
   source: "events",
   event: "events",
@@ -25,6 +30,12 @@ export function pageUrl(params) {
   query.delete("tab");
   let name;
   switch (tab) {
+    case "venues":
+      name = query.has("venue") ? "venue" : "venues";
+      break;
+    case "venue-review":
+      name = "venue-review";
+      break;
     case "runs":
       name = query.has("run") ? "collection" : "collections";
       break;
@@ -138,7 +149,10 @@ function pagination(view, params, data) {
     if (typeof list.more === "boolean") {
       const offset = Number(params.get("offset") || 0);
       if (offset) links.previous = href({ offset: Math.max(0, offset - 40) });
-      if (list.more) links.next = href({ offset: offset + list.rows.length });
+      if (list.more)
+        links.next = href({
+          offset: offset + (list.rows ?? list.events).length,
+        });
     }
   }
   return links;
@@ -146,6 +160,13 @@ function pagination(view, params, data) {
 export async function readPage(view, params, query, root, db) {
   let data;
   switch (view) {
+    case "venues":
+    case "venue":
+      data = await venuePage(db(), view, params);
+      break;
+    case "venue-review":
+      data = await reviewPlaces(db(), params);
+      break;
     case "source":
     case "events":
     case "collections": {

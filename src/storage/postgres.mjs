@@ -392,6 +392,7 @@ export async function deliverSnapshot(
     options = json(run.options);
   await client.query("BEGIN");
   try {
+    await client.query("SELECT pg_advisory_xact_lock_shared(hashtext('events.venue-reviews'))");
     await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [run.id]);
     const prior = await client.query(
       "SELECT id,delivered_at FROM import_receipts WHERE run_id=$1 AND digest=$2",

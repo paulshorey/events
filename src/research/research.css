@@ -238,3 +238,32 @@ select {
 form label {
   grid-template-columns: minmax(0, 1fr);
 }
+
+.venue-map {
+  display: block;
+  width: 100%;
+  max-height: 24rem;
+  background-color: #edf3ee;
+  background-image:
+    linear-gradient(#dce5df 1px, transparent 1px),
+    linear-gradient(90deg, #dce5df 1px, transparent 1px);
+  background-size: 32px 32px;
+  border: 1px solid #afc0b4;
+}
+.venue-map circle {
+  fill: #195943;
+  stroke: white;
+  stroke-width: 2px;
+}
+.venue-map text {
+  font: 600 12px system-ui;
+  fill: #173e30;
+}
+td small {
+  display: block;
+}
+.venue-map .footprint {
+  fill: #cbd6ca;
+  stroke: #a2b3a3;
+  stroke-width: 0.65;
+}

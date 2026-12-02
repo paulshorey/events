@@ -1,3 +1,4 @@
+import { chicagoPlaceClaims } from "../place-claims.mjs";
 import { parseTulaneList } from "./tulane.mjs";
 // Documented public machine feeds that are not The Events Calendar REST API.
 // Each parser is deterministic and conservative: it reads only fields the
@@ -180,6 +181,7 @@ export function parseLiveJson(body, url, config) {
         },
       },
       { url, jsonPath: "data[" + index + "]" },
+      { placeClaims: chicagoPlaceClaims(e) },
     );
     if (record) records.push(record);
     else issues.push({ code: "invalid_livewhale_record", id, index });

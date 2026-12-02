@@ -6,6 +6,7 @@ const clean = (value) => {
   $("script,style,noscript,template").remove();
   return $("body").text().replace(/\s+/g, " ").trim() || null;
 };
+export { clean as cleanPlaceText };
 const named = (value) =>
   clean(value && typeof value === "object" ? value.name : value);
 const present = (value) =>
@@ -250,6 +251,17 @@ export function mergeDetail(
       result[key] = detail[key];
       result.fieldEvidence[key] = detail.evidence;
     }
+  // A confirmed detail may relocate a session or declare it virtual. A
+  // missing detail location leaves the listing's occurrence claims in place.
+  if (
+    detail.placeClaims?.some(
+      (claim) =>
+        claim.attendance !== "unknown" || claim.label || claim.coordinates,
+    )
+  ) {
+    result.placeClaims = detail.placeClaims;
+    result.fieldEvidence.placeClaims = detail.evidence;
+  }
   if (detail.location) {
     result.location = { ...listing.location };
     for (const [key, value] of Object.entries(detail.location))
