@@ -3,7 +3,10 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { venuePage } from "../src/research/venues.mjs";
 import test from "node:test";
-import { connect, migrate } from "../src/storage/postgres.mjs";
+import pg from "pg";
+import { chromium } from "playwright";
+import { createService } from "../src/server.mjs";
+import { clientConfig, connect, migrate } from "../src/storage/postgres.mjs";
 import { disposableDatabase } from "./helpers/postgres.mjs";
 
 const query = (
@@ -539,7 +542,7 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
   });
   await t.test(
     "versioned place resolution and map use the same projected occurrences",
-    async () => {
+    async (t) => {
       const collection = "url-903",
         publisher = "campus.test",
         namespace = "livewhale:campus.test";
@@ -616,6 +619,34 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
         ],
       );
       assert.equal(map.counts.mappedOccurrences, 2);
+      const app = createService({
+        readiness: async () => ({}),
+        research: { poolFactory: () => new pg.Pool(clientConfig(url)) },
+      });
+      await new Promise((resolve) =>
+        app.server.listen(0, "127.0.0.1", resolve),
+      );
+      t.after(() => app.close());
+      const browser = await chromium.launch();
+      t.after(() => browser.close());
+      const page = await browser.newPage();
+      page.setDefaultTimeout(10000);
+      await page.goto(
+        `http://127.0.0.1:${app.server.address().port}/?tab=venues&city=chicago-il-us&from=2026-12-01`,
+      );
+      const shared = page.locator(
+        ".venue-map [aria-label='Shared point for pins 1, 2']",
+      );
+      await shared.waitFor();
+      assert.equal(await page.locator(".venue-map circle").count(), 1);
+      assert.equal(await shared.locator("text").textContent(), "1 / 2");
+      for (const id of ["room-a", "room-b"])
+        assert.match(
+          await page
+            .getByRole("link", { name: id, exact: true })
+            .getAttribute("href"),
+          new RegExp(`venue=${id}`),
+        );
       const outside = await venuePage(
         db,
         "venues",

@@ -154,7 +154,9 @@ export async function replayVenueRun(db, id) {
   await db.query(
     "SELECT pg_advisory_xact_lock_shared(hashtext('events.venue-reviews'))",
   );
-  await db.query("SELECT pg_advisory_xact_lock(hashtext($1::text))", [id]);
+  await db.query("SELECT pg_advisory_xact_lock(hashtext($1::uuid::text))", [
+    id,
+  ]);
   const {
     rows: [r],
   } = await db.query(
@@ -176,14 +178,15 @@ export async function replayVenueRun(db, id) {
       await db.query(
         `SELECT o.record_key,o.payload->'evidence' AS evidence,p.content_hash,
   coalesce(p.result#>>'{acquisition,url}',p.url) AS url FROM source_observations o
-  JOIN run_pages p ON (p.run_id,p.page_id)=(o.run_id,o.page_id) WHERE o.run_id=$1 AND NOT (o.payload ? 'placeClaims')`,
+  JOIN run_pages p ON (p.run_id,p.page_id)=(o.run_id,o.page_id)
+  JOIN run_records r ON (r.run_id,r.listing_key,r.record_key)=(o.run_id,o.record_key,o.record_key)
+  WHERE o.run_id=$1 AND r.projection='listing' AND NOT (o.payload ? 'placeClaims')`,
         [id],
       )
     ).rows;
     const hashes = [...new Set(obs.map((o) => o.content_hash))];
     if (hashes.length) {
-      const pages = new Map();
-      const pageUrls = new Map(obs.map((o) => [o.content_hash, o.url]));
+      const captures = new Map();
       for (const p of (
         await db.query(
           "SELECT content_hash,content_gzip FROM evidence_objects WHERE content_hash=ANY($1::text[])",
@@ -195,9 +198,17 @@ export async function replayVenueRun(db, id) {
         const raw = gunzipSync(p.content_gzip);
         if (digest(raw) !== p.content_hash)
           throw new Error("Frozen venue capture checksum mismatch");
-        const body = raw.toString("utf8");
+        captures.set(p.content_hash, raw.toString("utf8"));
+      }
+      const pages = new Map();
+      for (const o of obs) {
+        const page = JSON.stringify([o.content_hash, o.url]);
+        if (pages.has(page)) continue;
+        const body = captures.get(o.content_hash);
+        if (body === undefined)
+          throw new Error("Missing frozen venue capture " + o.content_hash);
         const records = denver
-          ? parseLiveWhaleWindow(body, pageUrls.get(p.content_hash), {
+          ? parseLiveWhaleWindow(body, o.url, {
               ...r.config,
               asOf: r.as_of,
             }).records.map((e) => [
@@ -211,10 +222,11 @@ export async function replayVenueRun(db, id) {
                 claims: chicagoPlaceClaims(row),
               },
             ]);
-        pages.set(p.content_hash, new Map(records));
+        pages.set(page, new Map(records));
       }
       const rows = obs.map((o) => {
-        const row = pages.get(o.content_hash)?.get(o.evidence?.jsonPath);
+        const page = JSON.stringify([o.content_hash, o.url]);
+        const row = pages.get(page)?.get(o.evidence?.jsonPath);
         if (
           !row ||
           o.url !== o.evidence.url ||

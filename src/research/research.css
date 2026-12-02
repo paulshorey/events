@@ -258,6 +258,10 @@ form label {
 .venue-map text {
   font: 600 12px system-ui;
   fill: #173e30;
+  paint-order: stroke;
+  stroke: #edf3ee;
+  stroke-linejoin: round;
+  stroke-width: 3px;
 }
 td small {
   display: block;

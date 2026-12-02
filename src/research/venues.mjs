@@ -53,7 +53,7 @@ export async function reviewPlaces(db, params) {
  FROM venue_assignments a WHERE a.run_id=ANY($1::uuid[]) AND a.retired_at IS NULL
  AND a.outcome NOT IN ('resolved','online') GROUP BY 1,2,3,4,5,6,7
  ORDER BY occurrences DESC,a.collection_id,namespace,native_id,signature,a.outcome LIMIT 41 OFFSET $2
- ) SELECT g.*,a.claim,a.review,a.record_key,a.capture_hash,p.url AS capture_url,ev.id AS event_id,
+ ) SELECT g.*,a.claim,a.review,a.record_key,a.capture_hash,p.capture_url,ev.id AS event_id,
  ARRAY(SELECT jsonb_build_object('id',v.id,'name',v.name,'city',c.name,'parent',parent.name,
  'name_match',score.name_match,'address_match',score.address_match,'nearby_point',score.nearby_point)
  FROM catalogue_venues v JOIN catalogue_cities c ON c.id=v.city_id
@@ -71,7 +71,9 @@ export async function reviewPlaces(db, params) {
  WHERE score.name_match OR score.address_match OR score.nearby_point
  ORDER BY score.address_match DESC NULLS LAST,score.name_match DESC,score.nearby_point DESC NULLS LAST,v.name,v.id LIMIT 5) AS suggestions
  FROM grouped g JOIN venue_assignments a ON a.id=g.example_id
- LEFT JOIN LATERAL (SELECT url FROM run_pages WHERE run_id=a.run_id AND content_hash=a.capture_hash ORDER BY page_id LIMIT 1) p ON true
+ LEFT JOIN LATERAL (SELECT p.capture_url FROM venue_projection_inputs p
+   WHERE (p.run_id,p.listing_key,p.record_key,p.projection,p.payload_digest,p.capture_hash)
+        =(a.run_id,a.listing_key,a.record_key,a.projection,a.payload_digest,a.capture_hash) LIMIT 1) p ON true
  LEFT JOIN research_events ev ON (ev.collection_id,ev.publisher,ev.listing_key,ev.record_key)=(a.collection_id,a.publisher,a.listing_key,a.record_key)
  ORDER BY g.occurrences DESC,g.collection_id,g.namespace,g.native_id,g.signature,g.outcome`,
     [ids, offset],

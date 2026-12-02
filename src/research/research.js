@@ -1005,24 +1005,50 @@ function cityVenues(data) {
         );
       }
     }
-    for (const [i, v] of data.venues.entries()) {
-      const [x, y] = point(v.pin_longitude, v.pin_latitude);
-      const a = node("a", {
-        href: "?" + new URLSearchParams({ tab: "venues", venue: v.id, from }),
-        "aria-label": v.name,
-      });
+    const venuesByPoint = new Map();
+    for (const [i, venue] of data.venues.entries()) {
+      const key = JSON.stringify([venue.pin_longitude, venue.pin_latitude]);
+      if (!venuesByPoint.has(key)) venuesByPoint.set(key, []);
+      venuesByPoint.get(key).push({ venue, number: i + 1 });
+    }
+    for (const venues of venuesByPoint.values()) {
+      const [{ venue }] = venues;
+      const [x, y] = point(venue.pin_longitude, venue.pin_latitude);
+      const marker =
+        venues.length === 1
+          ? node("a", {
+              href:
+                "?" +
+                new URLSearchParams({ tab: "venues", venue: venue.id, from }),
+              "aria-label": venue.name,
+            })
+          : node("g", {
+              role: "img",
+              "aria-label":
+                "Shared point for pins " +
+                venues.map(({ number }) => number).join(", "),
+            });
       const tip = node("title", {});
-      tip.textContent = v.name + " · " + v.occurrences + " occurrences";
-      const label = node("text", { x: x + 8, y: y - 5 });
-      label.textContent = i + 1;
-      a.append(tip, node("circle", { cx: x, cy: y, r: 5 }), label);
-      svg.append(a);
+      tip.textContent = venues
+        .map(
+          ({ venue, number }) =>
+            `${number}. ${venue.name} · ${venue.occurrences} occurrences`,
+        )
+        .join("\n");
+      const label = node("text", {
+        x: x + (x <= width / 2 ? 8 : -8),
+        y: y - 5,
+        "text-anchor": x <= width / 2 ? "start" : "end",
+      });
+      label.textContent = venues.map(({ number }) => number).join(" / ");
+      marker.append(tip, node("circle", { cx: x, cy: y, r: 5 }), label);
+      svg.append(marker);
     }
     output.append(
       svg,
       el(
         "small",
-        "North ↑ · Numbered locations use reviewed coordinates. Places sharing a point are listed separately below.",
+        "North ↑ · Labels list the pins at each reviewed point. Open each venue from the table below.",
       ),
     );
   }
