@@ -103,7 +103,12 @@ function render(){
     else if(new Set(r.claims.map(c=>clock(c.start_local,c.zone,c.zone_label)).filter(Boolean)).size>1)
       append(dates,"p","Listed start times differ. See publisher details.","meta");
     const body=append(article,"div");append(body,"h3",r.title);
-    if(r.status!=="listed")append(body,"p",r.status==="cancellation_reported"?"Cancellation reported":"Publishers disagree on status","status");
+    if(r.status==="cancellation_reported")append(body,"p","Cancellation reported","status");
+    if(r.status==="check_publisher_status"){
+      const agendaWithdrawn=r.claims.some(c=>c.agenda_canceled);
+      const disputed=r.claims.some(c=>c.cancellation_claim);
+      append(body,"p",agendaWithdrawn&&!disputed?"Check publisher for meeting status":"Publishers disagree on status","status");
+    }
     const place=append(body,"p");link(place,r.venue,r.venue_reference);
     if(r.street_address!==r.venue)place.append(" · "+r.street_address);
     append(body,"p","Last verified "+day(new Date(r.last_verified_at).toISOString().slice(0,10))+" (UTC)","meta");
@@ -113,6 +118,7 @@ function render(){
       const p=append(claim,"p",c.publisher);
       if(c.title&&c.title!==r.title)p.append(" · "+c.title);
       if(c.cancellation_claim)p.append(" · Cancellation reported");
+      if(c.agenda_canceled)p.append(" · Agenda withdrawn");
       if(c.url){p.append(" · ");link(p,"Event link",c.url);}
       const startTime=clock(c.start_local,c.zone,c.zone_label), endTime=clock(c.end_local,c.zone,c.zone_label);
       const startDate=day(c.start_date)+(startTime?" at "+startTime:"");

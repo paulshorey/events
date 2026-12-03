@@ -1450,7 +1450,7 @@
     "validationStatus": "needs-validation",
     "script": "scrapers/url-033.mjs",
     "quality": {
-      "scope": "url-033-street-fair-week-v1",
+      "scope": "url-033-street-fair-week-v2",
       "minRecords": 1,
       "minCoverage": {
         "startDate": 1,

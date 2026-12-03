@@ -196,13 +196,21 @@ test("LA City keeps ENS cancellations and distinguishes withdrawn agendas", asyn
     "Board of Airport Commissioners Regular Meeting - CANCELLED",
     "Proposition HHH Administrative Oversight Committee Cancellation Notice 12/3/2026",
     "CANCELLED North Hills West NC Regular Board Meeting",
+    "Regular Meeting: Cancelled",
+    "Regular Meeting - CANCELLED.",
+    "Regular Meeting (Cancelled)",
+    "Notice of Cancellation – Regular Meeting",
   ])
     assert.deepEqual(status(title), ["source_marks_event_canceled"]);
   for (const title of [
     "Commission on Civil Rights Canceled Agenda",
     "Commission Meeting Agenda - Canceled",
+    "Commission Meeting Agenda: Canceled.",
+    "Commission Meeting Agenda (Cancelled)",
+    "Cancelled: Agenda for the Commission Meeting",
   ])
     assert.deepEqual(status(title), ["source_agenda_canceled"]);
   assert.deepEqual(status("Board discussion of cancellation policy"), []);
+  assert.deepEqual(status("Board policy on meetings marked non-cancelled"), []);
   assert.deepEqual(status("Cancelled Culture Workshop", "Community"), []);
 });

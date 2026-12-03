@@ -1,9 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { registry } from "../src/registry.mjs";
 import { parseDocument } from "../src/adapters/document.mjs";
-import { parseApi } from "../src/worker.mjs";
+import { evaluate, optionsFor, parseApi, work } from "../src/worker.mjs";
+import { Journal } from "../src/storage/journal.mjs";
 import {
   algoliaRequestUrl,
   zonedDate,
@@ -249,7 +252,6 @@ test("NYC Parks aggregate pages continue until an empty page and then verify cov
 });
 
 test("only a publisher-confirmed empty week satisfies the zero-record gates", async () => {
-  const { evaluate } = await import("../src/worker.mjs");
   const html = await fixture("dothis-empty-week.html");
   const c = { ...config("url-033"), asOf: "2026-12-02" };
   function check(body, policy = c.quality, probe = false) {
@@ -306,4 +308,74 @@ test("only a publisher-confirmed empty week satisfies the zero-record gates", as
     false,
   );
   assert.equal(check(html, c.quality, true).complete, false);
+});
+
+test("DoThis probation requires two runs that exercise the original failure", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "events-street-fair-repair-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const c = config("url-033");
+  const empty = await fixture("dothis-empty-week.html");
+  const populated = await fixture("dothis-street-fairs-week.html");
+  const damaged = populated.replace("<td>Sat, Nov 7</td>", "<td>Friday</td>");
+  const candidateBuild = "street-fair-candidate";
+
+  for (const emptyRepair of [false, true]) {
+    const journal = new Journal(":memory:");
+    t.after(() => journal.close());
+    journal.register([
+      { ...c, quality: { ...c.quality, allowPublisherConfirmedEmpty: false } },
+    ]);
+    const run = async (body, asOf, build = candidateBuild) => {
+      const { runId } = journal.enqueue(c.id, optionsFor(c, { asOf }, build));
+      const [result] = await work(journal, {
+        root,
+        runId,
+        maxJobs: 1,
+        build,
+        transportFactory: () => ({
+          fetch: async () => ({
+            body,
+            url: c.url,
+            status: 200,
+            capture: { path: "fixture.html", hash: "fixture" },
+          }),
+          close: async () => {},
+        }),
+      });
+      return { ...result, error: journal.run(runId).error };
+    };
+
+    const failure = emptyRepair
+      ? await run(empty, "2026-12-02", "previous")
+      : await run(damaged, "2026-11-05", "previous");
+    assert.equal(failure.status, "repair_needed");
+    assert.equal(failure.observedRecords, emptyRepair ? 0 : 1);
+    journal.register([c]);
+    const [repair] = journal.repairs();
+    const nominate = () => {
+      const claim = journal.claimRepair(repair.id, "test");
+      journal.probation(repair.id, claim.token, candidateBuild);
+    };
+    nominate();
+    if (!emptyRepair) {
+      const unconfirmed = empty.replace('id="app-count"', 'id="other"');
+      const retry = await run(unconfirmed, "2026-12-02");
+      assert.equal(retry.error.code, failure.error.code);
+      assert.equal(journal.repairs()[0].status, "open");
+      nominate();
+    }
+
+    const passes = emptyRepair ? empty : populated;
+    const passDate = emptyRepair ? "2026-12-02" : "2026-11-05";
+    const unrelated = emptyRepair ? populated : empty;
+    const unrelatedDate = emptyRepair ? "2026-11-05" : "2026-12-02";
+    for (let i = 0; i < 2; i++) {
+      assert.equal((await run(unrelated, unrelatedDate)).status, "complete");
+      assert.deepEqual(journal.resolveRepairs(candidateBuild), []);
+    }
+    assert.equal((await run(passes, passDate)).status, "complete");
+    assert.deepEqual(journal.resolveRepairs(candidateBuild), []);
+    assert.equal((await run(passes, passDate)).status, "complete");
+    assert.deepEqual(journal.resolveRepairs(candidateBuild), [repair.id]);
+  }
 });
