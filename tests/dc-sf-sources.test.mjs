@@ -178,3 +178,31 @@ test("SF Travel portal is verified only when 'N found' matches the rendered rows
     "single_page_contract_unverified",
   ]);
 });
+
+test("LA City keeps ENS cancellations and distinguishes withdrawn agendas", async () => {
+  const c = config("url-036");
+  const [base] = JSON.parse(await fixture("lacity-calendar-api.json"));
+  const status = (
+    rawtitle,
+    eventtypes = "City Government, ENS - Meeting - Board",
+  ) => {
+    const body = JSON.stringify([{ ...base, rawtitle, eventtypes }]);
+    const { records } = parseApi(body, laCityApiUrl(c, "2026-12-02"), c, {});
+    return records[0].warnings.filter((w) =>
+      ["source_marks_event_canceled", "source_agenda_canceled"].includes(w),
+    );
+  };
+  for (const title of [
+    "Board of Airport Commissioners Regular Meeting - CANCELLED",
+    "Proposition HHH Administrative Oversight Committee Cancellation Notice 12/3/2026",
+    "CANCELLED North Hills West NC Regular Board Meeting",
+  ])
+    assert.deepEqual(status(title), ["source_marks_event_canceled"]);
+  for (const title of [
+    "Commission on Civil Rights Canceled Agenda",
+    "Commission Meeting Agenda - Canceled",
+  ])
+    assert.deepEqual(status(title), ["source_agenda_canceled"]);
+  assert.deepEqual(status("Board discussion of cancellation policy"), []);
+  assert.deepEqual(status("Cancelled Culture Workshop", "Community"), []);
+});

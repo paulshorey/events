@@ -20,6 +20,20 @@
       "region": "CO",
       "country": "US",
       "timeZone": "America/Denver"
+    },
+    {
+      "id": "new-york-ny-us",
+      "name": "New York",
+      "region": "NY",
+      "country": "US",
+      "timeZone": "America/New_York"
+    },
+    {
+      "id": "las-vegas-nv-us",
+      "name": "Las Vegas",
+      "region": "NV",
+      "country": "US",
+      "timeZone": "America/Los_Angeles"
     }
   ],
   "references": [
@@ -309,6 +323,27 @@
       "bytes": 4901,
       "url": "https://media.mapme.com/map/055258dd-10ca-4753-8786-f5e1c8f87fc8/geoFeatures/3c09aca2-0173-462a-9afd-496dd88990fb/geodata-1.json",
       "fetchedAt": "2026-12-02T03:43:56Z"
+    },
+    {
+      "hash": "934f218c8e0e8f57efd3a82bfe19bc437743c8e27d1393a7810074bd0f27e342",
+      "path": "venue-evidence/934f218c8e0e8f57efd3a82bfe19bc437743c8e27d1393a7810074bd0f27e342.gz",
+      "bytes": 471836,
+      "url": "https://esd.ny.gov/sites/default/files/media/document/Report-of-Real-Property-by-ESD-and-its-Subsidiaries-March-31-2025.pdf",
+      "fetchedAt": "2026-12-03T02:35:46.796Z"
+    },
+    {
+      "hash": "5e2d9d20a488036105b77bc5f1309509287e2e3b9964ce7af897ac0a6007da30",
+      "path": "venue-evidence/5e2d9d20a488036105b77bc5f1309509287e2e3b9964ce7af897ac0a6007da30.gz",
+      "bytes": 4381,
+      "url": "https://data.cityofnewyork.us/resource/5zhs-2jue.json?bin=1067973",
+      "fetchedAt": "2026-12-03T02:35:46.796Z"
+    },
+    {
+      "hash": "68ac8e1c7f124f3324c4c81e4b06d3cc7bd91d93d1903e91dc44d8ee92ee90c2",
+      "path": "venue-evidence/68ac8e1c7f124f3324c4c81e4b06d3cc7bd91d93d1903e91dc44d8ee92ee90c2.gz",
+      "bytes": 1135606,
+      "url": "https://s36.a2zinc.net/clients/SME/FABTECH2026/CUSTOM/Upload/LVCCParkingMap.pdf",
+      "fetchedAt": "2026-12-03T02:35:46.796Z"
     }
   ],
   "venues": [
@@ -955,6 +990,33 @@
       "pointReferenceUrl": "https://media.mapme.com/map/055258dd-10ca-4753-8786-f5e1c8f87fc8/geoFeatures/c30ffef2-57ab-46c4-bd72-9b03087f661b/geodata-1.json",
       "pointEvidenceHash": "74120e4a272dbbd67aa04c7765ddbd38cea98082c7b5a1c77ac23741875cacc4",
       "footprintId": "c30ffef2-57ab-46c4-bd72-9b03087f661b"
+    },
+    {
+      "id": "nyc-javits-center",
+      "cityId": "new-york-ny-us",
+      "name": "Jacob K. Javits Convention Center",
+      "streetAddress": "655 West 34th Street",
+      "type": "building",
+      "referenceUrl": "https://esd.ny.gov/sites/default/files/media/document/Report-of-Real-Property-by-ESD-and-its-Subsidiaries-March-31-2025.pdf",
+      "evidenceHash": "934f218c8e0e8f57efd3a82bfe19bc437743c8e27d1393a7810074bd0f27e342",
+      "verifiedAt": "2026-12-03T02:35:46.796Z",
+      "latitude": 40.75779554,
+      "longitude": -74.00253071,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofnewyork.us/resource/5zhs-2jue.json?bin=1067973",
+      "pointEvidenceHash": "5e2d9d20a488036105b77bc5f1309509287e2e3b9964ce7af897ac0a6007da30",
+      "addressNote": "Building point at the centroid of the named NYC footprint (BIN 1067973). Individual shows use different entrances."
+    },
+    {
+      "id": "las-vegas-convention-center",
+      "cityId": "las-vegas-nv-us",
+      "name": "Las Vegas Convention Center",
+      "streetAddress": "3150 Paradise Road",
+      "type": "campus",
+      "referenceUrl": "https://s36.a2zinc.net/clients/SME/FABTECH2026/CUSTOM/Upload/LVCCParkingMap.pdf",
+      "evidenceHash": "68ac8e1c7f124f3324c4c81e4b06d3cc7bd91d93d1903e91dc44d8ee92ee90c2",
+      "verifiedAt": "2026-12-03T02:35:46.796Z",
+      "addressNote": "LVCVA campus address. The publisher does not identify a hall or entrance."
     }
   ],
   "mappings": [
@@ -3757,6 +3819,42 @@
       "basis": "The feed prints 2199 S University Blvd. The Newman Center gives its visitor address as 2344 East Iliff Avenue. Review the conflicting address before approving this alias.",
       "evidenceHash": "3319f925c336133ca36f69667fd3226f5464b8a6d27e6fd969e1e42d0961ad7d",
       "referenceUrl": "https://newmancenterpresents.com/visit"
+    },
+    {
+      "collectionId": "url-027",
+      "publisher": "javitscenter.com",
+      "signature": {
+        "venue": "Jacob K. Javits Convention Center",
+        "region": "NY",
+        "country": "US",
+        "locality": "New York",
+        "postalCode": "10001",
+        "streetAddress": "655 W. 34th Street",
+        "formattedAddress": "655 W. 34th Street"
+      },
+      "label": "Jacob K. Javits Convention Center",
+      "affected": 75,
+      "decision": "accepted",
+      "basis": "The single-building calendar and New York State property inventory agree on the venue and street address.",
+      "referenceUrl": "https://esd.ny.gov/sites/default/files/media/document/Report-of-Real-Property-by-ESD-and-its-Subsidiaries-March-31-2025.pdf",
+      "evidenceHash": "934f218c8e0e8f57efd3a82bfe19bc437743c8e27d1393a7810074bd0f27e342",
+      "venueId": "nyc-javits-center"
+    },
+    {
+      "collectionId": "url-019",
+      "publisher": "network.vegas",
+      "signature": {
+        "venue": "Las Vegas Convention Center",
+        "streetAddress": "3150 Paradise Rd, Las Vegas, NV 89109, United States",
+        "formattedAddress": "3150 Paradise Rd, Las Vegas, NV 89109, United States"
+      },
+      "label": "Las Vegas Convention Center",
+      "affected": 17,
+      "decision": "accepted",
+      "basis": "The aggregator names the convention center at the address on the LVCVA campus map. The booking does not identify a specific hall.",
+      "referenceUrl": "https://s36.a2zinc.net/clients/SME/FABTECH2026/CUSTOM/Upload/LVCCParkingMap.pdf",
+      "evidenceHash": "68ac8e1c7f124f3324c4c81e4b06d3cc7bd91d93d1903e91dc44d8ee92ee90c2",
+      "venueId": "las-vegas-convention-center"
     }
   ],
   "pendingChicagoNativeIds": [],
@@ -3769,6 +3867,8 @@
     "unlocatedCases": [
       "588 retained Chicago rows have a non-null native ID field: 572 physical candidates have an actual ID, 9 online-only rows carry an actual ID and 7 online-only rows carry a redacted value. Attendance takes precedence; redacted values are never native identifiers.",
       "Denver supplied no native IDs in 66 calendar rows. It retains explicit away-city, online, missing and withheld records outside verified Denver venue matches."
-    ]
+    ],
+    "javitsRun": "b36044fb-a476-43e2-a8ff-902dd2c86af6",
+    "networkVegasRun": "0e0ae0e9-67c4-44f4-bf72-bb3798fb46f6"
   }
 }

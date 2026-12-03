@@ -247,3 +247,63 @@ test("NYC Parks aggregate pages continue until an empty page and then verify cov
   });
   assert.equal(mismatch.issues[0].code, "listed_total_not_reconciled");
 });
+
+test("only a publisher-confirmed empty week satisfies the zero-record gates", async () => {
+  const { evaluate } = await import("../src/worker.mjs");
+  const html = await fixture("dothis-empty-week.html");
+  const c = { ...config("url-033"), asOf: "2026-12-02" };
+  function check(body, policy = c.quality, probe = false) {
+    const page = parseDocument({
+      html: body,
+      config: c,
+      url: c.url,
+      task: { kind: "listing", meta: {} },
+    });
+    return evaluate(
+      {
+        pages: () => [{ kind: "listing", state: "done", result: page }],
+        records: () => [],
+        collection: () => ({ last_complete: "prior" }),
+        run: () => ({
+          options: { transport: "browser" },
+          result: { observedRecords: 15 },
+        }),
+      },
+      {
+        config: { ...c, quality: policy },
+        options: { asOf: c.asOf, transport: "browser", probe },
+        expected_total: page.expectedTotal,
+      },
+    );
+  }
+  const dated = html.replace(
+    "0 street fairs in the next 7 days",
+    "0 street fairs in the next 7 days · Wednesday, December 2nd – Tuesday, December 8th",
+  );
+  assert.equal(check(dated).complete, true);
+  assert.equal(
+    check(dated.replace("December 8th", "December 15th")).complete,
+    false,
+  );
+  const confirmed = check(html);
+  assert.equal(confirmed.complete, true);
+  assert.equal(confirmed.quality.emptyWindow.through, "2026-12-08");
+  for (const damaged of [
+    html.replace("0 street fairs in the next 7 days", "Loading"),
+    html.replace("No street fairs listed for December 2 to 8 yet.", ""),
+    html.replace('aria-pressed="true"', 'aria-pressed="false"'),
+    html.replaceAll("2026-12-02", "2026-11-25"),
+    html.replaceAll("December 2 to 8", "December 2 to 3"),
+    html.replace("<span>–", "<span>unknown"),
+    html.replace(
+      'class="cl-cal-empty"',
+      'data-type="fair" class="cl-cal-empty"',
+    ),
+  ])
+    assert.equal(check(damaged).complete, false);
+  assert.equal(
+    check(html, { ...c.quality, allowPublisherConfirmedEmpty: false }).complete,
+    false,
+  );
+  assert.equal(check(html, c.quality, true).complete, false);
+});

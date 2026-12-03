@@ -37,7 +37,8 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
   const place = { venue: "Test hall", streetAddress: "19 North Square" };
   const sharedRateKey = "shared-rate-key.example.org";
   await db.query("INSERT INTO sources (id) VALUES ($1)", [sharedRateKey]);
-  for (const { publisher, collection } of events) {
+  const laCity = { collection: "url-036", publisher: "lacity.gov" };
+  for (const { publisher, collection } of [...events, laCity]) {
     await db.query(
       "INSERT INTO collections (id,source_id,url,latest_revision) VALUES ($1,$2,'https://example.org','test')",
       [collection, sharedRateKey],
@@ -751,7 +752,10 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
           );
           await page.getByText("Venue match evidence", { exact: true }).click();
           const reference = page.getByRole("link", { name: "Open reference" });
-          assert.equal(await reference.getAttribute("href"), proof.referenceUrl);
+          assert.equal(
+            await reference.getAttribute("href"),
+            proof.referenceUrl,
+          );
           await page.getByText(proof.evidenceHash, { exact: true }).waitFor();
           assert.deepEqual(apiRequests, [
             await page.locator("#page-json").evaluate((anchor) => anchor.href),
@@ -801,6 +805,27 @@ test("reviewed occurrences retain distinct sessions, source evidence, changes an
             [id],
           )
         ).rows[0].n > 0,
+      );
+    },
+  );
+  await t.test(
+    "an LA cancellation notice and a withdrawn agenda have distinct city statuses",
+    async () => {
+      const id = await run(laCity, "2026-12-01", "complete", [
+        claim("notice", "2026-12-07", {
+          warnings: ["source_marks_event_canceled"],
+        }),
+        claim("agenda", "2026-12-08", { warnings: ["source_agenda_canceled"] }),
+        claim("meeting", "2026-12-09"),
+      ]);
+      const results = (await feed()).filter((r) => r.claims[0].run === id);
+      assert.deepEqual(
+        Object.fromEntries(results.map((r) => [r.claims[0].record, r.status])),
+        {
+          notice: "cancellation_reported",
+          agenda: "check_publisher_status",
+          meeting: "listed",
+        },
       );
     },
   );

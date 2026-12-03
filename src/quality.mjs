@@ -38,7 +38,13 @@ export function validateQualityPolicy(policy) {
 }
 
 // Rates describe source claims, not independent semantic approval. Unknown values stay null.
-export function assessQuality(records, results, policy, baseline = null) {
+export function assessQuality(
+  records,
+  results,
+  policy,
+  baseline = null,
+  emptyWindow = null,
+) {
   validateQualityPolicy(policy);
   const fields = {
       ...fieldSummary(records),
@@ -77,7 +83,7 @@ export function assessQuality(records, results, policy, baseline = null) {
       actual,
       expected,
     });
-  if (policy) {
+  if (policy && !emptyWindow) {
     if (records.length < (policy.minRecords ?? 1))
       fail("minRecords", records.length, policy.minRecords ?? 1);
     for (const [field, minimum] of Object.entries(policy.minCoverage ?? {}))
@@ -114,8 +120,10 @@ export function assessQuality(records, results, policy, baseline = null) {
     status: policy ? (failures.length ? "failed" : "passed") : "unconfigured",
     scope: policy?.scope ?? null,
     metrics,
+    ...(emptyWindow ? { emptyWindow } : {}),
     failures,
     baselineCompared: !!(
+      !emptyWindow &&
       policy &&
       baseline?.scope === policy.scope &&
       baseline.metrics?.fields.records >= (policy.baselineMinRecords ?? 20) &&

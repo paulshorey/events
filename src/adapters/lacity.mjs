@@ -6,8 +6,7 @@ import { eventRecord } from "../records.mjs";
 //   GET https://api.lacity.org/city_calendar?_format=json&display_id=rest_export
 //       &start=YYYY-MM-DD&items_per_page=15&offset=N
 // Observed 2026-11-05: items_per_page above 15 returns an empty list, so the
-// page size is fixed at the widget's own 15 and paged by offset. A short page
-// ends the listing. The feed mixes public meetings (ENS) with community events.
+// page size is fixed at the widget's own 15 and paged until an empty page. The feed mixes public meetings (ENS) with community events.
 export const LA_PAGE_SIZE = 15;
 
 export function laCityApiUrl(config, asOf, offset = 0) {
@@ -72,6 +71,20 @@ export function parseLaCityApi(body, url, config) {
       .split(",")
       .map((t) => t.trim())
       .filter(Boolean);
+    const title = decode(item.rawtitle || item.title);
+    // ENS uses the title for status. A withdrawn agenda alone does not
+    // establish whether the meeting is going ahead.
+    const warnings = [];
+    if (tags.some((tag) => tag.startsWith("ENS -"))) {
+      if (/\bcancell?ed agenda$|\bagenda\s*[-–—:]\s*cancell?ed$/i.test(title))
+        warnings.push("source_agenda_canceled");
+      else if (
+        /^cancell?ed\b|\s[-–—:]\s*cancell?ed$|\bcancellation notice(?:\s+\d{1,2}\/\d{1,2}\/\d{4})?$/i.test(
+          title,
+        )
+      )
+        warnings.push("source_marks_event_canceled");
+    }
     const record =
       item.id && start && item.url
         ? eventRecord(
@@ -79,7 +92,8 @@ export function parseLaCityApi(body, url, config) {
             {
               // Recurring events reuse one node id for every occurrence.
               id: `${item.id}|${start}`,
-              title: decode(item.rawtitle || item.title),
+              title,
+              warnings,
               url: item.url,
               startDate: start,
               endDate: end,
