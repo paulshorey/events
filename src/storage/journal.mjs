@@ -34,6 +34,13 @@ function isEmptyQualityFailure(code, result) {
   );
 }
 
+function hasOnlyEmptyQualityFailures(code, packet, occurrences) {
+  return (
+    packet.emptyQualityFailuresOnly === true ||
+    (occurrences === 1 && isEmptyQualityFailure(code, packet.result))
+  );
+}
+
 export class LeaseLost extends Error {
   constructor() {
     super("Run ownership expired or was replaced");
@@ -915,7 +922,7 @@ export class Journal {
       code = error.code ?? status,
       existing = this.db
         .prepare(
-          "SELECT id,run_id,packet FROM repair_jobs WHERE collection_id=? AND code=? AND status IN ('open','claimed','probation')",
+          "SELECT id,run_id,packet,occurrences FROM repair_jobs WHERE collection_id=? AND code=? AND status IN ('open','claimed','probation')",
         )
         .get(run.collection_id, code),
       previous = existing ? JSON.parse(existing.packet) : null,
@@ -936,16 +943,14 @@ export class Journal {
           result: p.result,
         })),
       };
-    // A newer zero-row failure can share the quality code of a row failure.
-    // Refresh the packet without losing the earlier need to exercise rows.
+    // Merged packets contain only the most recent failure. Record when all
+    // failures were empty, even before the source opts into qualified empties.
     if (
-      previous?.requiresPopulatedValidation ||
-      (previous &&
-        run.config.quality?.allowPublisherConfirmedEmpty === true &&
-        isEmptyQualityFailure(code, result) &&
-        !isEmptyQualityFailure(code, previous.result))
+      isEmptyQualityFailure(code, result) &&
+      (!previous ||
+        hasOnlyEmptyQualityFailures(code, previous, existing.occurrences))
     )
-      packet.requiresPopulatedValidation = true;
+      packet.emptyQualityFailuresOnly = true;
     if (run.config.baselineWindow === "same-as-of") {
       // Keep the repair anchored to the day that first reproduced this code.
       // Later failures can refresh the packet's page evidence.
@@ -1135,12 +1140,12 @@ export class Journal {
           : null;
         if (sameDay && !asOf) continue;
         // A confirmed empty selection exercises the calendar contract without
-        // exercising row parsing. Use it for probation only when the original
-        // failure was the record/coverage floor on a verified zero-row page.
+        // exercising row parsing. Use it for probation only when all failures
+        // were the record/coverage floor on a verified zero-row page. Legacy
+        // tickets with multiple failures have only the most recent evidence.
         const emptyRepair =
           c.config.quality?.allowPublisherConfirmedEmpty === true &&
-          !r.packet.requiresPopulatedValidation &&
-          isEmptyQualityFailure(r.code, r.packet.result);
+          hasOnlyEmptyQualityFailures(r.code, r.packet, r.occurrences);
         const runs = this.db
           .prepare(
             `SELECT id,options,json_type(result,'$.quality.emptyWindow')='object' AS confirmed_empty

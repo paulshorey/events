@@ -350,7 +350,6 @@ test("DoThis probation requires two runs that exercise the original failure", as
       : await run(damaged, "2026-11-05", "previous");
     assert.equal(failure.status, "repair_needed");
     assert.equal(failure.observedRecords, emptyRepair ? 0 : 1);
-    journal.register([c]);
     const [repair] = journal.repairs();
     const nominate = () => {
       const claim = journal.claimRepair(repair.id, "test");
@@ -358,12 +357,17 @@ test("DoThis probation requires two runs that exercise the original failure", as
     };
     nominate();
     if (!emptyRepair) {
-      const unconfirmed = empty.replace('id="app-count"', 'id="other"');
-      const retry = await run(unconfirmed, "2026-12-02");
+      // The old revision downgrades a publisher-confirmed zero to a quality
+      // failure. It shares the row failure's repair code and refreshes its packet.
+      const retry = await run(empty, "2026-12-02");
       assert.equal(retry.error.code, failure.error.code);
-      assert.equal(journal.repairs()[0].status, "open");
-      nominate();
+      const [refreshed] = journal.repairs();
+      assert.equal(refreshed.status, "open");
+      assert.equal(refreshed.occurrences, 2);
+      assert.equal(refreshed.packet.result.observedRecords, 0);
     }
+    journal.register([c]);
+    nominate();
 
     const passes = emptyRepair ? empty : populated;
     const passDate = emptyRepair ? "2026-12-02" : "2026-11-05";

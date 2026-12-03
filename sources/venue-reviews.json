@@ -1016,7 +1016,7 @@
       "referenceUrl": "https://s36.a2zinc.net/clients/SME/FABTECH2026/CUSTOM/Upload/LVCCParkingMap.pdf",
       "evidenceHash": "68ac8e1c7f124f3324c4c81e4b06d3cc7bd91d93d1903e91dc44d8ee92ee90c2",
       "verifiedAt": "2026-12-03T02:35:46.796Z",
-      "addressNote": "LVCVA campus address. The publisher does not identify a hall or entrance."
+      "addressNote": "LVCC campus address shown on the FABTECH parking map. The listing does not identify a hall or entrance."
     }
   ],
   "mappings": [
@@ -3851,7 +3851,7 @@
       "label": "Las Vegas Convention Center",
       "affected": 17,
       "decision": "accepted",
-      "basis": "The aggregator names the convention center at the address on the LVCVA campus map. The booking does not identify a specific hall.",
+      "basis": "The aggregator names the convention center at the address on the FABTECH parking map. The listing does not identify a specific hall.",
       "referenceUrl": "https://s36.a2zinc.net/clients/SME/FABTECH2026/CUSTOM/Upload/LVCCParkingMap.pdf",
       "evidenceHash": "68ac8e1c7f124f3324c4c81e4b06d3cc7bd91d93d1903e91dc44d8ee92ee90c2",
       "venueId": "las-vegas-convention-center"

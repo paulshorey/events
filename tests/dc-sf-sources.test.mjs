@@ -208,6 +208,7 @@ test("LA City keeps ENS cancellations and distinguishes withdrawn agendas", asyn
     "Commission Meeting Agenda: Canceled.",
     "Commission Meeting Agenda (Cancelled)",
     "Cancelled: Agenda for the Commission Meeting",
+    "Canceled - Commission Meeting Agenda",
   ])
     assert.deepEqual(status(title), ["source_agenda_canceled"]);
   assert.deepEqual(status("Board discussion of cancellation policy"), []);

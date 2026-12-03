@@ -87,7 +87,7 @@ export function parseLaCityApi(body, url, config) {
       );
       if (
         /\bcancell?ed agenda[.!]?$/i.test(title) ||
-        (afterPrefix !== title && /^agenda\b/i.test(afterPrefix)) ||
+        (afterPrefix !== title && /^agenda\b|\bagenda$/i.test(afterPrefix)) ||
         (beforeSuffix !== title && /\bagenda\s*$/i.test(beforeSuffix))
       )
         warnings.push("source_agenda_canceled");
