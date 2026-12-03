@@ -315,8 +315,11 @@ test("DoThis probation requires two runs that exercise the original failure", as
   t.after(() => rm(root, { recursive: true, force: true }));
   const c = config("url-033");
   const empty = await fixture("dothis-empty-week.html");
-  const populated = await fixture("dothis-street-fairs-week.html");
-  const damaged = populated.replace("<td>Sat, Nov 7</td>", "<td>Friday</td>");
+  const populated = await fixture("dothis-street-fairs-days.html");
+  const damaged = (await fixture("dothis-street-fairs-week.html")).replace(
+    "<td>Sat, Nov 7</td>",
+    "<td>Friday</td>",
+  );
   const candidateBuild = "street-fair-candidate";
 
   for (const emptyRepair of [false, true]) {
@@ -345,11 +348,20 @@ test("DoThis probation requires two runs that exercise the original failure", as
       return { ...result, error: journal.run(runId).error };
     };
 
+    if (emptyRepair) {
+      const baseline = await run(populated, "2026-11-05", "previous");
+      assert.equal(baseline.status, "complete");
+      assert.equal(baseline.observedRecords, 13);
+    }
     const failure = emptyRepair
       ? await run(empty, "2026-12-02", "previous")
       : await run(damaged, "2026-11-05", "previous");
     assert.equal(failure.status, "repair_needed");
     assert.equal(failure.observedRecords, emptyRepair ? 0 : 1);
+    assert.equal(
+      failure.issues.some((issue) => issue.code === "record_count_collapsed"),
+      emptyRepair,
+    );
     const [repair] = journal.repairs();
     const nominate = () => {
       const claim = journal.claimRepair(repair.id, "test");

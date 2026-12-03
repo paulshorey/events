@@ -28,8 +28,9 @@ function isEmptyQualityFailure(code, result) {
     result.issues?.some((issue) => issue.rule === "minRecords") &&
     result.issues.every(
       (issue) =>
-        issue.code === "source_quality_failed" &&
-        ["minRecords", "minCoverage"].includes(issue.rule),
+        (issue.code === "source_quality_failed" &&
+          ["minRecords", "minCoverage"].includes(issue.rule)) ||
+        (issue.code === "record_count_collapsed" && issue.current === 0),
     )
   );
 }
