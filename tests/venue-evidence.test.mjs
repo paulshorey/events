@@ -258,3 +258,18 @@ test("Chicago review covers every physical ID from the pilot, preserving address
   assert.equal(gallery.latitude, undefined);
   assert.equal(venues.get(gallery.parentId).precision, "building");
 });
+
+test("the Javits building pin falls inside the city's named footprint", () => {
+  const v = seed.venues.find((v) => v.id === "nyc-javits-center");
+  const [building] = JSON.parse(bodies.get(v.pointEvidenceHash));
+  assert.equal(building.bin, "1067973");
+  assert.equal(building.name, "Jacob Javits Convention Center");
+  assert.equal(v.precision, "building");
+  assert.ok(
+    building.the_geom.coordinates.some(
+      ([outline, ...holes]) =>
+        insideRing(v.longitude, v.latitude, outline) &&
+        !holes.some((ring) => insideRing(v.longitude, v.latitude, ring)),
+    ),
+  );
+});

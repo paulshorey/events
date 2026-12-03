@@ -56,6 +56,18 @@ test("local city preview filters a second city, overlapping dates and source can
             ],
             status: "cancellation_reported",
           },
+          {
+            ...fixture,
+            title: "Board meeting",
+            claims: [
+              {
+                ...fixture.claims[0],
+                publisher: "lacity.gov",
+                agenda_canceled: true,
+              },
+            ],
+            status: "check_publisher_status",
+          },
         ],
       },
       {
@@ -68,14 +80,17 @@ test("local city preview filters a second city, overlapping dates and source can
     ],
   };
   await page.setContent(html.replace("<!--CATALOGUE-->", JSON.stringify(data)));
-  assert.equal(await page.locator("article").count(), 1);
+  assert.equal(await page.locator("article").count(), 2);
   assert.match(
     await page.locator("#snapshot").textContent(),
     /Dec 1, 2026 through Feb 28, 2027/,
   );
-  assert.match(await page.locator(".when").textContent(), /10:00 PM UTC/);
-  await page.getByText("Publisher details").click();
-  const publisher = page.locator(".claim");
+  const listing = page
+    .locator("article")
+    .filter({ hasText: "Factual listing" });
+  assert.match(await listing.locator(".when").textContent(), /10:00 PM UTC/);
+  await listing.getByText("Publisher details").click();
+  const publisher = listing.locator(".claim");
   assert.match(
     await publisher.textContent(),
     /10:00 PM UTC.*Verified Dec 1, 2026.*SHA-256/,
@@ -86,10 +101,24 @@ test("local city preview filters a second city, overlapping dates and source can
       .getAttribute("href"),
     "https://example.org/calendar",
   );
-  await page.getByLabel("Include cancellations").check();
-  assert.equal(await page.locator("article").count(), 2);
+  const meeting = page.locator("article").filter({ hasText: "Board meeting" });
+  assert.equal(
+    await meeting.locator(".status").textContent(),
+    "Check publisher for meeting status",
+  );
+  await meeting.getByText("Publisher details").click();
   assert.match(
-    await page.locator(".when").last().textContent(),
+    await meeting.locator(".claim").textContent(),
+    /Agenda withdrawn/,
+  );
+  await page.getByLabel("Include cancellations").check();
+  assert.equal(await page.locator("article").count(), 3);
+  assert.match(
+    await page
+      .locator("article")
+      .filter({ hasText: "Canceled talk" })
+      .locator(".when")
+      .textContent(),
     /Listed start times differ/,
   );
   await page.getByLabel("From", { exact: true }).fill("2026-12-03");

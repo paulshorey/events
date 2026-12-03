@@ -255,6 +255,23 @@ export function evaluate(journal, run, stopReason) {
   }
   const countMatches =
     run.expected_total == null || run.expected_total === observedTotal;
+  const page = enumerationResults.length === 1 ? enumerationResults[0] : null;
+  const emptyWindow =
+    run.config.quality?.allowPublisherConfirmedEmpty === true &&
+    !records.length &&
+    run.expected_total === 0 &&
+    page?.emptyWindow?.from === run.options.asOf &&
+    page.observedCount === 0 &&
+    page.rejected === 0 &&
+    terminal &&
+    knownCoverage &&
+    !issues.length &&
+    !pending &&
+    !failed &&
+    !stopReason &&
+    !run.options.probe
+      ? page.emptyWindow
+      : null;
   const previousId =
     run.config.baselineWindow === "same-as-of"
       ? journal.previousCompleteForDay(run)
@@ -262,6 +279,7 @@ export function evaluate(journal, run, stopReason) {
   const previous =
     previousId && previousId !== run.id ? journal.run(previousId) : null;
   if (
+    !emptyWindow &&
     previous?.result?.observedRecords >= 10 &&
     records.length < previous.result.observedRecords * 0.5 &&
     !run.options.acceptCountChange
@@ -280,7 +298,7 @@ export function evaluate(journal, run, stopReason) {
     terminal &&
     countMatches &&
     !issues.length &&
-    records.length > 0;
+    (records.length > 0 || !!emptyWindow);
   const quality = assessQuality(
     records,
     results,
@@ -288,6 +306,7 @@ export function evaluate(journal, run, stopReason) {
     previous?.options?.transport === run.options.transport
       ? previous?.result?.quality
       : null,
+    emptyWindow,
   );
   issues.push(...quality.failures);
   const complete = enumerationComplete && quality.status !== "failed";

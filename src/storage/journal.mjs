@@ -16,6 +16,32 @@ export const hash = (value) =>
   createHash("sha256")
     .update(typeof value === "string" ? value : JSON.stringify(value))
     .digest("hex");
+
+function isEmptyQualityFailure(code, result) {
+  return (
+    code === "source_quality_failed" &&
+    result?.enumeration?.frontierExhausted === true &&
+    result.enumeration.countMatches === true &&
+    result.observedRecords === 0 &&
+    result.quality?.metrics?.observed === 0 &&
+    result.quality.metrics.rejected === 0 &&
+    result.issues?.some((issue) => issue.rule === "minRecords") &&
+    result.issues.every(
+      (issue) =>
+        (issue.code === "source_quality_failed" &&
+          ["minRecords", "minCoverage"].includes(issue.rule)) ||
+        (issue.code === "record_count_collapsed" && issue.current === 0),
+    )
+  );
+}
+
+function hasOnlyEmptyQualityFailures(code, packet, occurrences) {
+  return (
+    packet.emptyQualityFailuresOnly === true ||
+    (occurrences === 1 && isEmptyQualityFailure(code, packet.result))
+  );
+}
+
 export class LeaseLost extends Error {
   constructor() {
     super("Run ownership expired or was replaced");
@@ -897,9 +923,10 @@ export class Journal {
       code = error.code ?? status,
       existing = this.db
         .prepare(
-          "SELECT id,run_id,packet FROM repair_jobs WHERE collection_id=? AND code=? AND status IN ('open','claimed','probation')",
+          "SELECT id,run_id,packet,occurrences FROM repair_jobs WHERE collection_id=? AND code=? AND status IN ('open','claimed','probation')",
         )
         .get(run.collection_id, code),
+      previous = existing ? JSON.parse(existing.packet) : null,
       packet = {
         runId: run.id,
         collectionId: run.collection_id,
@@ -917,12 +944,19 @@ export class Journal {
           result: p.result,
         })),
       };
+    // Merged packets contain only the most recent failure. Record when all
+    // failures were empty, even before the source opts into qualified empties.
+    if (
+      isEmptyQualityFailure(code, result) &&
+      (!previous ||
+        hasOnlyEmptyQualityFailures(code, previous, existing.occurrences))
+    )
+      packet.emptyQualityFailuresOnly = true;
     if (run.config.baselineWindow === "same-as-of") {
       // Keep the repair anchored to the day that first reproduced this code.
       // Later failures can refresh the packet's page evidence.
       const day = existing
-        ? (JSON.parse(existing.packet).asOf ??
-          this.run(existing.run_id)?.options.asOf)
+        ? (previous.asOf ?? this.run(existing.run_id)?.options.asOf)
         : run.options.asOf;
       if (day) packet.asOf = day;
     }
@@ -1106,14 +1140,26 @@ export class Journal {
           ? (v.asOf ?? r.packet.asOf ?? this.run(r.run_id)?.options.asOf)
           : null;
         if (sameDay && !asOf) continue;
+        // A confirmed empty selection exercises the calendar contract without
+        // exercising row parsing. Use it for probation only when all failures
+        // were the record/coverage floor on a verified zero-row page. Legacy
+        // tickets with multiple failures have only the most recent evidence.
+        const emptyRepair =
+          c.config.quality?.allowPublisherConfirmedEmpty === true &&
+          hasOnlyEmptyQualityFailures(r.code, r.packet, r.occurrences);
         const runs = this.db
           .prepare(
-            "SELECT id,options FROM runs WHERE collection_id=? AND status='complete' AND revision=? AND created>=?",
+            `SELECT id,options,json_type(result,'$.quality.emptyWindow')='object' AS confirmed_empty
+             FROM runs WHERE collection_id=? AND status='complete' AND revision=? AND created>=?`,
           )
           .all(r.collection_id, v.revision, v.after)
           .filter((run) => {
             const options = JSON.parse(run.options);
-            return options.buildId === build && (!asOf || options.asOf === asOf);
+            return (
+              options.buildId === build &&
+              (!asOf || options.asOf === asOf) &&
+              Boolean(run.confirmed_empty) === Boolean(emptyRepair)
+            );
           });
         if (runs.length < 2 || this.run(c.last_attempt)?.status !== "complete")
           continue;

@@ -211,6 +211,75 @@ export function parseStreetFairs({ html, url, config }) {
     stated === inWindow &&
     rejected === 0 &&
     buttonsAgree;
+  // Qualify only the selected seven-day window. The widget also renders
+  // later weeks. Require a matching button and an explicit empty message
+  // for every rendered group so missing rows cannot impersonate zero.
+  let emptyWindow;
+  if (countsAgree && !rows && stated === 0 && first === config.asOf) {
+    const format = (day, options) =>
+      new Intl.DateTimeFormat("en-US", {
+        ...options,
+        timeZone: "UTC",
+      }).format(new Date(day + "T12:00:00Z"));
+    const fullDay = { month: "long", day: "numeric" };
+    const banner = text($("#app-count").text()).replace(
+      /(\d)(?:st|nd|rd|th)\b/gi,
+      "$1",
+    );
+    const countText = "0 street fairs in the next 7 days";
+    const bannerDate = { ...fullDay, weekday: "long" };
+    const datedCount =
+      countText +
+      " · " +
+      format(first, bannerDate) +
+      " – " +
+      format(windowEnd, bannerDate);
+    const range =
+      format(first, fullDay) +
+      " to " +
+      format(
+        windowEnd,
+        first.slice(0, 7) === windowEnd.slice(0, 7)
+          ? { day: "numeric" }
+          : fullDay,
+      );
+    const controls = $(".cl-cal-months button[data-period]");
+    const selected = controls.filter('[aria-pressed="true"]');
+    const keys = groups
+      .toArray()
+      .map((group) => $(group).attr("data-period-group"));
+    const intact =
+      new Set(keys).size === groups.length &&
+      groups.toArray().every((group) => {
+        const key = $(group).attr("data-period-group");
+        const control = controls.filter(
+          (_, el) => $(el).attr("data-period") === key,
+        );
+        const description = control.attr("aria-label") ?? "";
+        const label = description.replace(/, no street fairs$/, "");
+        return (
+          control.length === 1 &&
+          label !== description &&
+          !$(group).find("table, [data-type], a[href^='#e=']").length &&
+          /^(?:–|0)$/.test(text(control.find("span").text())) &&
+          text($(group).find(".cl-cal-empty").text()) ===
+            `No street fairs listed for ${label} yet.`
+        );
+      });
+    if (
+      (banner === countText || banner === datedCount) &&
+      intact &&
+      selected.length === 1 &&
+      selected.attr("data-period") === "w:" + first &&
+      selected.attr("aria-label") === range + ", no street fairs"
+    ) {
+      emptyWindow = {
+        from: first,
+        through: windowEnd,
+        basis: "publisher total and dated empty calendar groups",
+      };
+    }
+  }
   if (!countsAgree)
     issues.push({
       code: "street_fair_counts_disagree",
@@ -229,6 +298,7 @@ export function parseStreetFairs({ html, url, config }) {
     issues,
     rejected,
     observedCount: rows,
+    ...(emptyWindow ? { emptyWindow, expectedTotal: 0 } : {}),
     discoveryLinks: [],
   };
 }

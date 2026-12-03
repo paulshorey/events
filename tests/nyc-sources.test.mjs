@@ -1,9 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { registry } from "../src/registry.mjs";
 import { parseDocument } from "../src/adapters/document.mjs";
-import { parseApi } from "../src/worker.mjs";
+import { evaluate, optionsFor, parseApi, work } from "../src/worker.mjs";
+import { Journal } from "../src/storage/journal.mjs";
 import {
   algoliaRequestUrl,
   zonedDate,
@@ -246,4 +249,149 @@ test("NYC Parks aggregate pages continue until an empty page and then verify cov
     task: { depth: 0, kind: "listing", meta: {} },
   });
   assert.equal(mismatch.issues[0].code, "listed_total_not_reconciled");
+});
+
+test("only a publisher-confirmed empty week satisfies the zero-record gates", async () => {
+  const html = await fixture("dothis-empty-week.html");
+  const c = { ...config("url-033"), asOf: "2026-12-02" };
+  function check(body, policy = c.quality, probe = false) {
+    const page = parseDocument({
+      html: body,
+      config: c,
+      url: c.url,
+      task: { kind: "listing", meta: {} },
+    });
+    return evaluate(
+      {
+        pages: () => [{ kind: "listing", state: "done", result: page }],
+        records: () => [],
+        collection: () => ({ last_complete: "prior" }),
+        run: () => ({
+          options: { transport: "browser" },
+          result: { observedRecords: 15 },
+        }),
+      },
+      {
+        config: { ...c, quality: policy },
+        options: { asOf: c.asOf, transport: "browser", probe },
+        expected_total: page.expectedTotal,
+      },
+    );
+  }
+  const dated = html.replace(
+    "0 street fairs in the next 7 days",
+    "0 street fairs in the next 7 days · Wednesday, December 2nd – Tuesday, December 8th",
+  );
+  assert.equal(check(dated).complete, true);
+  assert.equal(
+    check(dated.replace("December 8th", "December 15th")).complete,
+    false,
+  );
+  const confirmed = check(html);
+  assert.equal(confirmed.complete, true);
+  assert.equal(confirmed.quality.emptyWindow.through, "2026-12-08");
+  for (const damaged of [
+    html.replace("0 street fairs in the next 7 days", "Loading"),
+    html.replace("No street fairs listed for December 2 to 8 yet.", ""),
+    html.replace('aria-pressed="true"', 'aria-pressed="false"'),
+    html.replaceAll("2026-12-02", "2026-11-25"),
+    html.replaceAll("December 2 to 8", "December 2 to 3"),
+    html.replace("<span>–", "<span>unknown"),
+    html.replace(
+      'class="cl-cal-empty"',
+      'data-type="fair" class="cl-cal-empty"',
+    ),
+  ])
+    assert.equal(check(damaged).complete, false);
+  assert.equal(
+    check(html, { ...c.quality, allowPublisherConfirmedEmpty: false }).complete,
+    false,
+  );
+  assert.equal(check(html, c.quality, true).complete, false);
+});
+
+test("DoThis probation requires two runs that exercise the original failure", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "events-street-fair-repair-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const c = config("url-033");
+  const empty = await fixture("dothis-empty-week.html");
+  const populated = await fixture("dothis-street-fairs-days.html");
+  const damaged = (await fixture("dothis-street-fairs-week.html")).replace(
+    "<td>Sat, Nov 7</td>",
+    "<td>Friday</td>",
+  );
+  const candidateBuild = "street-fair-candidate";
+
+  for (const emptyRepair of [false, true]) {
+    const journal = new Journal(":memory:");
+    t.after(() => journal.close());
+    journal.register([
+      { ...c, quality: { ...c.quality, allowPublisherConfirmedEmpty: false } },
+    ]);
+    const run = async (body, asOf, build = candidateBuild) => {
+      const { runId } = journal.enqueue(c.id, optionsFor(c, { asOf }, build));
+      const [result] = await work(journal, {
+        root,
+        runId,
+        maxJobs: 1,
+        build,
+        transportFactory: () => ({
+          fetch: async () => ({
+            body,
+            url: c.url,
+            status: 200,
+            capture: { path: "fixture.html", hash: "fixture" },
+          }),
+          close: async () => {},
+        }),
+      });
+      return { ...result, error: journal.run(runId).error };
+    };
+
+    if (emptyRepair) {
+      const baseline = await run(populated, "2026-11-05", "previous");
+      assert.equal(baseline.status, "complete");
+      assert.equal(baseline.observedRecords, 13);
+    }
+    const failure = emptyRepair
+      ? await run(empty, "2026-12-02", "previous")
+      : await run(damaged, "2026-11-05", "previous");
+    assert.equal(failure.status, "repair_needed");
+    assert.equal(failure.observedRecords, emptyRepair ? 0 : 1);
+    assert.equal(
+      failure.issues.some((issue) => issue.code === "record_count_collapsed"),
+      emptyRepair,
+    );
+    const [repair] = journal.repairs();
+    const nominate = () => {
+      const claim = journal.claimRepair(repair.id, "test");
+      journal.probation(repair.id, claim.token, candidateBuild);
+    };
+    nominate();
+    if (!emptyRepair) {
+      // The old revision downgrades a publisher-confirmed zero to a quality
+      // failure. It shares the row failure's repair code and refreshes its packet.
+      const retry = await run(empty, "2026-12-02");
+      assert.equal(retry.error.code, failure.error.code);
+      const [refreshed] = journal.repairs();
+      assert.equal(refreshed.status, "open");
+      assert.equal(refreshed.occurrences, 2);
+      assert.equal(refreshed.packet.result.observedRecords, 0);
+    }
+    journal.register([c]);
+    nominate();
+
+    const passes = emptyRepair ? empty : populated;
+    const passDate = emptyRepair ? "2026-12-02" : "2026-11-05";
+    const unrelated = emptyRepair ? populated : empty;
+    const unrelatedDate = emptyRepair ? "2026-11-05" : "2026-12-02";
+    for (let i = 0; i < 2; i++) {
+      assert.equal((await run(unrelated, unrelatedDate)).status, "complete");
+      assert.deepEqual(journal.resolveRepairs(candidateBuild), []);
+    }
+    assert.equal((await run(passes, passDate)).status, "complete");
+    assert.deepEqual(journal.resolveRepairs(candidateBuild), []);
+    assert.equal((await run(passes, passDate)).status, "complete");
+    assert.deepEqual(journal.resolveRepairs(candidateBuild), [repair.id]);
+  }
 });
