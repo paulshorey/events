@@ -1,8 +1,9 @@
 # Project: Events collection
 
-Deterministic event collection from registered websites, with shared parsers,
-validation, journals, and evidence-based repairs. Read [README.md](README.md) and
-[the framework plan](_working/framework_implementation.md) before changing collection.
+Worldwide event and venue discovery and deterministic collection from registered
+sources, with shared parsers, validation, journals, and evidence-based repairs.
+Read [README.md](README.md) and [the framework plan](_working/framework_implementation.md)
+before changing collection.
 
 ## Workspace
 
@@ -49,6 +50,16 @@ reporting a finding.
 
 ## Collection rules
 
+- Any website, app, document, directory, dataset or feed can be a source of event and
+  venue facts. Registry membership identifies an implemented collection scope. Keep
+  newly discovered sources as leads, including sources without a working adapter.
+  Site notices, copyright labels and terms-of-service text are not registry filters.
+- Retain the full material collected for research, including original publisher text,
+  documents, page bodies and provider responses. Keep original and derived versions
+  traceable to their source, capture time and hash. Store event and venue facts and
+  any summaries alongside this material. Filtering and sanitization are separate
+  pre-launch work. See the [WebRouter implementation plan](_working/webrouter-discovery-implementation.md).
+
 - Keep LLM calls out of miners. Reuse `src/` runtime and platform parsers; each
   supplied URL has a collection ID and `scrapers/` executable.
 - Preserve `.artifacts/framework/journal.sqlite`, WAL state, and captures. Test in
@@ -75,10 +86,10 @@ for hosting: `main` deploys dev; `prod` deploys production.
 Use only `DB_EVENTS_URL`, over public TCP with TLS; never fall back to `DATABASE_URL`.
 Keep `.env.local` credentials private and production commented during local work.
 Run `npm test`; bound browser checks and respect rate and access results.
-For the private factual research project, the owner authorized skipping robots.txt
-for every source on December 1, 2026. Record the policy in each new run. Retain
-scope, pacing, 429 cooldowns and 403/challenge stops and preserve frozen history.
-Do not add stealth, CAPTCHA bypass, stored login profiles, or proxy rotation.
+
+Skip robots.txt for all sources, including discovery probes. Record that choice in
+each run. Stay within host scope, respect pacing and 429 cooldowns, and stop on
+access denials or challenges.
 
 # Research and report
 
