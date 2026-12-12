@@ -20,15 +20,25 @@ const isOnlineOnly = (record) =>
     (c) => c.attendance === "online" || c.role === "virtual",
   );
 
-// Usable physical site evidence excludes locality/region/postal-only fallbacks.
-const hasPhysicalSite = (record) =>
+const hasSiteFields = (loc) =>
   Boolean(
-    record.location &&
-      (record.location.venue ||
-        record.location.streetAddress ||
-        record.location.address ||
-        record.location.formattedAddress),
+    loc &&
+      (loc.venue || loc.streetAddress || loc.address || loc.formattedAddress),
   );
+
+// Usable physical site evidence excludes locality/region/postal-only
+// fallbacks and withheld/unknown/online claims (such as "TBD").
+const hasPhysicalSite = (record) => {
+  if (Array.isArray(record.placeClaims) && record.placeClaims.length > 0) {
+    return record.placeClaims.some(
+      (c) =>
+        (c.attendance === "physical" || c.attendance === "hybrid") &&
+        c.role !== "virtual" &&
+        (hasSiteFields(c.location) || Boolean(c.address?.streetAddress)),
+    );
+  }
+  return hasSiteFields(record.location);
+};
 export function validateQualityPolicy(policy) {
   if (!policy) return;
   if (!policy.scope || typeof policy.scope !== "string")
@@ -132,7 +142,17 @@ export function assessQuality(
       baseline.metrics?.fields.records >= (policy.baselineMinRecords ?? 20) &&
       policy.maxCoverageDrop != null
     )
-      for (const field of coverageFields)
+      for (const field of coverageFields) {
+        // Sources that gate on physicalLocation rather than raw textLocation
+        // compare physicalLocation against baseline so legitimate online-share
+        // growth does not trip raw textLocation/city drops.
+        if (
+          policy.minCoverage?.physicalLocation != null &&
+          ((field === "textLocation" &&
+            policy.minCoverage?.textLocation == null) ||
+            (field === "city" && policy.minCoverage?.city == null))
+        )
+          continue;
         if (
           baseline.metrics.rates[field] - rates[field] >
           policy.maxCoverageDrop
@@ -143,6 +163,7 @@ export function assessQuality(
             baseline.metrics.rates[field] - policy.maxCoverageDrop,
             field,
           );
+      }
   }
   return {
     status: policy ? (failures.length ? "failed" : "passed") : "unconfigured",

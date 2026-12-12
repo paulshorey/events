@@ -55,7 +55,7 @@ function normalizedLegacy(config, records, url) {
       const placeClaims =
         r.placeClaims ??
         (config.adapter === "boston"
-          ? bostonPlaceClaims(r.location, r.url, r.raw?.description)
+          ? bostonPlaceClaims(r.location, r.url, r.raw?.description, r.title)
           : undefined);
       const record = eventRecord(
         config,

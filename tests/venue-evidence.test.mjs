@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { connect, migrate } from "../src/storage/postgres.mjs";
+import { MIGRATIONS_DIR, connect, migrate } from "../src/storage/postgres.mjs";
 import {
   applyVenueReviews,
   replayVenueRun,
@@ -1047,4 +1047,183 @@ test("latest batch replay isolates a missing-capture TEC failure, skips non-API 
   assert.equal(recovered.reports[0].restored, 1);
   const settled = await runLatestVenueReplay(db);
   assert.deepEqual(settled, { reports: [], failures: [] });
+});
+
+test("upgrading from migration 014 through 016 refreshes enriched assignments that inherited a previously replayed listing capture", async (t) => {
+  const url = await disposableDatabase(t);
+  if (!url) return t.skip("Disposable PostgreSQL unavailable");
+  const db = await connect(url);
+  t.after(() => db.end());
+
+  const mig014 = await mkdtemp(join(tmpdir(), "events-mig-014-"));
+  t.after(() => rm(mig014, { recursive: true, force: true }));
+  await cp(MIGRATIONS_DIR, mig014, { recursive: true });
+  await rm(join(mig014, "015_inherited_replay_claims.sql"));
+  await rm(join(mig014, "016_refresh_inherited_replay_runs.sql"));
+  await migrate(db, { dir: mig014 });
+
+  const cfg = {
+    id: "url-099",
+    sourceKey: "paulreverehouse.org",
+    url: "https://www.paulreverehouse.org/events/",
+    apiEndpoint:
+      "https://www.paulreverehouse.org/wp-json/tribe/events/v1/events",
+    adapter: "tribe",
+    group: "Boston",
+    cityMarket: "Boston",
+    timeZone: "America/New_York",
+    categoryHints: ["museum"],
+  };
+  const runId = "00000000-0000-0000-0000-000000000014";
+  const apiUrl =
+    "https://www.paulreverehouse.org/wp-json/tribe/events/v1/events?per_page=50&page=1";
+  const detailUrl = "https://www.paulreverehouse.org/event/38091/";
+  const apiBody = JSON.stringify({
+    total: 1,
+    total_pages: 1,
+    events: [
+      {
+        id: 38091,
+        title: "Partial Then Enriched",
+        url: detailUrl,
+        start_date: "2026-12-05 11:00:00",
+        venue: {
+          id: 821,
+          venue: "The Paul Revere House",
+          address: "19 N Square",
+          city: "Boston",
+          stateprovince: "MA",
+          zip: "02113",
+        },
+      },
+    ],
+  });
+  const apiHash = createHash("sha256").update(apiBody).digest("hex");
+  const detailHash = createHash("sha256").update("time-detail").digest("hex");
+  const listing = eventRecord(
+    cfg,
+    {
+      id: "38091",
+      title: "Partial Then Enriched",
+      url: detailUrl,
+      startDate: "2026-12-05",
+      endDate: "2026-12-05",
+      location: {
+        venue: "The Paul Revere House",
+        address: "19 N Square",
+        locality: "Boston",
+        region: "MA",
+        postalCode: "02113",
+        basis: "source venue",
+      },
+    },
+    { url: apiUrl, jsonPath: "$.events[id=38091]", contentHash: apiHash },
+  );
+
+  await db.query("INSERT INTO sources(id) VALUES ('paulreverehouse.org')");
+  await db.query(
+    "INSERT INTO collections(id,source_id,url,latest_revision) VALUES ('url-099','paulreverehouse.org',$1,'rev1')",
+    [cfg.url],
+  );
+  await db.query(
+    "INSERT INTO collection_revisions(collection_id,revision,config) VALUES ('url-099','rev1',$1)",
+    [cfg],
+  );
+  await db.query("INSERT INTO venue_review_revisions VALUES ('r14','{}',now())");
+  await db.query(
+    `INSERT INTO venue_native_reviews
+      (collection_id,publisher,namespace,native_id,label,decision,venue_id,revision,details)
+     VALUES ('url-099','paulreverehouse.org','tec:paulreverehouse.org','821',
+             'The Paul Revere House','accepted','paul-revere-house','r14',$1)`,
+    [{ sourceAddresses: ["19 N Square"], sourceStreets: ["19 N Square"] }],
+  );
+  await db.query(
+    "INSERT INTO evidence_objects(content_hash,byte_size,content_gzip) VALUES ($1,$2,$3),($4,11,$5)",
+    [apiHash, Buffer.byteLength(apiBody), gzipSync(apiBody), detailHash, gzipSync("time-detail")],
+  );
+  await db.query(
+    `INSERT INTO extraction_runs(id,collection_id,config_revision,source_key,status,options,requests,active_ms,created_at,journal_updated_at,origin)
+     VALUES ($1,'url-099','rev1','paulreverehouse.org','partial','{"asOf":"2026-12-01"}',1,5,now(),now(),'{}')`,
+    [runId],
+  );
+  await db.query(
+    `INSERT INTO run_pages(run_id,page_id,url,kind,depth,state,tries,meta,content_hash)
+     VALUES ($1,1,$2,'api',0,'done',1,'{}',$3)`,
+    [runId, apiUrl, apiHash],
+  );
+  await db.query(
+    "INSERT INTO source_observations(run_id,record_key,page_id,payload,payload_hash,collection_id) VALUES ($1,'38091',1,$2,'h1','url-099')",
+    [runId, listing],
+  );
+  // First receipt (partial listing) followed by replay under migration 014.
+  await db.query(
+    "INSERT INTO import_receipts(run_id,digest,run_status,counts) VALUES ($1,'d1','partial','{}')",
+    [runId],
+  );
+  const replayed = await runLatestVenueReplay(db);
+  assert.equal(replayed.reports.length, 1);
+
+  // Later receipt adds a time-only detail enrichment that inherits listing place.
+  const [enriched] = matchDetailBindings(
+    [listing],
+    [
+      eventRecord(
+        cfg,
+        {
+          id: "38091",
+          title: "Partial Then Enriched",
+          url: detailUrl,
+          startDate: "2026-12-05",
+          endDate: "2026-12-05",
+          startLocal: "2026-12-05T11:00:00",
+          endLocal: "2026-12-05T15:00:00",
+        },
+        { url: detailUrl, contentHash: detailHash },
+      ),
+    ],
+    cfg,
+  ).enrichments;
+  await db.query(
+    `INSERT INTO run_pages(run_id,page_id,url,kind,depth,state,tries,meta,content_hash)
+     VALUES ($1,2,$2,'detail',1,'done',1,'{}',$3)`,
+    [runId, detailUrl, detailHash],
+  );
+  await db.query(
+    "INSERT INTO observation_enrichments(run_id,record_key,page_id,payload,payload_hash) VALUES ($1,'38091',2,$2,'hd')",
+    [runId, enriched],
+  );
+  await db.query(
+    "INSERT INTO import_receipts(run_id,digest,run_status,counts) VALUES ($1,'d2','complete','{}')",
+    [runId],
+  );
+
+  // Under migration 014, the enriched assignment stopped using the saved replay claim.
+  const under014 = (
+    await db.query(
+      "SELECT projection,outcome,claim->>'namespace' AS ns,claim->>'nativeId' AS nid FROM venue_assignments WHERE run_id=$1 AND retired_at IS NULL",
+      [runId],
+    )
+  ).rows[0];
+  assert.equal(under014.projection, "enriched");
+  assert.equal(under014.ns, null);
+  assert.equal(under014.nid, null);
+
+  // Applying migrations 015 + 016 automatically refreshes the stored assignment.
+  assert.deepEqual((await migrate(db)).applied, [
+    "015_inherited_replay_claims.sql",
+    "016_refresh_inherited_replay_runs.sql",
+  ]);
+  const after016 = (
+    await db.query(
+      "SELECT projection,outcome,venue_id,claim->>'namespace' AS ns,claim->>'nativeId' AS nid FROM venue_assignments WHERE run_id=$1 AND retired_at IS NULL",
+      [runId],
+    )
+  ).rows[0];
+  assert.deepEqual(after016, {
+    projection: "enriched",
+    outcome: "resolved",
+    venue_id: "paul-revere-house",
+    ns: "tec:paulreverehouse.org",
+    nid: "821",
+  });
 });

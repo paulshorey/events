@@ -188,27 +188,62 @@ test("detail projection replaces moved places and preserves the listing's places
   );
 });
 
-test("Boston card evidence classifies virtual and hybrid listings while physicalLocation keeps a 90% floor against address regressions", async () => {
-  const boston = (await registry()).find((c) => c.id === "url-054");
-  const dimockCard = `<div class="node-type-listing-page views-row"><article id="node-5" class="calendar-listing-wrapper">
+const bostonCardTemplates = {
+  physical: (id = "node-4", title = "City Hall Meeting") =>
+    `<div class="node-type-listing-page views-row"><article id="${id}" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">1:00pm-2:00pm</span><div class="title">${title}</div></div>
+      <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
+        <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
+        <a class="button" href="/${id}">Event details</a></div>
+    </article></div>`,
+  dimock: (id = "node-5") =>
+    `<div class="node-type-listing-page views-row"><article id="${id}" class="calendar-listing-wrapper">
       <div class="teaser"><span class="time-range">12:30pm-2:30pm</span><div class="title">Build Your Credit</div></div>
       <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">30 Dimock Street</span>
         <span itemprop="addressLocality">Roxbury</span><span itemprop="addressRegion">MA</span></div>
         <div class="description"><p>Join us every <strong>2nd</strong> Thursday of the month from <strong>12:30 p.m. - 2:30 p.m</strong>. for this recurring workshop!</p>
         <p>Join us every <strong>3rd </strong>Wednesday of the month from <strong>7:00 p.m. - 8:00 p.m</strong>. for this workshop offered virtually!</p></div>
         <a class="button" href="https://us02web.zoom.us/meeting/register/528lo8LoQcu7HfD8RsJMVg#/registration">Event website</a></div>
-    </article></div>`;
-  const hybridCard = `<div class="node-type-listing-page views-row"><article id="node-6" class="calendar-listing-wrapper">
+    </article></div>`,
+  hybrid: (id = "node-6") =>
+    `<div class="node-type-listing-page views-row"><article id="${id}" class="calendar-listing-wrapper">
       <div class="teaser"><span class="time-range">6:00pm-7:30pm</span><div class="title">Community Planning Forum</div></div>
       <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
         <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
         <div class="description"><p>Attend in-person or virtually via Zoom.</p></div>
         <a class="button" href="https://www.zoomgov.com/meeting/register/hybrid-test">Event website</a></div>
-    </article></div>`;
-  const stripAddress = (card, newId) =>
-    card
-      .replace(/id="node-\d+"/, `id="${newId}"`)
-      .replace(/<div itemprop="address">[\s\S]*?<\/div>/, '<ul class="sb"><li class="sb-i"></li></ul>');
+    </article></div>`,
+  pluralWeekday: (id = "node-10") =>
+    `<div class="node-type-listing-page views-row"><article id="${id}" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">12:30pm-2:30pm</span><div class="title">Plural Weekday Series</div></div>
+      <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
+        <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
+        <div class="description"><p>Second Thursdays at 12:30 p.m., third Wednesdays via Zoom.</p></div>
+        <a class="button" href="https://us02web.zoom.us/meeting/register/plural">Event website</a></div>
+    </article></div>`,
+  hybridTitleOnly: (id = "node-11") =>
+    `<div class="node-type-listing-page views-row"><article id="${id}" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">5:00pm-6:00pm</span><div class="title">Hybrid Planning Forum</div></div>
+      <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
+        <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
+        <a class="button" href="https://www.zoomgov.com/meeting/register/title-hybrid">Event website</a></div>
+    </article></div>`,
+  withheld: (id = "node-12") =>
+    `<div class="node-type-listing-page views-row"><article id="${id}" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">4:00pm-5:00pm</span><div class="title">Withheld Site Event</div></div>
+      <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">TBD</span>
+        <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
+        <a class="button" href="/${id}">Event details</a></div>
+    </article></div>`,
+};
+const stripBostonAddress = (card) =>
+  card.replace(
+    /<div itemprop="address">[\s\S]*?<\/div>/,
+    '<ul class="sb"><li class="sb-i"></li></ul>',
+  );
+
+test("Boston card evidence classifies virtual and hybrid listings while physicalLocation keeps a 90% floor against address regressions", async () => {
+  const boston = (await registry()).find((c) => c.id === "url-054");
   const html = `
     <h2 class="listing-group-title">December 8, 2026</h2>
     <div class="node-type-listing-page views-row"><article id="node-1" class="calendar-listing-wrapper">
@@ -233,30 +268,22 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
         <div class="description"><p>More and more of life happens online: job applications, benefits, taxes.</p></div>
         <a class="button" href="https://docs.google.com/forms/d/e/other/viewform">Event website</a></div>
     </article></div>
-    <div class="node-type-listing-page views-row"><article id="node-4" class="calendar-listing-wrapper">
-      <div class="teaser"><span class="time-range">1:00pm-2:00pm</span><div class="title">City Hall Meeting</div></div>
-      <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
-        <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
-        <a class="button" href="/node/4">Event details</a></div>
-    </article></div>
-    ${dimockCard}
-    ${hybridCard}
+    ${bostonCardTemplates.physical("node-4")}
+    ${bostonCardTemplates.dimock("node-5")}
+    ${bostonCardTemplates.hybrid("node-6")}
     <div class="node-type-listing-page views-row"><article id="node-7" class="calendar-listing-wrapper">
       <div class="teaser"><span class="time-range">3:00pm-4:00pm</span><div class="title">Broken Street Selector</div></div>
       <div class="event-details"><div itemprop="address">
         <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span><span itemprop="postalCode">02108</span></div>
         <a class="button" href="/node/7">Event details</a></div>
     </article></div>
-    ${stripAddress(dimockCard, "node-8")}
-    ${stripAddress(hybridCard, "node-9")}
-    <div class="node-type-listing-page views-row"><article id="node-10" class="calendar-listing-wrapper">
-      <div class="teaser"><span class="time-range">12:30pm-2:30pm</span><div class="title">Plural Weekday Series</div></div>
-      <div class="event-details"><ul class="sb"><li class="sb-i"></li></ul>
-        <div class="description"><p>Second Thursdays in person, third Wednesdays via Zoom.</p></div>
-        <a class="button" href="https://us02web.zoom.us/meeting/register/plural">Event website</a></div>
-    </article></div>`;
+    ${stripBostonAddress(bostonCardTemplates.dimock("node-8"))}
+    ${stripBostonAddress(bostonCardTemplates.hybrid("node-9"))}
+    ${stripBostonAddress(bostonCardTemplates.pluralWeekday("node-10"))}
+    ${stripBostonAddress(bostonCardTemplates.hybridTitleOnly("node-11"))}
+    ${bostonCardTemplates.withheld("node-12")}`;
   const parsed = parseDocument({ html, url: boston.url, config: boston });
-  assert.equal(parsed.records.length, 11);
+  assert.equal(parsed.records.length, 13);
   const [
     meet,
     zoom,
@@ -269,6 +296,8 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
     dimockAddressLost,
     hybridAddressLost,
     pluralWeekdayLost,
+    hybridTitleLost,
+    withheldCard,
   ] = parsed.records;
   assert.equal(meet.location, null);
   assert.deepEqual(meet.placeClaims, [
@@ -295,9 +324,23 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
     dimockThursday.placeClaims.map((c) => [c.attendance, c.role]),
     [["physical", "site"]],
   );
-  // If the entire address block is lost on a mixed-session, hybrid, or plural
-  // multi-weekday card, its Zoom link must NOT hide the loss as online-only.
-  for (const lost of [dimockAddressLost, hybridAddressLost, pluralWeekdayLost]) {
+  // A card offering both attendance modes for the same session emits hybrid.
+  assert.deepEqual(
+    sameSessionHybrid.placeClaims.map((c) => [c.attendance, c.role]),
+    [
+      ["hybrid", "site"],
+      ["hybrid", "virtual"],
+    ],
+  );
+  // If the entire address block is lost on a mixed-session, hybrid, plural
+  // multi-weekday (without "in person"), or hybrid-titled card, its Zoom link
+  // must NOT hide the loss as online-only.
+  for (const lost of [
+    dimockAddressLost,
+    hybridAddressLost,
+    pluralWeekdayLost,
+    hybridTitleLost,
+  ]) {
     assert.equal(lost.location, null);
     assert.equal(lost.placeClaims[0].attendance, "unknown");
     const check = assessQuality(
@@ -311,14 +354,6 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
     assert.equal(check.status, "failed");
     assert.equal(check.failures[0].field, "physicalLocation");
   }
-  // A card offering both attendance modes for the same session emits hybrid.
-  assert.deepEqual(
-    sameSessionHybrid.placeClaims.map((c) => [c.attendance, c.role]),
-    [
-      ["hybrid", "site"],
-      ["hybrid", "virtual"],
-    ],
-  );
   assert.deepEqual(
     bostonPlaceClaims(
       dimockThursday.location,
@@ -349,6 +384,21 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
   assert.equal(streetRegression.status, "failed");
   assert.equal(streetRegression.failures[0].field, "physicalLocation");
 
+  // Withheld address ("TBD") must NOT count as usable physicalLocation.
+  assert.equal(withheldCard.placeClaims[0].attendance, "withheld");
+  const withheldCheck = assessQuality(
+    [
+      ...Array.from({ length: 25 }, () => physical),
+      ...Array.from({ length: 5 }, () => withheldCard),
+    ],
+    [{ observedCount: 30, rejected: 0 }],
+    boston.quality,
+  );
+  assert.equal(withheldCheck.metrics.rates.textLocation, 1);
+  assert.ok(withheldCheck.metrics.rates.physicalLocation < 0.9);
+  assert.equal(withheldCheck.status, "failed");
+  assert.equal(withheldCheck.failures[0].field, "physicalLocation");
+
   // Raw textLocation stays 295/329 (89.67%), while physicalLocation passes at 100%.
   const synthetic = [
     ...Array.from({ length: 295 }, () => physical),
@@ -363,6 +413,27 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
   assert.equal(passed.metrics.fields.textLocation, 295);
   assert.ok(passed.metrics.rates.textLocation < 0.9);
   assert.equal(passed.metrics.rates.physicalLocation, 1);
+
+  // Growing online share (100% addressed baseline -> 75% addressed + 25% online)
+  // keeps physicalLocation at 100% and must not trip raw textLocation/city drop.
+  const allAddressedBaseline = assessQuality(
+    Array.from({ length: 100 }, () => physical),
+    [{ observedCount: 100, rejected: 0 }],
+    boston.quality,
+  );
+  const higherOnlineShare = assessQuality(
+    [
+      ...Array.from({ length: 75 }, () => physical),
+      ...Array.from({ length: 25 }, () => meet),
+    ],
+    [{ observedCount: 100, rejected: 0 }],
+    boston.quality,
+    allAddressedBaseline,
+  );
+  assert.equal(higherOnlineShare.baselineCompared, true);
+  assert.equal(higherOnlineShare.metrics.rates.textLocation, 0.75);
+  assert.equal(higherOnlineShare.metrics.rates.physicalLocation, 1);
+  assert.equal(higherOnlineShare.status, "passed");
 
   // Losing addresses on 31 physical records (80.2% raw textLocation) MUST fail.
   const regressed = [
@@ -390,11 +461,7 @@ test("Boston url-054 repair holds through probation, reopens on regression, and 
   const makeCards = (physCount, onlineCount, missingCount) => {
     const cards = [];
     for (let i = 0; i < physCount; i++) {
-      cards.push(`<div class="node-type-listing-page views-row"><article id="node-p${i}" class="calendar-listing-wrapper">
-        <div class="teaser"><span class="time-range">1:00pm-2:00pm</span><div class="title">City Hall ${i}</div></div>
-        <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
-          <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
-          <a class="button" href="/node/p${i}">Event details</a></div></article></div>`);
+      cards.push(bostonCardTemplates.physical(`node-p${i}`, `City Hall ${i}`));
     }
     for (let i = 0; i < onlineCount; i++) {
       cards.push(`<div class="node-type-listing-page views-row"><article id="node-v${i}" class="calendar-listing-wrapper">
@@ -478,54 +545,56 @@ test("Boston url-054 repair holds through probation, reopens on regression, and 
   assert.deepEqual(j.resolveRepairs("build-new"), []);
   assert.equal(j.due().find((s) => s.id === boston.id).action, "held");
 
-  // Same-code failure (street selector regression with locality intact) reopens the ticket.
-  now += 1000;
-  const regJob = j.enqueue(boston.id, opts("build-new"));
-  const [regRes] = await work(j, {
-    root,
-    runId: regJob.runId,
-    build: "build-new",
-    transportFactory: serve(streetLostHtml),
-  });
-  assert.equal(regRes.status, "repair_needed");
-  assert.equal(j.repairs()[0].status, "open");
-  assert.deepEqual(j.resolveRepairs("build-new"), []);
-
-  // Also test full address loss on hybrid/mixed-session cards (with Zoom link)
-  // reopening probation rather than passing as online-only.
-  const hybridAddressLostHtml = `<h2 class="listing-group-title">December 11, 2026</h2>${[
-    ...Array.from(
-      { length: 25 },
-      (_, i) =>
-        `<div class="node-type-listing-page views-row"><article id="node-p${i}" class="calendar-listing-wrapper">
-        <div class="teaser"><span class="time-range">1:00pm-2:00pm</span><div class="title">City Hall ${i}</div></div>
-        <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
-          <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
-          <a class="button" href="/node/p${i}">Event details</a></div></article></div>`,
-    ),
-    ...Array.from(
-      { length: 5 },
-      (_, i) =>
-        `<div class="node-type-listing-page views-row"><article id="node-h${i}" class="calendar-listing-wrapper">
-        <div class="teaser"><span class="time-range">6:00pm-7:30pm</span><div class="title">Hybrid Forum ${i}</div></div>
-        <div class="event-details"><ul class="sb"><li class="sb-i"></li></ul>
-          <div class="description"><p>Attend in-person or virtually via Zoom.</p></div>
-          <a class="button" href="https://www.zoomgov.com/meeting/register/h${i}">Event website</a></div></article></div>`,
-    ),
-  ].join("")}`;
-  now += 1000;
-  j.probation(repair.id, j.claimRepair(repair.id, "eng").token, "build-new");
-  now += 1000;
-  const hybridLossJob = j.enqueue(boston.id, opts("build-new"));
-  const [hybridLossRes] = await work(j, {
-    root,
-    runId: hybridLossJob.runId,
-    build: "build-new",
-    transportFactory: serve(hybridAddressLostHtml),
-  });
-  assert.equal(hybridLossRes.status, "repair_needed");
-  assert.equal(j.repairs()[0].status, "open");
-  assert.deepEqual(j.resolveRepairs("build-new"), []);
+  // Verify street-only loss AND full address loss on shared dimock, plural-weekday,
+  // and hybrid cards each fail specifically on physicalLocation and reopen probation.
+  const addressLossFixtures = [
+    streetLostHtml,
+    `<h2 class="listing-group-title">December 11, 2026</h2>${[
+      ...Array.from({ length: 25 }, (_, i) =>
+        bostonCardTemplates.physical(`node-p${i}`, `City Hall ${i}`),
+      ),
+      ...Array.from({ length: 5 }, (_, i) =>
+        stripBostonAddress(bostonCardTemplates.dimock(`node-d${i}`)),
+      ),
+    ].join("")}`,
+    `<h2 class="listing-group-title">December 11, 2026</h2>${[
+      ...Array.from({ length: 25 }, (_, i) =>
+        bostonCardTemplates.physical(`node-p${i}`, `City Hall ${i}`),
+      ),
+      ...Array.from({ length: 5 }, (_, i) =>
+        stripBostonAddress(bostonCardTemplates.pluralWeekday(`node-w${i}`)),
+      ),
+    ].join("")}`,
+    `<h2 class="listing-group-title">December 11, 2026</h2>${[
+      ...Array.from({ length: 25 }, (_, i) =>
+        bostonCardTemplates.physical(`node-p${i}`, `City Hall ${i}`),
+      ),
+      ...Array.from({ length: 5 }, (_, i) =>
+        stripBostonAddress(bostonCardTemplates.hybrid(`node-h${i}`)),
+      ),
+    ].join("")}`,
+  ];
+  for (const [idx, badHtml] of addressLossFixtures.entries()) {
+    if (idx > 0) {
+      now += 1000;
+      j.probation(repair.id, j.claimRepair(repair.id, "eng").token, "build-new");
+    }
+    now += 1000;
+    const badJob = j.enqueue(boston.id, opts("build-new"));
+    const [badRes] = await work(j, {
+      root,
+      runId: badJob.runId,
+      build: "build-new",
+      transportFactory: serve(badHtml),
+    });
+    assert.equal(badRes.status, "repair_needed");
+    assert.equal(
+      j.run(badJob.runId).result.quality.failures[0].field,
+      "physicalLocation",
+    );
+    assert.equal(j.repairs()[0].status, "open");
+    assert.deepEqual(j.resolveRepairs("build-new"), []);
+  }
 
   // Fresh probation requires TWO NEW qualifying runs (first retry alone cannot
   // combine with the pre-failure pass).

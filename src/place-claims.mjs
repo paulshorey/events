@@ -257,13 +257,20 @@ export function tribePlaceClaims(venue, namespace) {
   return [claim];
 }
 
-export function bostonPlaceClaims(location, eventUrl, description = null) {
+export function bostonPlaceClaims(
+  location,
+  eventUrl,
+  description = null,
+  title = null,
+) {
   const parsed = typeof eventUrl === "string" ? URL.parse(eventUrl) : null;
   const isVideoHost =
     !!parsed &&
     ["https:", "http:"].includes(parsed.protocol) &&
     virtualMeetingHosts.test(parsed.hostname);
-  const desc = cleanPlaceText(description) ?? "";
+  const cardText = [cleanPlaceText(title), cleanPlaceText(description)]
+    .filter(Boolean)
+    .join(" ");
   const { location: normalized } = locationFields(location);
   const label =
     normalized?.venue ??
@@ -273,10 +280,10 @@ export function bostonPlaceClaims(location, eventUrl, description = null) {
     null;
   const hasPhysical = !!normalized && !virtualLabel.test(label ?? "");
   if (hasPhysical) {
-    if (isVideoHost && bostonOnlineOnlyDescription.test(desc)) {
+    if (isVideoHost && bostonOnlineOnlyDescription.test(cardText)) {
       return [emptyClaim("online", "virtual", null)];
     }
-    if (isVideoHost && bostonHybridDescription.test(desc)) {
+    if (isVideoHost && bostonHybridDescription.test(cardText)) {
       return [
         physicalClaim(normalized, null, "hybrid", "site", label),
         emptyClaim("hybrid", "virtual", null),
@@ -288,11 +295,11 @@ export function bostonPlaceClaims(location, eventUrl, description = null) {
     return [emptyClaim("online", "virtual", label)];
   }
   // When an addressless card describes multiple weekdays/schedules or states
-  // in-person/hybrid attendance, keep it unknown in the physicalLocation
-  // denominator rather than hiding a lost address as online-only.
-  if (hasMultipleWeekdays(desc) || bostonInPersonOrHybrid.test(desc))
+  // in-person/hybrid attendance (in title or description), keep it unknown in
+  // the physicalLocation denominator rather than hiding a lost address.
+  if (hasMultipleWeekdays(cardText) || bostonInPersonOrHybrid.test(cardText))
     return undefined;
-  if (isVideoHost || bostonVirtualDescription.test(desc)) {
+  if (isVideoHost || bostonVirtualDescription.test(cardText)) {
     return [emptyClaim("online", "virtual", null)];
   }
   return undefined;
