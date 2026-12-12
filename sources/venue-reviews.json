@@ -34,6 +34,13 @@
       "region": "NV",
       "country": "US",
       "timeZone": "America/Los_Angeles"
+    },
+    {
+      "id": "boston-ma-us",
+      "name": "Boston",
+      "region": "MA",
+      "country": "US",
+      "timeZone": "America/New_York"
     }
   ],
   "references": [
@@ -344,6 +351,76 @@
       "bytes": 1135606,
       "url": "https://s36.a2zinc.net/clients/SME/FABTECH2026/CUSTOM/Upload/LVCCParkingMap.pdf",
       "fetchedAt": "2026-12-03T02:35:46.796Z"
+    },
+    {
+      "path": "venue-evidence/0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b.gz",
+      "hash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "url": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "fetchedAt": "2026-12-12T03:30:10Z",
+      "bytes": 5190
+    },
+    {
+      "path": "venue-evidence/8983b1c70c865ede6bb03bc3269bc42b4c56803a7588b8fb230951c64e7689a6.gz",
+      "hash": "8983b1c70c865ede6bb03bc3269bc42b4c56803a7588b8fb230951c64e7689a6",
+      "url": "https://www.bpl.org/locations/central/",
+      "fetchedAt": "2026-12-12T03:30:10Z",
+      "bytes": 565304
+    },
+    {
+      "path": "venue-evidence/e83ec6dfc526d8061194369db66b013a9d27d3a5f21ccd76bff64d56b50aa1bb.gz",
+      "hash": "e83ec6dfc526d8061194369db66b013a9d27d3a5f21ccd76bff64d56b50aa1bb",
+      "url": "https://www.bpl.org/locations/codman-square/",
+      "fetchedAt": "2026-12-12T03:30:10Z",
+      "bytes": 549952
+    },
+    {
+      "path": "venue-evidence/606cfc9deb8e15bfb1d5ece34e72bdf318c4f01680b00b1e908f418c7605f44c.gz",
+      "hash": "606cfc9deb8e15bfb1d5ece34e72bdf318c4f01680b00b1e908f418c7605f44c",
+      "url": "https://www.bpl.org/locations/jamaica-plain/",
+      "fetchedAt": "2026-12-12T03:30:10Z",
+      "bytes": 548236
+    },
+    {
+      "path": "venue-evidence/26d49126303e6f069ab868961e8b0ebd93909540ab640d7f8eb77045b03ea525.gz",
+      "hash": "26d49126303e6f069ab868961e8b0ebd93909540ab640d7f8eb77045b03ea525",
+      "url": "https://www.paulreverehouse.org/hours-prices/",
+      "fetchedAt": "2026-12-12T03:30:10Z",
+      "bytes": 251373
+    },
+    {
+      "path": "venue-evidence/cdeef199b6d2eb7930a988303c7674ca2eddd6879036689ab21b23eb8460edd6.gz",
+      "hash": "cdeef199b6d2eb7930a988303c7674ca2eddd6879036689ab21b23eb8460edd6",
+      "url": "https://www.boston.gov/parks/boston-common",
+      "fetchedAt": "2026-12-12T03:30:10Z",
+      "bytes": 62675
+    },
+    {
+      "path": "venue-evidence/f0a1c8339ec19af102e7f0a3d6e2fd7b21ecdc7f8df8c4f777b2dde4164428c7.gz",
+      "hash": "f0a1c8339ec19af102e7f0a3d6e2fd7b21ecdc7f8df8c4f777b2dde4164428c7",
+      "url": "https://www.boston.gov/news/city-boston-announces-holidays-square-copley-square-park",
+      "fetchedAt": "2026-12-12T03:30:10Z",
+      "bytes": 55097
+    },
+    {
+      "path": "venue-evidence/3b92ae44899d40d381ddaa4e3cff1b1f737e1fd0438bcbe1dc492480ef55e7b8.gz",
+      "hash": "3b92ae44899d40d381ddaa4e3cff1b1f737e1fd0438bcbe1dc492480ef55e7b8",
+      "url": "https://www.boston.gov/departments/housing",
+      "fetchedAt": "2026-12-12T03:30:10Z",
+      "bytes": 157505
+    },
+    {
+      "path": "venue-evidence/6b56685a4526104563d4a990cfffa34f07c173967c7432b5007d9f4fe8cfd07a.gz",
+      "hash": "6b56685a4526104563d4a990cfffa34f07c173967c7432b5007d9f4fe8cfd07a",
+      "url": "https://www.boston.gov/departments/property-management",
+      "fetchedAt": "2026-12-12T03:30:10Z",
+      "bytes": 74248
+    },
+    {
+      "path": "venue-evidence/5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192.gz",
+      "hash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "url": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "fetchedAt": "2026-12-12T03:35:34Z",
+      "bytes": 71799
     }
   ],
   "venues": [
@@ -445,7 +522,13 @@
       "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
       "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
       "verifiedAt": "2026-12-02T03:05:22Z",
-      "directorySectionId": "c79793c4-cccf-49bd-b0af-e350700fd85e"
+      "directorySectionId": "c79793c4-cccf-49bd-b0af-e350700fd85e",
+      "latitude": 41.7891031,
+      "longitude": -87.5977878,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "498307"
     },
     {
       "id": "uchicago-isac-museum",
@@ -686,7 +769,13 @@
       "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
       "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
       "verifiedAt": "2026-12-02T03:05:22Z",
-      "directorySectionId": "844b0068-c1b8-419c-84f8-b0a0a0a59908"
+      "directorySectionId": "844b0068-c1b8-419c-84f8-b0a0a0a59908",
+      "latitude": 41.7884291,
+      "longitude": -87.5990993,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "883256"
     },
     {
       "id": "uchicago-stuart-102",
@@ -708,7 +797,13 @@
       "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
       "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
       "verifiedAt": "2026-12-02T03:05:22Z",
-      "directorySectionId": "a94bb01a-60bf-4cb0-8dd2-197b6ad236ce"
+      "directorySectionId": "a94bb01a-60bf-4cb0-8dd2-197b6ad236ce",
+      "latitude": 41.7879935,
+      "longitude": -87.5988865,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "884584"
     },
     {
       "id": "uchicago-social-science-tea",
@@ -780,7 +875,13 @@
       "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
       "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
       "verifiedAt": "2026-12-02T03:05:22Z",
-      "directorySectionId": "2a5529b6-1f8a-4476-9dcd-3a36756e0f61"
+      "directorySectionId": "2a5529b6-1f8a-4476-9dcd-3a36756e0f61",
+      "latitude": 41.7880317,
+      "longitude": -87.5997197,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "884585"
     },
     {
       "id": "uchicago-harper-library-284",
@@ -829,7 +930,13 @@
       "type": "building",
       "referenceUrl": "https://www.gleachercenter.com/about/contact-us",
       "evidenceHash": "f03b3a238d122aeca92ce7ad04654afa0f76bf56d2cf1bac173cde7df5124f88",
-      "verifiedAt": "2026-12-02T03:12:57Z"
+      "verifiedAt": "2026-12-02T03:12:57Z",
+      "latitude": 41.8896014,
+      "longitude": -87.6223201,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "350045"
     },
     {
       "id": "chicago-seminary-coop",
@@ -839,7 +946,13 @@
       "type": "building",
       "referenceUrl": "https://www.semcoop.com/",
       "evidenceHash": "13b66f35c72995be798dc5cdf5bf224bdf658e05112057d5a8691ccffc34218e",
-      "verifiedAt": "2026-12-02T03:12:58Z"
+      "verifiedAt": "2026-12-02T03:12:58Z",
+      "latitude": 41.7901853,
+      "longitude": -87.5960428,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "495164"
     },
     {
       "id": "san-diego-convention-center",
@@ -1017,6 +1130,767 @@
       "evidenceHash": "68ac8e1c7f124f3324c4c81e4b06d3cc7bd91d93d1903e91dc44d8ee92ee90c2",
       "verifiedAt": "2026-12-03T02:35:46.796Z",
       "addressNote": "LVCC campus address shown on the FABTECH parking map. The listing does not identify a hall or entrance."
+    },
+    {
+      "id": "codman-square-library",
+      "cityId": "boston-ma-us",
+      "name": "Codman Square Branch Library",
+      "streetAddress": "690 Washington Street",
+      "type": "building",
+      "referenceUrl": "https://www.bpl.org/locations/codman-square/",
+      "evidenceHash": "e83ec6dfc526d8061194369db66b013a9d27d3a5f21ccd76bff64d56b50aa1bb",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.2876464,
+      "longitude": -71.070867,
+      "precision": "building",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "copley-square-park",
+      "cityId": "boston-ma-us",
+      "name": "Copley Square Park",
+      "streetAddress": "560 Boylston Street",
+      "type": "park",
+      "referenceUrl": "https://www.boston.gov/news/city-boston-announces-holidays-square-copley-square-park",
+      "evidenceHash": "f0a1c8339ec19af102e7f0a3d6e2fd7b21ecdc7f8df8c4f777b2dde4164428c7",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.3501305,
+      "longitude": -71.0761745,
+      "precision": "approximate",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "jamaica-plain-library",
+      "cityId": "boston-ma-us",
+      "name": "Jamaica Plain Branch Library",
+      "streetAddress": "30 South Street",
+      "type": "building",
+      "referenceUrl": "https://www.bpl.org/locations/jamaica-plain/",
+      "evidenceHash": "606cfc9deb8e15bfb1d5ece34e72bdf318c4f01680b00b1e908f418c7605f44c",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.3086105,
+      "longitude": -71.1150321,
+      "precision": "building",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "palmer-street-workshop",
+      "cityId": "boston-ma-us",
+      "name": "7 Palmer Street",
+      "streetAddress": "7 Palmer Street",
+      "type": "building",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.3304107,
+      "longitude": -71.0829391,
+      "precision": "building",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "paul-revere-house",
+      "cityId": "boston-ma-us",
+      "name": "The Paul Revere House",
+      "streetAddress": "19 North Square",
+      "type": "building",
+      "referenceUrl": "https://www.paulreverehouse.org/hours-prices/",
+      "evidenceHash": "26d49126303e6f069ab868961e8b0ebd93909540ab640d7f8eb77045b03ea525",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.3637387,
+      "longitude": -71.0536906,
+      "precision": "building",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "boston-central-library",
+      "cityId": "boston-ma-us",
+      "name": "Boston Public Library - Central Library in Copley Square",
+      "streetAddress": "700 Boylston Street",
+      "type": "building",
+      "referenceUrl": "https://www.bpl.org/locations/central/",
+      "evidenceHash": "8983b1c70c865ede6bb03bc3269bc42b4c56803a7588b8fb230951c64e7689a6",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.3492397,
+      "longitude": -71.0786593,
+      "precision": "building",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "boston-central-library-teen-central",
+      "cityId": "boston-ma-us",
+      "name": "Boston Public Library - Teen Central",
+      "streetAddress": "700 Boylston Street",
+      "type": "room",
+      "referenceUrl": "https://www.bpl.org/locations/central/",
+      "evidenceHash": "8983b1c70c865ede6bb03bc3269bc42b4c56803a7588b8fb230951c64e7689a6",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "parentId": "boston-central-library"
+    },
+    {
+      "id": "boston-moh-26-court",
+      "cityId": "boston-ma-us",
+      "name": "26 Court Street (Mayor's Office of Housing)",
+      "streetAddress": "26 Court Street",
+      "type": "building",
+      "referenceUrl": "https://www.boston.gov/departments/housing",
+      "evidenceHash": "3b92ae44899d40d381ddaa4e3cff1b1f737e1fd0438bcbe1dc492480ef55e7b8",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.358845,
+      "longitude": -71.0588834,
+      "precision": "building",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "boston-1010-mass-ave",
+      "cityId": "boston-ma-us",
+      "name": "1010 Massachusetts Avenue",
+      "streetAddress": "1010 Massachusetts Avenue",
+      "type": "building",
+      "referenceUrl": "https://www.boston.gov/departments/property-management",
+      "evidenceHash": "6b56685a4526104563d4a990cfffa34f07c173967c7432b5007d9f4fe8cfd07a",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.3278468,
+      "longitude": -71.0671679,
+      "precision": "building",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "boston-common",
+      "cityId": "boston-ma-us",
+      "name": "Boston Common",
+      "streetAddress": "140 Tremont Street",
+      "type": "park",
+      "referenceUrl": "https://www.boston.gov/parks/boston-common",
+      "evidenceHash": "cdeef199b6d2eb7930a988303c7674ca2eddd6879036689ab21b23eb8460edd6",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.3556556,
+      "longitude": -71.0625596,
+      "precision": "approximate",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "boston-bolling-building",
+      "cityId": "boston-ma-us",
+      "name": "Bruce C. Bolling Municipal Building",
+      "streetAddress": "2300 Washington Street",
+      "type": "building",
+      "referenceUrl": "https://www.boston.gov/departments/property-management",
+      "evidenceHash": "6b56685a4526104563d4a990cfffa34f07c173967c7432b5007d9f4fe8cfd07a",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.3301489,
+      "longitude": -71.083663,
+      "precision": "building",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "boston-city-hall",
+      "cityId": "boston-ma-us",
+      "name": "Boston City Hall",
+      "streetAddress": "1 City Hall Square",
+      "type": "building",
+      "referenceUrl": "https://www.boston.gov/departments/property-management",
+      "evidenceHash": "6b56685a4526104563d4a990cfffa34f07c173967c7432b5007d9f4fe8cfd07a",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.3603036,
+      "longitude": -71.0582706,
+      "precision": "building",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "boston-artisans-asylum",
+      "cityId": "boston-ma-us",
+      "name": "Artisan's Asylum",
+      "streetAddress": "96 Holton Street",
+      "type": "building",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.3604786,
+      "longitude": -71.1383593,
+      "precision": "building",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "boston-building-resources",
+      "cityId": "boston-ma-us",
+      "name": "Boston Building Resources",
+      "streetAddress": "100 Terrace Street",
+      "type": "building",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.3286487,
+      "longitude": -71.0978206,
+      "precision": "building",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "boston-bcyf-roslindale",
+      "cityId": "boston-ma-us",
+      "name": "BCYF Roslindale Community Center",
+      "streetAddress": "6 Cummins Highway",
+      "type": "building",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.286514,
+      "longitude": -71.1277009,
+      "precision": "building",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "boston-franklin-park",
+      "cityId": "boston-ma-us",
+      "name": "Franklin Park",
+      "streetAddress": "1 Franklin Park Road",
+      "type": "park",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.3028606,
+      "longitude": -71.0876436,
+      "precision": "approximate",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "boston-hibernian-hall",
+      "cityId": "boston-ma-us",
+      "name": "Hibernian Hall",
+      "streetAddress": "184 Dudley Street",
+      "type": "building",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.3287263,
+      "longitude": -71.0820909,
+      "precision": "building",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "boston-hunt-almont-park",
+      "cityId": "boston-ma-us",
+      "name": "Hunt/Almont Park",
+      "streetAddress": "40 Almont Street",
+      "type": "park",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.2741145,
+      "longitude": -71.0969265,
+      "precision": "approximate",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "boston-nate-smith-house",
+      "cityId": "boston-ma-us",
+      "name": "Nate Smith House",
+      "streetAddress": "155 Lamartine Street",
+      "type": "building",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.3182402,
+      "longitude": -71.1043307,
+      "precision": "building",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "boston-well-coffee-house",
+      "cityId": "boston-ma-us",
+      "name": "The Well Coffee House",
+      "streetAddress": "173 Border Street",
+      "type": "building",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.3741501,
+      "longitude": -71.0400589,
+      "precision": "building",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "boston-christopher-columbus-park",
+      "cityId": "boston-ma-us",
+      "name": "Christopher Columbus Waterfront Park",
+      "streetAddress": "100 Atlantic Avenue",
+      "type": "park",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.3619761,
+      "longitude": -71.0506718,
+      "precision": "approximate",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "boston-town-field",
+      "cityId": "boston-ma-us",
+      "name": "Town Field",
+      "streetAddress": "1565 Dorchester Avenue",
+      "type": "park",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.2975487,
+      "longitude": -71.0612206,
+      "precision": "approximate",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "boston-lopresti-park",
+      "cityId": "boston-ma-us",
+      "name": "Lopresti Park",
+      "streetAddress": "33 Sumner Street",
+      "type": "park",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.3703211,
+      "longitude": -71.0435345,
+      "precision": "approximate",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "boston-horatio-harris-park",
+      "cityId": "boston-ma-us",
+      "name": "Horatio Harris Park",
+      "streetAddress": "85 Harold Street",
+      "type": "park",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.3186159,
+      "longitude": -71.0899965,
+      "precision": "approximate",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "boston-86-southern-ave",
+      "cityId": "boston-ma-us",
+      "name": "86 Southern Avenue",
+      "streetAddress": "86 Southern Avenue",
+      "type": "building",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.2899344,
+      "longitude": -71.0755447,
+      "precision": "building",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "boston-coop-social-club",
+      "cityId": "boston-ma-us",
+      "name": "Coop Social Club",
+      "streetAddress": "94 Green Street",
+      "type": "building",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "verifiedAt": "2026-12-12T03:30:10Z",
+      "latitude": 42.3114287,
+      "longitude": -71.1089106,
+      "precision": "building",
+      "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+    },
+    {
+      "id": "chicago-pipers-alley",
+      "cityId": "chicago-il-us",
+      "name": "Piper's Alley (The Second City)",
+      "streetAddress": "230 West North Avenue",
+      "type": "building",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "latitude": 41.9116375,
+      "longitude": -87.636148,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "815189"
+    },
+    {
+      "id": "chicago-second-city",
+      "cityId": "chicago-il-us",
+      "name": "The Second City",
+      "streetAddress": "1616 North Wells Street",
+      "type": "venue",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "parentId": "chicago-pipers-alley"
+    },
+    {
+      "id": "chicago-demaat-second-city",
+      "cityId": "chicago-il-us",
+      "name": "de Maat Theatre at Second City",
+      "streetAddress": "230 West North Avenue",
+      "type": "room",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "parentId": "chicago-pipers-alley"
+    },
+    {
+      "id": "chicago-io-theater",
+      "cityId": "chicago-il-us",
+      "name": "iO Theater",
+      "streetAddress": "1501 North Kingsbury Street",
+      "type": "building",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "latitude": 41.9085692,
+      "longitude": -87.6517131,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "309974"
+    },
+    {
+      "id": "chicago-cultural-center",
+      "cityId": "chicago-il-us",
+      "name": "Chicago Cultural Center",
+      "streetAddress": "78 East Washington Street",
+      "type": "building",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "latitude": 41.8837599,
+      "longitude": -87.6250188,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "354427"
+    },
+    {
+      "id": "chicago-driehaus-museum",
+      "cityId": "chicago-il-us",
+      "name": "Driehaus Museum",
+      "streetAddress": "40 East Erie Street",
+      "type": "building",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "latitude": 41.8943254,
+      "longitude": -87.6265284,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "865999"
+    },
+    {
+      "id": "chicago-redtwist-theatre",
+      "cityId": "chicago-il-us",
+      "name": "Redtwist Theatre",
+      "streetAddress": "1044 West Bryn Mawr Avenue",
+      "type": "building",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "latitude": 41.9839605,
+      "longitude": -87.6570026,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "55971"
+    },
+    {
+      "id": "chicago-intuit-art-museum",
+      "cityId": "chicago-il-us",
+      "name": "Intuit Art Museum",
+      "streetAddress": "756 North Milwaukee Avenue",
+      "type": "building",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "latitude": 41.8953749,
+      "longitude": -87.654642,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "868741"
+    },
+    {
+      "id": "chicago-pendry",
+      "cityId": "chicago-il-us",
+      "name": "Pendry Chicago",
+      "streetAddress": "230 North Michigan Avenue",
+      "type": "building",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "latitude": 41.8865728,
+      "longitude": -87.6249514,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "814257"
+    },
+    {
+      "id": "chicago-symphony-center",
+      "cityId": "chicago-il-us",
+      "name": "Orchestra Hall, Symphony Center",
+      "streetAddress": "220 South Michigan Avenue",
+      "type": "building",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "latitude": 41.8789485,
+      "longitude": -87.6251134,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "814732"
+    },
+    {
+      "id": "chicago-reid-murdoch",
+      "cityId": "chicago-il-us",
+      "name": "Reid Murdoch Building",
+      "streetAddress": "333 North LaSalle Drive",
+      "type": "building",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "latitude": 41.8880297,
+      "longitude": -87.631582,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "351497"
+    },
+    {
+      "id": "chicago-navy-pier",
+      "cityId": "chicago-il-us",
+      "name": "Navy Pier",
+      "streetAddress": "600 East Grand Avenue",
+      "type": "building",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "latitude": 41.8916466,
+      "longitude": -87.6031949,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "346210"
+    },
+    {
+      "id": "chicago-childrens-museum",
+      "cityId": "chicago-il-us",
+      "name": "Chicago Children's Museum",
+      "streetAddress": "700 East Grand Avenue",
+      "type": "venue",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "parentId": "chicago-navy-pier"
+    },
+    {
+      "id": "chicago-neo-futurist",
+      "cityId": "chicago-il-us",
+      "name": "The Neo-Futurist Theater",
+      "streetAddress": "5153 North Ashland Avenue",
+      "type": "building",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "latitude": 41.9759245,
+      "longitude": -87.6688949,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "76965"
+    },
+    {
+      "id": "chicago-lincoln-lodge",
+      "cityId": "chicago-il-us",
+      "name": "The Lincoln Lodge Theater",
+      "streetAddress": "2040 North Milwaukee Avenue",
+      "type": "building",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "latitude": 41.9179534,
+      "longitude": -87.6898413,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "283761"
+    },
+    {
+      "id": "chicago-annoyance-theatre",
+      "cityId": "chicago-il-us",
+      "name": "The Annoyance Theatre & Bar",
+      "streetAddress": "851 West Belmont Avenue",
+      "type": "building",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "latitude": 41.9396176,
+      "longitude": -87.6513226,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "208963"
+    },
+    {
+      "id": "chicago-randolph-1-45",
+      "cityId": "chicago-il-us",
+      "name": "24–32 West Randolph Street",
+      "streetAddress": "24 West Randolph Street",
+      "type": "building",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "latitude": 41.8839261,
+      "longitude": -87.6286249,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "847027"
+    },
+    {
+      "id": "chicago-nederlander-theatre",
+      "cityId": "chicago-il-us",
+      "name": "James M. Nederlander Theatre",
+      "streetAddress": "24 West Randolph Street",
+      "type": "venue",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "parentId": "chicago-randolph-1-45"
+    },
+    {
+      "id": "chicago-32-randolph",
+      "cityId": "chicago-il-us",
+      "name": "32 West Randolph Street",
+      "streetAddress": "32 West Randolph Street",
+      "type": "venue",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "parentId": "chicago-randolph-1-45"
+    },
+    {
+      "id": "chicago-rate-field",
+      "cityId": "chicago-il-us",
+      "name": "Rate Field (Guaranteed Rate Field)",
+      "streetAddress": "333 West 35th Street",
+      "type": "building",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "latitude": 41.8305102,
+      "longitude": -87.6336529,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "417225"
+    },
+    {
+      "id": "chicago-griffin-msi",
+      "cityId": "chicago-il-us",
+      "name": "Griffin Museum of Science and Industry",
+      "streetAddress": "5700 South DuSable Lake Shore Drive",
+      "type": "building",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "latitude": 41.7909688,
+      "longitude": -87.5827966,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "491095"
+    },
+    {
+      "id": "chicago-182-wabash",
+      "cityId": "chicago-il-us",
+      "name": "182 North Wabash Avenue",
+      "streetAddress": "182 North Wabash Avenue",
+      "type": "building",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "latitude": 41.8854581,
+      "longitude": -87.6267348,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "814342"
+    },
+    {
+      "id": "chicago-architecture-center",
+      "cityId": "chicago-il-us",
+      "name": "Chicago Architecture Center",
+      "streetAddress": "111 East Wacker Drive",
+      "type": "building",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "latitude": 41.887666,
+      "longitude": -87.6235963,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "351639"
+    },
+    {
+      "id": "chicago-chopin-theatre",
+      "cityId": "chicago-il-us",
+      "name": "Chopin Theatre",
+      "streetAddress": "1543 West Division Street",
+      "type": "building",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "latitude": 41.9029814,
+      "longitude": -87.6668184,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "322602"
+    },
+    {
+      "id": "chicago-apollo-theater",
+      "cityId": "chicago-il-us",
+      "name": "Apollo Theater",
+      "streetAddress": "2550 North Lincoln Avenue",
+      "type": "building",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "verifiedAt": "2026-12-12T03:35:34Z",
+      "latitude": 41.9283942,
+      "longitude": -87.6524357,
+      "precision": "building",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "chicagoBldgId": "252068"
     }
   ],
   "mappings": [
@@ -3760,6 +4634,589 @@
         "index": 18,
         "captureHash": "ffef41082c9dd7b8d5cc51c77596c77e1e3adb0335cc90549905f44da4712536"
       }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "91720",
+      "label": "The Second City",
+      "decision": "accepted",
+      "affected": 349,
+      "basis": "The Second City operates inside the Piper's Alley building at 1616 N. Wells St. / 230 W. North Ave. (City of Chicago building ID 815189).",
+      "venueId": "chicago-second-city",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "1616 N. Wells St., Chicago, 60614"
+      ],
+      "sourceExample": {
+        "recordKey": "10285750",
+        "pageId": 110,
+        "captureHash": "a68e79fc59c5659c111bcd19f97790ec4afab772b6317b456f8ce8ccc5935b63"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "1409822",
+      "label": "de Maat Theatre at Second City",
+      "decision": "accepted",
+      "affected": 36,
+      "basis": "de Maat Theatre at Second City is located inside Piper's Alley at 230 W. North Ave. (City of Chicago building ID 815189).",
+      "venueId": "chicago-demaat-second-city",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "230 W North Ave, Chicago, 60610"
+      ],
+      "sourceExample": {
+        "recordKey": "10284321",
+        "pageId": 113,
+        "captureHash": "cbfbf74b0ffff548dcf5445e83ca9de604f1f0f4ab9be9be88d211a39823e37e"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "91714",
+      "label": "iO Theater",
+      "decision": "accepted",
+      "affected": 429,
+      "basis": "City of Chicago building footprint 309974 confirms 1501–1505 N. Kingsbury St. for iO Theater.",
+      "venueId": "chicago-io-theater",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "1501 N. Kingsbury St., Chicago, IL, 60642"
+      ],
+      "sourceExample": {
+        "recordKey": "10292574",
+        "pageId": 111,
+        "captureHash": "194020e54862444e4e5358310b4070f6108a5b4d630d660467f9a6f35bfe3a92"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "417769",
+      "label": "The iO Theater, 1501 N Kingsbury St, Chicago, IL 60642, USA,",
+      "decision": "accepted",
+      "affected": 53,
+      "basis": "Duplicate Choose Chicago TEC venue ID for iO Theater at 1501 N. Kingsbury St. (building ID 309974).",
+      "venueId": "chicago-io-theater",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "The iO Theater, 1501 N Kingsbury St, Chicago, IL 60642, USA,, IL"
+      ],
+      "sourceExample": {
+        "recordKey": "10291259",
+        "pageId": 111,
+        "captureHash": "194020e54862444e4e5358310b4070f6108a5b4d630d660467f9a6f35bfe3a92"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "91672",
+      "label": "Chicago Cultural Center",
+      "decision": "accepted",
+      "affected": 106,
+      "basis": "City of Chicago building footprint 354427 confirms Chicago Cultural Center at 78 E. Washington St.",
+      "venueId": "chicago-cultural-center",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "78 E Washington St, Chicago, 60602"
+      ],
+      "sourceExample": {
+        "recordKey": "10313151",
+        "pageId": 110,
+        "captureHash": "a68e79fc59c5659c111bcd19f97790ec4afab772b6317b456f8ce8ccc5935b63"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "281356",
+      "label": "Driehaus Museum",
+      "decision": "accepted",
+      "affected": 139,
+      "basis": "City of Chicago building footprint 865999 confirms Driehaus Museum at 40 E. Erie St.",
+      "venueId": "chicago-driehaus-museum",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "40 E Erie St, Chicago, 60611"
+      ],
+      "sourceExample": {
+        "recordKey": "10326212",
+        "pageId": 107,
+        "captureHash": "7e97591c9d0a212309f15a5a02da19cdf11415282ba840d09ced9dfd15441076"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "196952",
+      "label": "Redtwist Theatre",
+      "decision": "accepted",
+      "affected": 83,
+      "basis": "City of Chicago building footprint 55971 confirms Redtwist Theatre at 1044 W. Bryn Mawr Ave.",
+      "venueId": "chicago-redtwist-theatre",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "1044 W. Bryn Mawr Ave, Chicago, IL, 60660"
+      ],
+      "sourceExample": {
+        "recordKey": "10310500",
+        "pageId": 109,
+        "captureHash": "1634f7496ceccd61ff24d5144dd74465a98b411c452cd83f681b7b2ae3b2196a"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "1224722",
+      "label": "Intuit Art Museum",
+      "decision": "accepted",
+      "affected": 62,
+      "basis": "City of Chicago building footprint 868741 confirms Intuit Art Museum at 756 N. Milwaukee Ave.",
+      "venueId": "chicago-intuit-art-museum",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "756 N Milwaukee Ave, Chicago, 60642"
+      ],
+      "sourceExample": {
+        "recordKey": "10314782",
+        "pageId": 107,
+        "captureHash": "7e97591c9d0a212309f15a5a02da19cdf11415282ba840d09ced9dfd15441076"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "194439",
+      "label": "Court Theatre",
+      "decision": "accepted",
+      "affected": 110,
+      "basis": "Choose Chicago's Court Theatre at 5535 S. Ellis matches the independently verified UChicago Court Theatre building.",
+      "venueId": "uchicago-court-theatre",
+      "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
+      "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
+      "sourceAddresses": [
+        "5535 S. Ellis, Chicago, IL, 60637, Chicago, 60637"
+      ],
+      "sourceExample": {
+        "recordKey": "10325712",
+        "pageId": 144,
+        "captureHash": "5419b366ea9a64d076f1098ca0eb2fc0352652b55928f6278fe74054b963c4e7"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "310748",
+      "label": "Pendry Chicago",
+      "decision": "accepted",
+      "affected": 43,
+      "basis": "City of Chicago building footprint 814257 confirms Pendry Chicago at 230 N. Michigan Ave.",
+      "venueId": "chicago-pendry",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "230 N Michigan Ave, Chicago, IL, 60601"
+      ],
+      "sourceExample": {
+        "recordKey": "10334685",
+        "pageId": 108,
+        "captureHash": "7711be4d4e6ec11d7500aa1d3cb176c4fd96b33d710c157a831dfe9d9ef6faeb"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "91944",
+      "label": "Orchestra Hall, Symphony Center",
+      "decision": "accepted",
+      "affected": 106,
+      "basis": "City of Chicago building footprint 814732 confirms Orchestra Hall / Symphony Center at 220 S. Michigan Ave.",
+      "venueId": "chicago-symphony-center",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "220 S. Michigan Ave., Chicago, IL, 60604"
+      ],
+      "sourceExample": {
+        "recordKey": "10288586",
+        "pageId": 119,
+        "captureHash": "75d6d7939ddfb5bee19f1af0048ffc1d7ca029ccf3daeed3787c249f90026c72"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "1370806",
+      "label": "Reid Murdoch Building – 333 N LaSalle",
+      "decision": "accepted",
+      "affected": 42,
+      "basis": "City of Chicago building footprint 351497 confirms Reid Murdoch Building at 315–333 N. LaSalle Dr.",
+      "venueId": "chicago-reid-murdoch",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "333 N LaSalle, Chicago"
+      ],
+      "sourceExample": {
+        "recordKey": "10338814",
+        "pageId": 146,
+        "captureHash": "fa39762d865cf880c4dd20d9e03dc26adb3ffd94b4d7fe5f86fbb01ccc02fc28"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "91772",
+      "label": "Navy Pier",
+      "decision": "accepted",
+      "affected": 36,
+      "basis": "City of Chicago building footprint 346210 confirms Navy Pier at 600–1000 E. Grand Ave.",
+      "venueId": "chicago-navy-pier",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "Chicago"
+      ],
+      "sourceExample": {
+        "recordKey": "10328473",
+        "pageId": 113,
+        "captureHash": "cbfbf74b0ffff548dcf5445e83ca9de604f1f0f4ab9be9be88d211a39823e37e"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "91682",
+      "label": "Chicago Children’s Museum",
+      "decision": "accepted",
+      "affected": 41,
+      "basis": "Chicago Children's Museum is located at 700 E. Grand Ave. inside Navy Pier (building ID 346210).",
+      "venueId": "chicago-childrens-museum",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "700 E. Grand Ave., Chicago, IL, 60611"
+      ],
+      "sourceExample": {
+        "recordKey": "10314178",
+        "pageId": 107,
+        "captureHash": "7e97591c9d0a212309f15a5a02da19cdf11415282ba840d09ced9dfd15441076"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "91788",
+      "label": "The Neo-Futurist Theater",
+      "decision": "accepted",
+      "affected": 104,
+      "basis": "City of Chicago building footprint 76965 confirms The Neo-Futurist Theater at 5153 N. Ashland Ave.",
+      "venueId": "chicago-neo-futurist",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "5153 N. Ashland Ave., Chicago, IL, 60640"
+      ],
+      "sourceExample": {
+        "recordKey": "10290813",
+        "pageId": 148,
+        "captureHash": "a6ebca91270a6cecce57f55d26108b24063df9260f37d7ba08c9c66fab26f3e1"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "268502",
+      "label": "The Lincoln Lodge Theater",
+      "decision": "accepted",
+      "affected": 111,
+      "basis": "City of Chicago building footprint 283761 confirms The Lincoln Lodge Theater at 2040 N. Milwaukee Ave.",
+      "venueId": "chicago-lincoln-lodge",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "2040 N. Milwaukee Ave., Chicago, 60647"
+      ],
+      "sourceExample": {
+        "recordKey": "10291014",
+        "pageId": 126,
+        "captureHash": "07178666c50f1f3443bd63c3fffcf2dc732ae68ac4ca9d01baa191d4cb923932"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "91696",
+      "label": "The Annoyance Theatre",
+      "decision": "accepted",
+      "affected": 99,
+      "basis": "City of Chicago building footprint 208963 confirms The Annoyance Theatre at 851 W. Belmont Ave.",
+      "venueId": "chicago-annoyance-theatre",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "851 W. Belmont Ave., Chicago, IL, 60657"
+      ],
+      "sourceExample": {
+        "recordKey": "10291138",
+        "pageId": 113,
+        "captureHash": "cbfbf74b0ffff548dcf5445e83ca9de604f1f0f4ab9be9be88d211a39823e37e"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "91694",
+      "label": "Annoyance Theatre & Bar",
+      "decision": "accepted",
+      "affected": 100,
+      "basis": "Duplicate Choose Chicago TEC venue ID for Annoyance Theatre & Bar at 851 W. Belmont Ave., 2nd Fl. (building ID 208963).",
+      "venueId": "chicago-annoyance-theatre",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "851 W. Belmont Ave., 2nd Fl., Chicago, IL, 60657"
+      ],
+      "sourceExample": {
+        "recordKey": "10290380",
+        "pageId": 199,
+        "captureHash": "65e7ecd093cdef4a3b519c5c7ce918ab119e5a2102385a31fceffa6c52dff5ab"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "91946",
+      "label": "James M. Nederlander Theatre",
+      "decision": "accepted",
+      "affected": 28,
+      "basis": "City of Chicago building footprint 847027 (1–45 W. Randolph St.) confirms James M. Nederlander Theatre at 24 W. Randolph St.",
+      "venueId": "chicago-nederlander-theatre",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "24 W. Randolph St., Chicago, 60603"
+      ],
+      "sourceExample": {
+        "recordKey": "10267454",
+        "pageId": 142,
+        "captureHash": "75c05a2f05c49808ce80df5307b85331a72a8c649b847f041762f68d55b0fb8e"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "1508868",
+      "label": "Kermess",
+      "decision": "accepted",
+      "affected": 25,
+      "basis": "City of Chicago building footprint 847027 (1–45 W. Randolph St.) confirms 32 W. Randolph St., Floor 14.",
+      "venueId": "chicago-32-randolph",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "32 W Randolph St, Floor 14, Chicago, 60601"
+      ],
+      "sourceExample": {
+        "recordKey": "10318445",
+        "pageId": 110,
+        "captureHash": "a68e79fc59c5659c111bcd19f97790ec4afab772b6317b456f8ce8ccc5935b63"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "395241",
+      "label": "Guaranteed Rate Field",
+      "decision": "accepted",
+      "affected": 34,
+      "basis": "City of Chicago building footprint 417225 confirms Guaranteed Rate Field / Rate Field at 333 W. 35th St.",
+      "venueId": "chicago-rate-field",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "333 W 35th St, Chicago, 60616"
+      ],
+      "sourceExample": {
+        "recordKey": "10317526",
+        "pageId": 107,
+        "captureHash": "7e97591c9d0a212309f15a5a02da19cdf11415282ba840d09ced9dfd15441076"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "615372",
+      "label": "Griffin Museum of Science and Industry",
+      "decision": "accepted",
+      "affected": 34,
+      "basis": "City of Chicago building footprint 491095 confirms Griffin Museum of Science and Industry at 5700 S. DuSable Lake Shore Dr.",
+      "venueId": "chicago-griffin-msi",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "5700 S DuSable Lake Shore Drive, Chicago, 60637"
+      ],
+      "sourceExample": {
+        "recordKey": "10334255",
+        "pageId": 107,
+        "captureHash": "7e97591c9d0a212309f15a5a02da19cdf11415282ba840d09ced9dfd15441076"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "1576302",
+      "label": "182 N. Wabash Ave., Chicago",
+      "decision": "accepted",
+      "affected": 34,
+      "basis": "City of Chicago building footprint 814342 confirms 182 N. Wabash Ave.",
+      "venueId": "chicago-182-wabash",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "182 N. Wabash Ave., Chicago, 60601"
+      ],
+      "sourceExample": {
+        "recordKey": "10331969",
+        "pageId": 107,
+        "captureHash": "7e97591c9d0a212309f15a5a02da19cdf11415282ba840d09ced9dfd15441076"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "371926",
+      "label": "Chicago Architecture Center",
+      "decision": "accepted",
+      "affected": 34,
+      "basis": "City of Chicago building footprint 351639 confirms Chicago Architecture Center at 111 E. Wacker Dr.",
+      "venueId": "chicago-architecture-center",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "111 E. Wacker Dr., Chicago, 60601"
+      ],
+      "sourceExample": {
+        "recordKey": "10315027",
+        "pageId": 107,
+        "captureHash": "7e97591c9d0a212309f15a5a02da19cdf11415282ba840d09ced9dfd15441076"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "91911",
+      "label": "Chopin Theatre",
+      "decision": "accepted",
+      "affected": 21,
+      "basis": "City of Chicago building footprint 322602 confirms Chopin Theatre at 1543 W. Division St.",
+      "venueId": "chicago-chopin-theatre",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "1543 West Division Street, Chicago, 60642"
+      ],
+      "sourceExample": {
+        "recordKey": "10327592",
+        "pageId": 143,
+        "captureHash": "d560d385fe9cfcc2ad15f5c6e67b6b82f95cde493ed6305089033961dad15982"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "439148",
+      "label": "Apollo Theater",
+      "decision": "accepted",
+      "affected": 20,
+      "basis": "City of Chicago building footprint 252068 confirms Apollo Theater at 2550 N. Lincoln Ave.",
+      "venueId": "chicago-apollo-theater",
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "2550 N. Lincoln Ave., Chicago, 60614"
+      ],
+      "sourceExample": {
+        "recordKey": "10289784",
+        "pageId": 109,
+        "captureHash": "1634f7496ceccd61ff24d5144dd74465a98b411c452cd83f681b7b2ae3b2196a"
+      }
+    },
+    {
+      "collectionId": "url-039",
+      "publisher": "choosechicago.com",
+      "namespace": "tec:choosechicago.com",
+      "nativeId": "91843",
+      "label": "United Center",
+      "decision": "ambiguous",
+      "affected": 64,
+      "basis": "Choose Chicago venue ID 91843 labels 'United Center' with conflicting street address 'main stage is located at 2550 N. Lincoln Ave., Chicago, IL 60614' (Apollo Theater); held as ambiguous.",
+      "venueId": null,
+      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "sourceAddresses": [
+        "main stage is located at 2550 N. Lincoln Ave., Chicago, IL 60614, Chicago, 60610."
+      ],
+      "sourceExample": {
+        "recordKey": "10279679",
+        "pageId": 159,
+        "captureHash": "5d0951b2599b8f02c56ed87969fabbe3cf1c2d050540cff44aab23523bb63342"
+      }
+    },
+    {
+      "collectionId": "url-099",
+      "publisher": "paulreverehouse.org",
+      "namespace": "tec:paulreverehouse.org",
+      "nativeId": "821",
+      "label": "The Paul Revere House",
+      "decision": "accepted",
+      "affected": 3,
+      "basis": "Paul Revere House TEC API venue ID 821 identifies 19 N Square, Boston, MA 02113, verified against paulreverehouse.org and City of Boston SAM ID 103513.",
+      "venueId": "paul-revere-house",
+      "evidenceHash": "26d49126303e6f069ab868961e8b0ebd93909540ab640d7f8eb77045b03ea525",
+      "referenceUrl": "https://www.paulreverehouse.org/hours-prices/",
+      "sourceAddresses": [
+        "19 N Square, Boston, MA, 02113"
+      ]
     }
   ],
   "aliases": [
@@ -3855,6 +5312,460 @@
       "referenceUrl": "https://s36.a2zinc.net/clients/SME/FABTECH2026/CUSTOM/Upload/LVCCParkingMap.pdf",
       "evidenceHash": "68ac8e1c7f124f3324c4c81e4b06d3cc7bd91d93d1903e91dc44d8ee92ee90c2",
       "venueId": "las-vegas-convention-center"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Boston",
+        "streetAddress": "700 Boylston St.",
+        "formattedAddress": "700 Boylston St.",
+        "postalCode": "02116"
+      },
+      "label": "700 Boylston St.",
+      "affected": 13,
+      "decision": "accepted",
+      "basis": "City of Boston SAM (ID 156199) and BPL confirm 700 Boylston St. is the Central Library in Copley Square.",
+      "evidenceHash": "8983b1c70c865ede6bb03bc3269bc42b4c56803a7588b8fb230951c64e7689a6",
+      "referenceUrl": "https://www.bpl.org/locations/central/",
+      "venueId": "boston-central-library"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Boston",
+        "streetAddress": "Boston Public Library Teen Central",
+        "formattedAddress": "Boston Public Library Teen Central",
+        "postalCode": "02116"
+      },
+      "label": "Boston Public Library Teen Central",
+      "affected": 1,
+      "decision": "accepted",
+      "basis": "BPL identifies Teen Central inside the Central Library at 700 Boylston St.",
+      "evidenceHash": "8983b1c70c865ede6bb03bc3269bc42b4c56803a7588b8fb230951c64e7689a6",
+      "referenceUrl": "https://www.bpl.org/locations/central/",
+      "venueId": "boston-central-library-teen-central"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Boston",
+        "streetAddress": "26 Court Street MOH Constituent Center (First Floor)",
+        "formattedAddress": "26 Court Street MOH Constituent Center (First Floor)",
+        "postalCode": "02108"
+      },
+      "label": "26 Court Street MOH Constituent Center (First Floor)",
+      "affected": 12,
+      "decision": "accepted",
+      "basis": "Boston Mayor's Office of Housing and City of Boston SAM (ID 341852) confirm 26 Court Street.",
+      "evidenceHash": "3b92ae44899d40d381ddaa4e3cff1b1f737e1fd0438bcbe1dc492480ef55e7b8",
+      "referenceUrl": "https://www.boston.gov/departments/housing",
+      "venueId": "boston-moh-26-court"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Boston",
+        "streetAddress": "1010 Massachusetts Avenue 2nd Floor",
+        "formattedAddress": "1010 Massachusetts Avenue 2nd Floor",
+        "postalCode": "02118"
+      },
+      "label": "1010 Massachusetts Avenue 2nd Floor",
+      "affected": 4,
+      "decision": "accepted",
+      "basis": "City of Boston SAM (ID 345943) confirms municipal offices at 1010 Massachusetts Ave.",
+      "evidenceHash": "6b56685a4526104563d4a990cfffa34f07c173967c7432b5007d9f4fe8cfd07a",
+      "referenceUrl": "https://www.boston.gov/departments/property-management",
+      "venueId": "boston-1010-mass-ave"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Boston",
+        "streetAddress": "Boston Common Christmas Tree 140 Tremont St",
+        "formattedAddress": "Boston Common Christmas Tree 140 Tremont St",
+        "postalCode": "02116"
+      },
+      "label": "Boston Common Christmas Tree 140 Tremont St",
+      "affected": 4,
+      "decision": "accepted",
+      "basis": "City of Boston Parks and SAM (ID 156397) identify Boston Common at Tremont Street.",
+      "evidenceHash": "cdeef199b6d2eb7930a988303c7674ca2eddd6879036689ab21b23eb8460edd6",
+      "referenceUrl": "https://www.boston.gov/parks/boston-common",
+      "venueId": "boston-common"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Boston",
+        "streetAddress": "Boston Common",
+        "formattedAddress": "Boston Common"
+      },
+      "label": "Boston Common",
+      "affected": 1,
+      "decision": "accepted",
+      "basis": "City of Boston Parks identifies Boston Common.",
+      "evidenceHash": "cdeef199b6d2eb7930a988303c7674ca2eddd6879036689ab21b23eb8460edd6",
+      "referenceUrl": "https://www.boston.gov/parks/boston-common",
+      "venueId": "boston-common"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Boston",
+        "streetAddress": "Bruce C. Bolling Municipal Building 2300 Washington Street",
+        "formattedAddress": "Bruce C. Bolling Municipal Building 2300 Washington Street",
+        "postalCode": "02120"
+      },
+      "label": "Bruce C. Bolling Municipal Building 2300 Washington Street",
+      "affected": 2,
+      "decision": "accepted",
+      "basis": "City of Boston Property Management and SAM (ID 355973) confirm Bruce C. Bolling Municipal Building at 2300 Washington St.",
+      "evidenceHash": "6b56685a4526104563d4a990cfffa34f07c173967c7432b5007d9f4fe8cfd07a",
+      "referenceUrl": "https://www.boston.gov/departments/property-management",
+      "venueId": "boston-bolling-building"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Boston",
+        "streetAddress": "1 City Hall Square",
+        "formattedAddress": "1 City Hall Square",
+        "postalCode": "02201-2006"
+      },
+      "label": "1 City Hall Square",
+      "affected": 1,
+      "decision": "accepted",
+      "basis": "City of Boston SAM (ID 32856) confirms Boston City Hall at 1 City Hall Plaza/Square.",
+      "evidenceHash": "6b56685a4526104563d4a990cfffa34f07c173967c7432b5007d9f4fe8cfd07a",
+      "referenceUrl": "https://www.boston.gov/departments/property-management",
+      "venueId": "boston-city-hall"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Boston",
+        "streetAddress": "Boston City Hall Civic Pavilion",
+        "formattedAddress": "Boston City Hall Civic Pavilion",
+        "postalCode": "02201-2006"
+      },
+      "label": "Boston City Hall Civic Pavilion",
+      "affected": 1,
+      "decision": "accepted",
+      "basis": "City of Boston Civic Pavilion is located on Boston City Hall Plaza (SAM ID 32856).",
+      "evidenceHash": "6b56685a4526104563d4a990cfffa34f07c173967c7432b5007d9f4fe8cfd07a",
+      "referenceUrl": "https://www.boston.gov/departments/property-management",
+      "venueId": "boston-city-hall"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Allston",
+        "streetAddress": "Artisans Asylum 96 Holton St",
+        "formattedAddress": "Artisans Asylum 96 Holton St",
+        "postalCode": "02135"
+      },
+      "label": "Artisans Asylum 96 Holton St",
+      "affected": 1,
+      "decision": "accepted",
+      "basis": "City of Boston SAM (ID 457918) confirms 96 Holton St in Allston/Brighton.",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "venueId": "boston-artisans-asylum"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Roxbury",
+        "streetAddress": "Boston Building Resources 100 Terrace Street",
+        "formattedAddress": "Boston Building Resources 100 Terrace Street",
+        "postalCode": "02120"
+      },
+      "label": "Boston Building Resources 100 Terrace Street",
+      "affected": 1,
+      "decision": "accepted",
+      "basis": "City of Boston SAM (ID 134497) confirms 100 Terrace St (02120).",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "venueId": "boston-building-resources"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Roslindale",
+        "streetAddress": "Boston Centers for Youth and Families (BCYF) Roslindale 6 Cummins Highway",
+        "formattedAddress": "Boston Centers for Youth and Families (BCYF) Roslindale 6 Cummins Highway",
+        "postalCode": "02131"
+      },
+      "label": "BCYF Roslindale 6 Cummins Highway",
+      "affected": 1,
+      "decision": "accepted",
+      "basis": "City of Boston SAM (ID 155768) confirms 6 Cummins Hwy in Roslindale.",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "venueId": "boston-bcyf-roslindale"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Boston",
+        "streetAddress": "Franklin Park 1 Franklin Park Road",
+        "formattedAddress": "Franklin Park 1 Franklin Park Road",
+        "postalCode": "02121"
+      },
+      "label": "Franklin Park 1 Franklin Park Road",
+      "affected": 1,
+      "decision": "accepted",
+      "basis": "City of Boston SAM (ID 340820) confirms 1 Franklin Park Rd.",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "venueId": "boston-franklin-park"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Boston",
+        "streetAddress": "Hibernian Hall 184 Dudley St #200",
+        "formattedAddress": "Hibernian Hall 184 Dudley St #200",
+        "postalCode": "02119"
+      },
+      "label": "Hibernian Hall 184 Dudley St #200",
+      "affected": 1,
+      "decision": "accepted",
+      "basis": "City of Boston SAM (ID 156393) confirms Hibernian Hall at 184 Dudley St in Roxbury.",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "venueId": "boston-hibernian-hall"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Boston",
+        "streetAddress": "Hunt/Almont Park 40 Almont Street",
+        "formattedAddress": "Hunt/Almont Park 40 Almont Street",
+        "postalCode": "02126"
+      },
+      "label": "Hunt/Almont Park 40 Almont Street",
+      "affected": 1,
+      "decision": "accepted",
+      "basis": "City of Boston SAM (ID 341524) confirms Hunt/Almont Park at 40 Almont St.",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "venueId": "boston-hunt-almont-park"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Jamaica Plain",
+        "streetAddress": "Nate Smith House 155 Lamartine Street",
+        "formattedAddress": "Nate Smith House 155 Lamartine Street",
+        "postalCode": "02130"
+      },
+      "label": "Nate Smith House 155 Lamartine Street",
+      "affected": 1,
+      "decision": "accepted",
+      "basis": "City of Boston SAM (ID 156259) confirms 155 Lamartine St in Jamaica Plain.",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "venueId": "boston-nate-smith-house"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "East Boston",
+        "streetAddress": "The Well Coffee House 173 Border Street",
+        "formattedAddress": "The Well Coffee House 173 Border Street",
+        "postalCode": "02128"
+      },
+      "label": "The Well Coffee House 173 Border Street",
+      "affected": 1,
+      "decision": "accepted",
+      "basis": "City of Boston SAM (ID 420832) confirms 173 Border St in East Boston.",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "venueId": "boston-well-coffee-house"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "North End",
+        "streetAddress": "100 Atlantic Avenue",
+        "formattedAddress": "100 Atlantic Avenue",
+        "postalCode": "02110"
+      },
+      "label": "100 Atlantic Avenue",
+      "affected": 1,
+      "decision": "accepted",
+      "basis": "City of Boston SAM (ID 155959) confirms Christopher Columbus Waterfront Park at 100 Atlantic Ave.",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "venueId": "boston-christopher-columbus-park"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Dorchester",
+        "streetAddress": "1565 Dorchester Avenue",
+        "formattedAddress": "1565 Dorchester Avenue",
+        "postalCode": "02122"
+      },
+      "label": "1565 Dorchester Avenue",
+      "affected": 1,
+      "decision": "accepted",
+      "basis": "City of Boston SAM (ID 378423) confirms Town Field at 1565 Dorchester Ave.",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "venueId": "boston-town-field"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "North End",
+        "streetAddress": "33 Sumner Street",
+        "formattedAddress": "33 Sumner Street",
+        "postalCode": "02128"
+      },
+      "label": "33 Sumner Street",
+      "affected": 1,
+      "decision": "accepted",
+      "basis": "City of Boston SAM (ID 342511) confirms Lopresti Park at 33 Sumner St in East Boston (02128); Boston.gov listing carries a North End locality label with 02128 zip.",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "venueId": "boston-lopresti-park"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Roxbury",
+        "streetAddress": "85 Harold Street",
+        "formattedAddress": "85 Harold Street",
+        "postalCode": "02119"
+      },
+      "label": "85 Harold Street",
+      "affected": 1,
+      "decision": "accepted",
+      "basis": "City of Boston SAM (ID 341993) confirms Horatio Harris Park at 85 Harold St in Roxbury.",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "venueId": "boston-horatio-harris-park"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Dorchester",
+        "streetAddress": "86 Southern Ave",
+        "formattedAddress": "86 Southern Ave",
+        "postalCode": "02124"
+      },
+      "label": "86 Southern Ave",
+      "affected": 1,
+      "decision": "accepted",
+      "basis": "City of Boston SAM (ID 343067) confirms 86 Southern Ave in Dorchester.",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "venueId": "boston-86-southern-ave"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Jamaica Plain",
+        "streetAddress": "Coop Social Club 94 Green Street",
+        "formattedAddress": "Coop Social Club 94 Green Street",
+        "postalCode": "02130"
+      },
+      "label": "Coop Social Club 94 Green Street",
+      "affected": 1,
+      "decision": "accepted",
+      "basis": "City of Boston SAM (ID 396999) confirms 94 Green St in Jamaica Plain.",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
+      "venueId": "boston-coop-social-club"
+    },
+    {
+      "collectionId": "url-054",
+      "publisher": "boston.gov",
+      "signature": {
+        "country": "United States",
+        "region": "MA",
+        "locality": "Roxbury",
+        "streetAddress": "30 Dimock Street",
+        "formattedAddress": "30 Dimock Street",
+        "postalCode": "02119"
+      },
+      "label": "30 Dimock Street",
+      "affected": 20,
+      "decision": "ambiguous",
+      "basis": "Boston.gov reuses 30 Dimock Street (Office of Returning Citizens) for both in-person BPL Career Services and online Zoom 'Build Your Credit' sessions; held as ambiguous until per-occurrence attendance is separated.",
+      "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json"
     }
   ],
   "pendingChicagoNativeIds": [],

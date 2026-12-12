@@ -271,8 +271,22 @@ function runs(result) {
   );
   const p = result.pilot;
   if (p) {
+    output.append(el("h2", "Local ingestion pilot"));
+    for (const alert of p.alerts ?? []) {
+      const node = el("p", { className: "error" }, "Pilot alert: ");
+      if (alert.source) {
+        node.append(
+          link(alert.source, { tab: "runs", source: alert.source }),
+          " · ",
+          alert.code ?? alert.kind,
+        );
+      } else {
+        node.append(alert.message);
+      }
+      if (alert.since) node.append(" · since ", time(alert.since));
+      output.append(node);
+    }
     output.append(
-      el("h2", "Local ingestion pilot"),
       pairs({
         "Last tick started": time(p.tick?.started),
         "Last tick finished": time(p.tick?.finished),

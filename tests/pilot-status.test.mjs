@@ -59,3 +59,56 @@ test("pilot status distinguishes undelivered snapshots, database outages and rec
   assert.equal(offline.pendingDelivery, null);
   assert.ok(offline.warnings.includes("Development receipts unavailable"));
 });
+
+test("pilot status surfaces alerts for held sources, stale ticks, worker errors, and delivery failures", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "events-pilot-alerts-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const directory = join(root, "local-ingestion"),
+    dir = join(directory, "journal");
+  const nowMs = Date.parse("2026-12-11T18:00:00.000Z");
+  const journal = new Journal(join(dir, "journal.sqlite"), () => nowMs);
+  const config = {
+    id: "url-054",
+    sourceKey: "boston.gov",
+    url: "https://www.boston.gov/events",
+    intervalHours: 12,
+    rateKey: "boston.gov",
+  };
+  journal.register([config]);
+  journal.configure(config.id, true);
+  const id = journal.enqueue(config.id, { asOf: "2026-12-08" }).runId;
+  const run = journal.claim("worker", 60000, id);
+  journal.finish(id, run.token, "repair_needed", {
+    stopReason: "source_quality_failed",
+    error: { code: "source_quality_failed", message: "textLocation below 0.9" },
+  });
+  journal.close();
+  await writeFile(
+    join(directory, "latest.json"),
+    JSON.stringify({
+      started: "2026-12-11T14:00:00.000Z",
+      finished: "2026-12-11T14:00:02.000Z",
+      workerExit: 1,
+      enqueued: 0,
+    }),
+  );
+  const outbox = new Outbox(join(dir, "delivery.sqlite"));
+  t.after(() => outbox.close());
+  outbox.preflight(DEV_TARGET, "database_unavailable");
+  const mockDb = () => ({ query: async () => ({ rows: [{ pending: 0 }] }) });
+  const status = await pilotStatus(root, mockDb, () => nowMs);
+  const kinds = status.alerts.map((a) => a.kind);
+  assert.ok(kinds.includes("source_held"), `expected source_held in ${kinds}`);
+  assert.ok(
+    kinds.includes("worker_failed"),
+    `expected worker_failed in ${kinds}`,
+  );
+  assert.ok(
+    kinds.includes("delivery_failed"),
+    `expected delivery_failed in ${kinds}`,
+  );
+  assert.ok(kinds.includes("tick_stale"), `expected tick_stale in ${kinds}`);
+  const held = status.alerts.find((a) => a.kind === "source_held");
+  assert.equal(held.source, "url-054");
+  assert.equal(held.code, "repair_needed");
+});

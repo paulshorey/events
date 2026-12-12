@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { chicagoPlaceClaims } from "../src/place-claims.mjs";
+import {
+  bostonPlaceClaims,
+  chicagoPlaceClaims,
+  tribePlaceClaims,
+} from "../src/place-claims.mjs";
+import { parseDocument } from "../src/adapters/document.mjs";
+import { assessQuality } from "../src/quality.mjs";
+import { registry } from "../src/registry.mjs";
 import { eventRecord, recordFromJsonLd } from "../src/records.mjs";
 import { matchDetailBindings } from "../src/event-fields.mjs";
 
@@ -174,4 +181,121 @@ test("detail projection replaces moved places and preserves the listing's places
     projected[0].records.map((r) => r.placeClaims.map((c) => c.label)),
     [["Studio"], ["Hall"]],
   );
+});
+
+test("Boston virtual meeting links emit online placeClaims without fabricating textLocation, and url-054 quality tolerates ~10% virtual listings", async () => {
+  const boston = (await registry()).find((c) => c.id === "url-054");
+  const html = `
+    <h2 class="listing-group-title">December 8, 2026</h2>
+    <div class="node-type-listing-page views-row"><article id="node-1" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">10:00am-11:00am</span><div class="title">BRJP Office Hours</div></div>
+      <div class="event-details"><ul class="sb"><li class="sb-i"></li></ul>
+        <a class="button" href="https://meet.google.com/urm-yccy-nmp">Event website</a></div>
+    </article></div>
+    <div class="node-type-listing-page views-row"><article id="node-2" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">2:00pm-3:00pm</span><div class="title">Zoom Workshop</div></div>
+      <div class="event-details"><ul class="sb"><li class="sb-i"></li></ul>
+        <a class="button" href="https://www.zoomgov.com/meeting/register/abc">Event website</a></div>
+    </article></div>
+    <div class="node-type-listing-page views-row"><article id="node-3" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">4:30pm-6:00pm</span><div class="title">ADU Virtual Budget Workshop</div></div>
+      <div class="event-details"><ul class="sb"><li class="sb-i"></li></ul>
+        <a class="button" href="https://docs.google.com/forms/d/e/test/viewform">Event website</a></div>
+    </article></div>
+    <div class="node-type-listing-page views-row"><article id="node-4" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">1:00pm-2:00pm</span><div class="title">City Hall Meeting</div></div>
+      <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
+        <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
+        <a class="button" href="/node/4">Event details</a></div>
+    </article></div>`;
+  const parsed = parseDocument({ html, url: boston.url, config: boston });
+  assert.equal(parsed.records.length, 4);
+  const [meet, zoom, form, physical] = parsed.records;
+  assert.equal(meet.location, null);
+  assert.deepEqual(meet.placeClaims, [
+    {
+      namespace: null,
+      nativeId: null,
+      label: null,
+      attendance: "online",
+      role: "virtual",
+    },
+  ]);
+  assert.equal(zoom.location, null);
+  assert.equal(zoom.placeClaims[0].attendance, "online");
+  assert.equal(form.location, null);
+  assert.equal(form.placeClaims[0].attendance, "unknown");
+  assert.equal(physical.location.streetAddress, "1 City Hall Square");
+  assert.equal(physical.placeClaims[0].attendance, "physical");
+  assert.equal(
+    bostonPlaceClaims(physical.location, "https://meet.google.com/x"),
+    undefined,
+  );
+
+  const synthetic = [
+    ...Array.from({ length: 295 }, () => physical),
+    ...Array.from({ length: 34 }, () => meet),
+  ];
+  const passed = assessQuality(
+    synthetic,
+    [{ observedCount: 329, rejected: 0 }],
+    boston.quality,
+  );
+  assert.equal(passed.status, "passed");
+
+  const brokenDom = Array.from({ length: 20 }, () => form);
+  const failed = assessQuality(
+    brokenDom,
+    [{ observedCount: 20, rejected: 0 }],
+    boston.quality,
+  );
+  assert.equal(failed.status, "failed");
+  assert.equal(failed.failures[0].field, "textLocation");
+});
+
+test("TEC tribePlaceClaims preserves native venue ID, normalized US country, formatted address, and virtual/withheld/missing states", () => {
+  const [physical] = tribePlaceClaims(
+    {
+      id: 91714,
+      venue: "iO Theater",
+      address: "1501 N. Kingsbury St.",
+      city: "Chicago",
+      stateprovince: "IL",
+      country: "United States",
+      zip: "60642",
+      url: "https://www.choosechicago.com/venue/io-theater/",
+    },
+    "tec:choosechicago.com",
+  );
+  assert.equal(physical.namespace, "tec:choosechicago.com");
+  assert.equal(physical.nativeId, "91714");
+  assert.equal(physical.label, "iO Theater");
+  assert.equal(physical.attendance, "physical");
+  assert.equal(
+    physical.location.formattedAddress,
+    "1501 N. Kingsbury St., Chicago, IL, 60642",
+  );
+  assert.equal(physical.address.streetAddress, undefined);
+  assert.equal(physical.address.locality, "Chicago");
+  assert.equal(physical.address.region, "IL");
+  assert.equal(physical.address.country, "US");
+  assert.equal(physical.url, "https://www.choosechicago.com/venue/io-theater/");
+
+  const [online] = tribePlaceClaims(
+    { id: 55, venue: "Online" },
+    "tec:example.org",
+  );
+  assert.equal(online.attendance, "online");
+  assert.equal(online.role, "virtual");
+  assert.equal(online.nativeId, "55");
+
+  const [withheld] = tribePlaceClaims(
+    { id: 56, venue: "TBA" },
+    "tec:example.org",
+  );
+  assert.equal(withheld.attendance, "withheld");
+
+  const [missing] = tribePlaceClaims({}, "tec:example.org");
+  assert.equal(missing.attendance, "unknown");
+  assert.equal(missing.nativeId, null);
 });

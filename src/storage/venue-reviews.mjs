@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { parseLiveWhaleWindow } from "../adapters/livewhale.mjs";
-import { chicagoPlaceClaims } from "../place-claims.mjs";
+import { chicagoPlaceClaims, tribePlaceClaims } from "../place-claims.mjs";
 
 const digest = (body) => createHash("sha256").update(body).digest("hex");
 const chicagoDirectory =
@@ -214,7 +214,11 @@ export async function replayVenueRun(db, id) {
     r.collection_id === "url-101" &&
     r.publisher === "calendar.du.edu" &&
     r.config.apiEndpoint;
-  if (chicago || denver) {
+  const tec =
+    r.config.adapter === "tribe" &&
+    !!r.config.apiEndpoint &&
+    !r.config.apiFormat;
+  if (chicago || denver || tec) {
     const obs = (
       await db.query(
         `SELECT o.record_key,o.payload->'evidence' AS evidence,p.content_hash,
@@ -256,13 +260,21 @@ export async function replayVenueRun(db, id) {
               e.evidence.jsonPath,
               { key: e.sourceRecordId, claims: e.placeClaims },
             ])
-          : JSON.parse(body).data.map((row, index) => [
-              "data[" + index + "]",
-              {
-                key: row.id + "|" + row.date_iso,
-                claims: chicagoPlaceClaims(row),
-              },
-            ]);
+          : tec
+            ? (JSON.parse(body).events ?? []).map((event) => [
+                `$.events[id=${event.id}]`,
+                {
+                  key: String(event.id),
+                  claims: tribePlaceClaims(event.venue, `tec:${r.publisher}`),
+                },
+              ])
+            : JSON.parse(body).data.map((row, index) => [
+                "data[" + index + "]",
+                {
+                  key: row.id + "|" + row.date_iso,
+                  claims: chicagoPlaceClaims(row),
+                },
+              ]);
         pages.set(page, new Map(records));
       }
       const rows = obs.map((o) => {

@@ -228,7 +228,10 @@ test("Chicago review covers every physical ID from the pilot, preserving address
   assert.equal(venues.get(native("1258").venueId).streetAddress, "");
   assert.match(venues.get(native("1258").venueId).addressNote, /920/);
   const faraco = reviews.filter((m) => m.venueId === "uchicago-faraco-commons");
-  assert.equal(faraco.reduce((count, m) => count + m.affected, 0), 8);
+  assert.equal(
+    faraco.reduce((count, m) => count + m.affected, 0),
+    8,
+  );
   const dateFormat = new Intl.DateTimeFormat("en-US", {
     dateStyle: "long",
     timeZone: "UTC",
@@ -272,4 +275,55 @@ test("the Javits building pin falls inside the city's named footprint", () => {
         !holes.some((ring) => insideRing(v.longitude, v.latitude, ring)),
     ),
   );
+});
+
+test("City of Chicago footprint pins fall inside their archived official building polygons", () => {
+  const chicagoFootprintVenues = seed.venues.filter((v) => v.chicagoBldgId);
+  assert.ok(chicagoFootprintVenues.length >= 25);
+  for (const v of chicagoFootprintVenues) {
+    const rows = JSON.parse(bodies.get(v.pointEvidenceHash));
+    const building = rows.find(
+      (r) => String(r.bldg_id) === String(v.chicagoBldgId),
+    );
+    assert.ok(
+      building,
+      `missing Chicago building ${v.chicagoBldgId} for ${v.id}`,
+    );
+    assert.equal(v.precision, "building", v.id);
+    const polys =
+      building.the_geom.type === "MultiPolygon"
+        ? building.the_geom.coordinates
+        : [building.the_geom.coordinates];
+    assert.ok(
+      polys.some(
+        ([outline, ...holes]) =>
+          insideRing(v.longitude, v.latitude, outline) &&
+          !holes.some((ring) => insideRing(v.longitude, v.latitude, ring)),
+      ),
+      `point outside polygon for ${v.id} (bldg ${v.chicagoBldgId})`,
+    );
+  }
+});
+
+test("Boston SAM venue pins match their archived official City of Boston SAM coordinates", () => {
+  const bostonDirect = seed.venues.filter(
+    (v) => v.cityId === "boston-ma-us" && v.latitude != null,
+  );
+  assert.ok(bostonDirect.length >= 25);
+  const samRef = seed.references.find((r) =>
+    r.url.includes("Live_SAM_Address"),
+  );
+  assert.ok(samRef);
+  const sam = JSON.parse(bodies.get(samRef.hash));
+  const points = sam.features.map((f) => ({
+    lat: Number(f.geometry.y.toFixed(7)),
+    lng: Number(f.geometry.x.toFixed(7)),
+  }));
+  for (const v of bostonDirect) {
+    assert.equal(v.pointEvidenceHash, samRef.hash, v.id);
+    assert.ok(
+      points.some((p) => p.lat === v.latitude && p.lng === v.longitude),
+      `missing SAM coordinate match for ${v.id}`,
+    );
+  }
 });

@@ -6,6 +6,7 @@ import { parseAlgolia } from "./adapters/algolia.mjs";
 import { parseGeoDirectoryPage } from "./adapters/geodirectory.mjs";
 import { parseCountyfairgroundsState } from "./adapters/countyfairgrounds.mjs";
 import { parseEventfinderPage } from "./adapters/eventfinder.mjs";
+import { tribePlaceClaims } from "./place-claims.mjs";
 import { parseTribePage } from "../examples/parsers.mjs";
 import { parseEventsDcApi } from "./adapters/eventsdc.mjs";
 import { parseSfGovApi } from "./adapters/sfgov.mjs";
@@ -174,6 +175,12 @@ export function parseApi(body, url, config, task, totals) {
         config,
         { ...r, id: r.sourceRecordId },
         { ...r.evidence, url },
+        {
+          placeClaims: tribePlaceClaims(
+            r.raw?.venue,
+            `tec:${config.sourceKey}`,
+          ),
+        },
       );
       if (!normalized)
         throw Object.assign(

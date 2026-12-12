@@ -179,3 +179,81 @@ export function liveWhalePlaceClaims(row, namespace, role = "site") {
 export function chicagoPlaceClaims(row) {
   return liveWhalePlaceClaims(row, "livewhale:events.uchicago.edu");
 }
+
+const virtualMeetingHosts =
+  /(?:^|\.)(?:meet\.google\.com|zoom\.us|zoomgov\.com|teams\.microsoft\.com|webex\.com)$/i;
+
+const countryAliases = {
+  "united states": "US",
+  "united states of america": "US",
+  usa: "US",
+};
+
+function normalizeCountry(value) {
+  const cleaned = cleanPlaceText(value);
+  if (!cleaned) return null;
+  return countryAliases[cleaned.toLowerCase()] ?? cleaned;
+}
+
+export function tribePlaceClaims(venue, namespace) {
+  const v =
+    venue && typeof venue === "object" && !Array.isArray(venue) ? venue : null;
+  const name = cleanPlaceText(v?.venue);
+  const street = cleanPlaceText(v?.address);
+  const locality = cleanPlaceText(v?.city);
+  const region = cleanPlaceText(v?.stateprovince ?? v?.state);
+  const country = normalizeCountry(v?.country);
+  const postalCode = cleanPlaceText(v?.zip);
+  const formatted =
+    [street, locality, region, postalCode].filter(Boolean).join(", ") || null;
+  const label = name ?? formatted;
+  const id = stableId(v?.id);
+  const virtual = virtualLabel.test(label ?? "");
+  const withheld = withheldLabel.test(
+    [name, street, formatted].filter(Boolean).join(" "),
+  );
+  let claim;
+  if (virtual) {
+    claim = emptyClaim("online", "virtual", label);
+  } else if (withheld) {
+    claim = emptyClaim("withheld", "site", label);
+  } else if (label) {
+    const { location, geoCoordinates } = locationFields({
+      venue: name,
+      formattedAddress: formatted,
+      locality,
+      region,
+      country,
+      postalCode,
+      latitude: v?.geo_lat ?? v?.latitude,
+      longitude: v?.geo_lng ?? v?.longitude,
+      basis: "public TEC venue fields",
+    });
+    claim = physicalClaim(location, geoCoordinates, "physical", "site", label);
+    const url = publicUrl(v?.url);
+    if (url) claim.url = url;
+  } else {
+    claim = emptyClaim("unknown", "site", null);
+  }
+  claim.namespace = namespace;
+  claim.nativeId = id;
+  return [claim];
+}
+
+export function bostonPlaceClaims(location, eventUrl) {
+  const hasPhysical =
+    location &&
+    ["venue", "address", "streetAddress", "formattedAddress", "locality"].some(
+      (key) => typeof location[key] === "string" && location[key].trim(),
+    );
+  if (hasPhysical) return undefined;
+  const parsed = typeof eventUrl === "string" ? URL.parse(eventUrl) : null;
+  if (
+    parsed &&
+    ["https:", "http:"].includes(parsed.protocol) &&
+    virtualMeetingHosts.test(parsed.hostname)
+  ) {
+    return [emptyClaim("online", "virtual", null)];
+  }
+  return undefined;
+}
