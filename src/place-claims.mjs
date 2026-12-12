@@ -4,7 +4,7 @@
 import { cleanPlaceText, locationFields } from "./event-fields.mjs";
 
 const virtualLabel =
-  /^(?:(?:online|virtual)(?: event| via zoom)?|(?:via )?zoom|by phone only|phone only|webinar)$/i;
+  /^(?:(?:online|virtual)(?: event| via zoom)?|(?:via )?zoom|by phone only|phone only|webinar|virtual visit bit\.ly\/bplwestend)$/i;
 const withheldLabel =
   /\b(?:tba|tbd|to be (?:announced|determined)|(?:sign|log) in to (?:view|download)|(?:location|address) (?:shared|sent|provided|announced) (?:after|upon)|communicated to registered)\b/i;
 const siteRoles = new Set(["site", "stop", "alternative", "away"]);
@@ -178,4 +178,72 @@ export function liveWhalePlaceClaims(row, namespace, role = "site") {
 
 export function chicagoPlaceClaims(row) {
   return liveWhalePlaceClaims(row, "livewhale:events.uchicago.edu");
+}
+
+const countryAliases = {
+  "united states": "US",
+  "united states of america": "US",
+  usa: "US",
+};
+
+function normalizeCountry(value) {
+  const cleaned = cleanPlaceText(value);
+  if (!cleaned) return null;
+  return countryAliases[cleaned.toLowerCase()] ?? cleaned;
+}
+
+export function tribePlaceClaims(venue, namespace) {
+  const v =
+    venue && typeof venue === "object" && !Array.isArray(venue) ? venue : null;
+  const name = cleanPlaceText(v?.venue);
+  const street = cleanPlaceText(v?.address);
+  const locality = cleanPlaceText(v?.city);
+  const region = cleanPlaceText(v?.stateprovince ?? v?.state);
+  const country = normalizeCountry(v?.country);
+  const postalCode = cleanPlaceText(v?.zip);
+  const fallbackLabel =
+    [street, locality, region, postalCode].filter(Boolean).join(", ") || null;
+  const label = name ?? fallbackLabel;
+  const id = stableId(v?.id);
+  const nameVirtual = virtualLabel.test(name ?? "");
+  const streetVirtual = virtualLabel.test(street ?? "");
+  const labelVirtual = virtualLabel.test(label ?? "");
+  const conflictingVirtualStreet = Boolean(name && !nameVirtual && streetVirtual);
+  const virtual = nameVirtual || (!name && streetVirtual) || labelVirtual;
+  const withheld = withheldLabel.test(
+    [name, street, fallbackLabel].filter(Boolean).join(" "),
+  );
+  let claim;
+  if (virtual) {
+    const virtualText = name ?? (streetVirtual ? street : label);
+    claim = emptyClaim("online", "virtual", virtualText);
+  } else if (conflictingVirtualStreet) {
+    // Do not emit a physical site whose streetAddress is a virtual marker such
+    // as "Online"; keep conflicting venue-name and virtual-street evidence explicit.
+    claim = emptyClaim("unknown", "site", label);
+  } else if (withheld) {
+    claim = emptyClaim("withheld", "site", label);
+  } else if (label) {
+    // Preserve streetAddress and formattedAddress as the raw street text so
+    // exact alias signatures match legacy TEC records and street guards apply.
+    const { location, geoCoordinates } = locationFields({
+      venue: name,
+      address: street,
+      locality,
+      region,
+      country,
+      postalCode,
+      latitude: v?.geo_lat ?? v?.latitude,
+      longitude: v?.geo_lng ?? v?.longitude,
+      basis: "public TEC venue fields",
+    });
+    claim = physicalClaim(location, geoCoordinates, "physical", "site", label);
+    const url = publicUrl(v?.url);
+    if (url) claim.url = url;
+  } else {
+    claim = emptyClaim("unknown", "site", null);
+  }
+  claim.namespace = namespace;
+  claim.nativeId = id;
+  return [claim];
 }

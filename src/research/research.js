@@ -271,8 +271,23 @@ function runs(result) {
   );
   const p = result.pilot;
   if (p) {
+    output.append(el("h2", "Local ingestion pilot"));
+    for (const alert of p.alerts ?? []) {
+      const node = el("p", "Pilot alert: ");
+      node.className = alert.severity === "error" ? "notice error" : "notice";
+      if (alert.source) {
+        node.append(
+          link(alert.source, { tab: "runs", source: alert.source }),
+          " · ",
+          alert.code ?? alert.kind,
+        );
+      } else {
+        node.append(alert.message);
+      }
+      if (alert.since) node.append(" · since ", time(alert.since));
+      output.append(node);
+    }
     output.append(
-      el("h2", "Local ingestion pilot"),
       pairs({
         "Last tick started": time(p.tick?.started),
         "Last tick finished": time(p.tick?.finished),
@@ -290,7 +305,7 @@ function runs(result) {
                 " failed",
           )
           .join(" · "),
-        "Worker error": p.tick?.error,
+        "Tick error": p.tick?.error,
         "Enabled sources": p.enabled,
         "Ready to enqueue": p.due?.join(", ") || (p.due ? "None" : null),
         "Next eligible": p.next
@@ -306,8 +321,16 @@ function runs(result) {
           : null,
       }),
     );
+    const alertedHolds = new Set(
+      (p.alerts ?? [])
+        .filter((a) => a.kind === "source_held" && a.source)
+        .map((a) => a.source),
+    );
     for (const source of p.sources ?? []) {
-      if (source.action === "held" || source.action === "active")
+      if (
+        (source.action === "held" && !alertedHolds.has(source.id)) ||
+        source.action === "active"
+      )
         output.append(
           el(
             "p",

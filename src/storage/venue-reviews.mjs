@@ -2,11 +2,29 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { parseLiveWhaleWindow } from "../adapters/livewhale.mjs";
-import { chicagoPlaceClaims } from "../place-claims.mjs";
+import { chicagoPlaceClaims, tribePlaceClaims } from "../place-claims.mjs";
 
 const digest = (body) => createHash("sha256").update(body).digest("hex");
 const chicagoDirectory =
   "https://api.mapme.com/api/stories/aggregated/uchicago-directory";
+
+const UNSCOPED_PLACE_CLAIMS_SQL = `NOT EXISTS (
+  SELECT 1
+  FROM jsonb_array_elements(coalesce(NULLIF(o.payload->'placeClaims','null'::jsonb),'[]'::jsonb)) cl
+  WHERE cl->>'namespace' IS NOT NULL
+)`;
+
+// Single eligibility predicates shared by replayVenueRun and replayableLatestRuns.
+const TEC_REPLAY_CONFIG_SQL = `c.config->>'adapter'='tribe'
+  AND nullif(c.config->>'apiEndpoint','') IS NOT NULL
+  AND nullif(c.config->>'apiFormat','') IS NULL
+  AND nullif(c.config->>'sourceKey','') IS NOT NULL`;
+
+const TEC_REPLAY_OBSERVATION_SQL = `(
+  p.kind='api'
+  AND (vpi.projection='listing' OR vpi.capture_hash=p.content_hash)
+  AND (NOT (o.payload ? 'placeClaims') OR ${UNSCOPED_PLACE_CLAIMS_SQL})
+)`;
 
 // The caller owns the transaction. Verify all bytes before applying reviews.
 export async function applyVenueReviews(db, file) {
@@ -23,6 +41,13 @@ export async function applyVenueReviews(db, file) {
     refs.set(hash, { ...ref, gzip, raw });
   }
   for (const m of doc.mappings) {
+    if (
+      Object.hasOwn(m, "sourceStreets") &&
+      (!Array.isArray(m.sourceStreets) ||
+        !m.sourceStreets.length ||
+        m.sourceStreets.some((s) => typeof s !== "string" || !s.trim()))
+    )
+      throw new Error("Invalid sourceStreets venue review: " + m.nativeId);
     if (!Object.hasOwn(m, "matchContext")) continue;
     if (
       !m.matchContext ||
@@ -201,7 +226,8 @@ export async function replayVenueRun(db, id) {
   const {
     rows: [r],
   } = await db.query(
-    `SELECT r.collection_id,c.config,c.config->>'sourceKey' AS publisher,r.options->>'asOf' AS as_of FROM extraction_runs r
+    `SELECT r.collection_id,c.config,c.config->>'sourceKey' AS publisher,r.options->>'asOf' AS as_of,
+  (${TEC_REPLAY_CONFIG_SQL}) AS is_tec FROM extraction_runs r
  JOIN collection_revisions c ON (c.collection_id,c.revision)=(r.collection_id,r.config_revision)
  WHERE r.id=$1 AND EXISTS(SELECT FROM import_receipts i WHERE i.run_id=r.id)`,
     [id],
@@ -214,15 +240,18 @@ export async function replayVenueRun(db, id) {
     r.collection_id === "url-101" &&
     r.publisher === "calendar.du.edu" &&
     r.config.apiEndpoint;
-  if (chicago || denver) {
+  const tec = !!r.is_tec;
+  if (chicago || denver || tec) {
     const obs = (
       await db.query(
-        `SELECT o.record_key,o.payload->'evidence' AS evidence,p.content_hash,
+        `SELECT DISTINCT o.record_key,o.payload->'evidence' AS evidence,p.content_hash,
   coalesce(p.result#>>'{acquisition,url}',p.url) AS url FROM source_observations o
   JOIN run_pages p ON (p.run_id,p.page_id)=(o.run_id,o.page_id)
-  JOIN run_records r ON (r.run_id,r.listing_key,r.record_key)=(o.run_id,o.record_key,o.record_key)
-  WHERE o.run_id=$1 AND r.projection='listing' AND NOT (o.payload ? 'placeClaims')`,
-        [id],
+  JOIN venue_projection_inputs vpi ON (vpi.run_id,vpi.listing_key)=(o.run_id,o.record_key)
+  WHERE o.run_id=$1
+    AND CASE WHEN $2::boolean THEN ${TEC_REPLAY_OBSERVATION_SQL}
+      ELSE vpi.projection='listing' AND NOT (o.payload ? 'placeClaims') END`,
+        [id, tec],
       )
     ).rows;
     const hashes = [...new Set(obs.map((o) => o.content_hash))];
@@ -248,22 +277,42 @@ export async function replayVenueRun(db, id) {
         const body = captures.get(o.content_hash);
         if (body === undefined)
           throw new Error("Missing frozen venue capture " + o.content_hash);
-        const records = denver
-          ? parseLiveWhaleWindow(body, o.url, {
-              ...r.config,
-              asOf: r.as_of,
-            }).records.map((e) => [
-              e.evidence.jsonPath,
-              { key: e.sourceRecordId, claims: e.placeClaims },
-            ])
-          : JSON.parse(body).data.map((row, index) => [
-              "data[" + index + "]",
-              {
-                key: row.id + "|" + row.date_iso,
-                claims: chicagoPlaceClaims(row),
-              },
-            ]);
-        pages.set(page, new Map(records));
+        if (tec) {
+          const parsed = JSON.parse(body);
+          if (!parsed || !Array.isArray(parsed.events))
+            throw new Error("Invalid frozen TEC capture " + o.content_hash);
+          const map = new Map();
+          for (const event of parsed.events) {
+            const path = `$.events[id=${event.id}]`;
+            if (map.has(path))
+              throw new Error(
+                "Ambiguous duplicate TEC event ID in frozen capture: " +
+                  event.id,
+              );
+            map.set(path, {
+              key: String(event.id),
+              claims: tribePlaceClaims(event.venue, `tec:${r.publisher}`),
+            });
+          }
+          pages.set(page, map);
+        } else {
+          const records = denver
+            ? parseLiveWhaleWindow(body, o.url, {
+                ...r.config,
+                asOf: r.as_of,
+              }).records.map((e) => [
+                e.evidence.jsonPath,
+                { key: e.sourceRecordId, claims: e.placeClaims },
+              ])
+            : JSON.parse(body).data.map((row, index) => [
+                "data[" + index + "]",
+                {
+                  key: row.id + "|" + row.date_iso,
+                  claims: chicagoPlaceClaims(row),
+                },
+              ]);
+          pages.set(page, new Map(records));
+        }
       }
       const rows = obs.map((o) => {
         const page = JSON.stringify([o.content_hash, o.url]);
@@ -300,4 +349,52 @@ export async function replayVenueRun(db, id) {
     )
   ).rows;
   return { run: id, restored, counts };
+}
+
+export async function replayableLatestRuns(db) {
+  return (
+    await db.query(`WITH latest AS (
+  SELECT DISTINCT ON (r.collection_id) r.id FROM extraction_runs r WHERE EXISTS(SELECT FROM import_receipts i WHERE i.run_id=r.id)
+  ORDER BY r.collection_id,r.journal_updated_at DESC,r.created_at DESC,r.id DESC)
+  SELECT id FROM latest
+  WHERE EXISTS(SELECT FROM source_observations o WHERE o.run_id=latest.id)
+    AND (
+      NOT EXISTS(SELECT FROM venue_assignments a WHERE a.run_id=latest.id AND a.retired_at IS NULL)
+      OR EXISTS(
+        SELECT FROM extraction_runs r
+        JOIN collection_revisions c ON (c.collection_id,c.revision)=(r.collection_id,r.config_revision)
+        JOIN source_observations o ON o.run_id=r.id
+        JOIN run_pages p ON (p.run_id,p.page_id)=(o.run_id,o.page_id)
+        JOIN venue_projection_inputs vpi ON (vpi.run_id,vpi.listing_key)=(o.run_id,o.record_key)
+        WHERE r.id=latest.id
+          AND ${TEC_REPLAY_CONFIG_SQL}
+          AND ${TEC_REPLAY_OBSERVATION_SQL}
+          AND NOT EXISTS (
+            SELECT 1 FROM venue_replay_claims b
+            WHERE (b.run_id,b.listing_key,b.capture_hash)=(r.id,o.record_key,p.content_hash)
+          )
+      )
+    )
+  ORDER BY id`)
+  ).rows.map((r) => r.id);
+}
+
+// Replay each independent candidate in its own transaction so one missing or
+// ambiguous capture does not block later candidates in the same batch.
+export async function runLatestVenueReplay(db) {
+  const ids = await replayableLatestRuns(db);
+  const reports = [],
+    failures = [];
+  for (const id of ids) {
+    await db.query("BEGIN");
+    try {
+      const report = await replayVenueRun(db, id);
+      await db.query("COMMIT");
+      reports.push(report);
+    } catch (error) {
+      await db.query("ROLLBACK");
+      failures.push({ run: id, error: error.message });
+    }
+  }
+  return { reports, failures };
 }

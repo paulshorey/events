@@ -8,9 +8,36 @@ export const coverageFields = [
   "startBoundary",
   "endBoundary",
   "textLocation",
+  "physicalLocation",
+  "physicalCity",
   "city",
   "coordinates",
 ];
+
+const isOnlineOnly = (record) =>
+  Array.isArray(record.placeClaims) &&
+  record.placeClaims.length > 0 &&
+  record.placeClaims.every((c) => c.attendance === "online");
+
+const hasSiteFields = (loc) =>
+  Boolean(
+    loc &&
+      (loc.venue || loc.streetAddress || loc.address || loc.formattedAddress),
+  );
+
+// Usable physical site evidence excludes locality/region/postal-only
+// fallbacks and withheld/unknown/online claims (such as "TBD").
+const hasPhysicalSite = (record) => {
+  if (Array.isArray(record.placeClaims) && record.placeClaims.length > 0) {
+    return record.placeClaims.some(
+      (c) =>
+        (c.attendance === "physical" || c.attendance === "hybrid") &&
+        c.role !== "virtual" &&
+        (hasSiteFields(c.location) || Boolean(c.address?.streetAddress)),
+    );
+  }
+  return hasSiteFields(record.location);
+};
 export function validateQualityPolicy(policy) {
   if (!policy) return;
   if (!policy.scope || typeof policy.scope !== "string")
@@ -46,6 +73,7 @@ export function assessQuality(
   emptyWindow = null,
 ) {
   validateQualityPolicy(policy);
+  const physicalNeeded = records.filter((r) => !isOnlineOnly(r));
   const fields = {
       ...fieldSummary(records),
       startBoundary: records.filter(
@@ -54,11 +82,20 @@ export function assessQuality(
       endBoundary: records.filter(
         (r) => r.endLocal || (r.allDay === true && r.endDate),
       ).length,
+      physicalLocation: physicalNeeded.filter(hasPhysicalSite).length,
+      physicalCity: physicalNeeded.filter((r) => Boolean(r.location?.locality))
+        .length,
     },
     rates = Object.fromEntries(
       coverageFields.map((key) => [
         key,
-        records.length ? fields[key] / records.length : 0,
+        key === "physicalLocation" || key === "physicalCity"
+          ? physicalNeeded.length
+            ? fields[key] / physicalNeeded.length
+            : 0
+          : records.length
+            ? fields[key] / records.length
+            : 0,
       ]),
     ),
     // Detail enrichment describes the same listing observations again.
@@ -104,17 +141,38 @@ export function assessQuality(
       baseline.metrics?.fields.records >= (policy.baselineMinRecords ?? 20) &&
       policy.maxCoverageDrop != null
     )
-      for (const field of coverageFields)
+      for (const field of coverageFields) {
+        // Apply physicalLocation/physicalCity baseline drop checks only to
+        // sources opting into them, and skip raw textLocation/city drops on
+        // those sources so online-share growth does not trip while physical
+        // site and locality regressions are still caught on comparable rates.
+        const usesPhysicalGate =
+          policy.minCoverage?.physicalLocation != null ||
+          policy.minCoverage?.physicalCity != null;
         if (
-          baseline.metrics.rates[field] - rates[field] >
-          policy.maxCoverageDrop
+          (field === "physicalLocation" || field === "physicalCity") &&
+          !usesPhysicalGate
+        )
+          continue;
+        if (
+          usesPhysicalGate &&
+          ((field === "textLocation" &&
+            policy.minCoverage?.textLocation == null) ||
+            (field === "city" && policy.minCoverage?.city == null))
+        )
+          continue;
+        const baselineRate = baseline.metrics.rates[field];
+        if (
+          Number.isFinite(baselineRate) &&
+          baselineRate - rates[field] > policy.maxCoverageDrop
         )
           fail(
             "maxCoverageDrop",
             rates[field],
-            baseline.metrics.rates[field] - policy.maxCoverageDrop,
+            baselineRate - policy.maxCoverageDrop,
             field,
           );
+      }
   }
   return {
     status: policy ? (failures.length ? "failed" : "passed") : "unconfigured",
