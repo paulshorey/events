@@ -54,11 +54,11 @@ reporting a finding.
   venue facts. Registry membership identifies an implemented collection scope. Keep
   newly discovered sources as leads, including sources without a working adapter.
   Site notices, copyright labels and terms-of-service text are not registry filters.
-- Record names, locations, dates, times and source-supported properties in new
-  discovery records. Write factual descriptions from those fields in our own words.
-  Keep source identity, observation time and evidence references to check conflicting claims. For the treatment
-  of existing raw captures and the proposed discovery format, see the
-  [WebRouter implementation plan](_working/webrouter-discovery-implementation.md).
+- Retain the full material collected for research, including original publisher text,
+  documents, page bodies and provider responses. Keep original and derived versions
+  traceable to their source, capture time and hash. Store event and venue facts and
+  any summaries alongside this material. Filtering and sanitization are separate
+  pre-launch work. See the [WebRouter implementation plan](_working/webrouter-discovery-implementation.md).
 
 - Keep LLM calls out of miners. Reuse `src/` runtime and platform parsers; each
   supplied URL has a collection ID and `scrapers/` executable.
