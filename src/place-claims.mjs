@@ -180,38 +180,6 @@ export function chicagoPlaceClaims(row) {
   return liveWhalePlaceClaims(row, "livewhale:events.uchicago.edu");
 }
 
-const virtualMeetingHosts =
-  /(?:^|\.)(?:meet\.google\.com|zoom\.us|zoomgov\.com|teams\.microsoft\.com|webex\.com)$/i;
-const bostonEventNoun =
-  "(?:workshop|meeting|event|session|class|webinar|clinic|forum|hearing|briefing|orientation|program|office\\s+hours)";
-const bostonAttendanceVerb =
-  "(?:join(?:\\s+us\\s+for)?|attend|sign\\s+up\\s+for|register\\s+for|holds?|hosts?|offers?)";
-const bostonEventClauseBoundary =
-  "(?=$|[.,;!?]|\\s+(?:via|on|for|about|with|to|just|every)\\b)";
-const bostonOnlineOnlyBoundary =
-  "(?=$|[.,;!?]|\\s+(?:via|on)\\s+(?:zoom|google\\s+meet|microsoft\\s+teams|teams|webex|phone)\\b)";
-const bostonVirtualEvent = new RegExp(
-  `\\b${bostonAttendanceVerb}\\s+(?:(?:a|an|this|the|our|weekly|monthly)\\s+)?virtual\\s+(?:[a-z]+\\s+){0,2}${bostonEventNoun}${bostonEventClauseBoundary}`,
-  "i",
-);
-const bostonOnlineOnlyEvent = new RegExp(
-  `(?:\\b(?:this|the)\\s+${bostonEventNoun}\\s+(?:is|will\\s+be)\\s+(?:(?:held|offered|hosted|conducted)\\s+)?(?:online[- ]only|virtual[- ]only|(?:virtually|online)\\s+only|exclusively\\s+(?:online|virtually))${bostonOnlineOnlyBoundary}|\\b${bostonAttendanceVerb}\\s+(?:(?:a|an|this|the|our)\\s+)?(?:online[- ]only|virtual[- ]only)\\s+(?:[a-z]+\\s+){0,2}${bostonEventNoun}${bostonEventClauseBoundary}|(?:^|[.!?]\\s+)(?:(?:a|an)\\s+)?(?:online[- ]only|virtual[- ]only)\\s+${bostonEventNoun}(?=$|[.,;!?]|\\s+(?:via|on)\\b))`,
-  "i",
-);
-const bostonHybridAttendance = new RegExp(
-  `\\b(?:in[- ]person\\s+(?:and|or)\\s+(?:virtual(?:ly)?|online)|(?:virtual(?:ly)?|online)\\s+(?:and|or)\\s+in[- ]person|(?:this|the)\\s+${bostonEventNoun}\\s+(?:is|will\\s+be)\\s+(?:(?:held|offered|hosted|conducted)\\s+)?(?:in\\s+a\\s+)?hybrid(?:\\s+format)?(?=$|[.,;!?]|\\s+(?:via|on|at|in|with)\\b)|(?:held|offered|hosted|conducted|available)\\s+(?:in\\s+a\\s+)?hybrid\\s+format|hybrid\\s+(?:format|attendance))\\b`,
-  "i",
-);
-const bostonInPersonOrHybrid = /\b(?:in[- ]person|hybrid)\b/i;
-const weekdayPattern =
-  /\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b/gi;
-const hasMultipleWeekdays = (text) =>
-  new Set(
-    (text.match(weekdayPattern) ?? []).map((w) =>
-      w.toLowerCase().replace(/s$/, ""),
-    ),
-  ).size > 1;
-
 const countryAliases = {
   "united states": "US",
   "united states of america": "US",
@@ -237,17 +205,22 @@ export function tribePlaceClaims(venue, namespace) {
     [street, locality, region, postalCode].filter(Boolean).join(", ") || null;
   const label = name ?? fallbackLabel;
   const id = stableId(v?.id);
-  const virtual =
-    virtualLabel.test(name ?? "") ||
-    (!name && virtualLabel.test(street ?? "")) ||
-    virtualLabel.test(label ?? "");
+  const nameVirtual = virtualLabel.test(name ?? "");
+  const streetVirtual = virtualLabel.test(street ?? "");
+  const labelVirtual = virtualLabel.test(label ?? "");
+  const conflictingVirtualStreet = Boolean(name && !nameVirtual && streetVirtual);
+  const virtual = nameVirtual || (!name && streetVirtual) || labelVirtual;
   const withheld = withheldLabel.test(
     [name, street, fallbackLabel].filter(Boolean).join(" "),
   );
   let claim;
   if (virtual) {
-    const virtualText = name ?? (virtualLabel.test(street ?? "") ? street : label);
+    const virtualText = name ?? (streetVirtual ? street : label);
     claim = emptyClaim("online", "virtual", virtualText);
+  } else if (conflictingVirtualStreet) {
+    // Do not emit a physical site whose streetAddress is a virtual marker such
+    // as "Online"; keep conflicting venue-name and virtual-street evidence explicit.
+    claim = emptyClaim("unknown", "site", label);
   } else if (withheld) {
     claim = emptyClaim("withheld", "site", label);
   } else if (label) {
@@ -273,68 +246,4 @@ export function tribePlaceClaims(venue, namespace) {
   claim.namespace = namespace;
   claim.nativeId = id;
   return [claim];
-}
-
-export function bostonPlaceClaims(
-  location,
-  eventUrls,
-  description = null,
-  title = null,
-) {
-  const urls = Array.isArray(eventUrls)
-    ? eventUrls
-    : typeof eventUrls === "string"
-      ? [eventUrls]
-      : [];
-  const isVideoHost = urls.some((u) => {
-    const parsed = typeof u === "string" ? URL.parse(u) : null;
-    return (
-      !!parsed &&
-      ["https:", "http:"].includes(parsed.protocol) &&
-      virtualMeetingHosts.test(parsed.hostname)
-    );
-  });
-  const textParts = [cleanPlaceText(title), cleanPlaceText(description)].filter(
-    Boolean,
-  );
-  const cardText = textParts.join(" ");
-  const baseClaims = claimsFromLocations(location);
-  const physicalBase = baseClaims.find((c) => c.attendance === "physical");
-  if (physicalBase) {
-    // Never discard an explicit physical site claim based on description text;
-    // only mark hybrid when both a card video link and explicit same-session
-    // hybrid attendance wording are present.
-    if (
-      isVideoHost &&
-      textParts.some((part) => bostonHybridAttendance.test(part))
-    ) {
-      return [
-        { ...physicalBase, attendance: "hybrid" },
-        emptyClaim("hybrid", "virtual", null),
-      ];
-    }
-    return undefined;
-  }
-  if (
-    baseClaims.some(
-      (c) => c.attendance === "online" || c.attendance === "withheld",
-    )
-  ) {
-    return undefined;
-  }
-  // Require affirmative attendance wording about the occurrence itself
-  // (never infer online-only from a video-meeting URL alone or non-attendance
-  // wording like registration/check-in, so lost addresses cannot hide).
-  if (
-    textParts.some((part) => bostonOnlineOnlyEvent.test(part)) &&
-    !bostonInPersonOrHybrid.test(cardText)
-  ) {
-    return [emptyClaim("online", "virtual", null)];
-  }
-  if (hasMultipleWeekdays(cardText) || bostonInPersonOrHybrid.test(cardText))
-    return undefined;
-  if (textParts.some((part) => bostonVirtualEvent.test(part))) {
-    return [emptyClaim("online", "virtual", null)];
-  }
-  return undefined;
 }

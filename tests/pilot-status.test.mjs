@@ -127,7 +127,8 @@ test("pilot status surfaces alerts for held sources, stale ticks, worker errors,
   );
   assert.ok(!noTick.alerts.some((a) => a.kind === "tick_stale"));
 
-  // A finished tick with workerExit: null (signaled termination) raises worker_failed.
+  // A finished tick with workerExit: null (status unknown: signal or spawn error)
+  // raises worker_failed with unknown_exit rather than claiming a confirmed signal.
   const freshIso = new Date(nowMs - 60_000).toISOString();
   await writeFile(
     join(directory, "latest.json"),
@@ -138,11 +139,27 @@ test("pilot status surfaces alerts for held sources, stale ticks, worker errors,
       enqueued: 0,
     }),
   );
-  const signaled = await pilotStatus(root, mockDb, () => nowMs);
-  const sigAlert = signaled.alerts.find((a) => a.kind === "worker_failed");
-  assert.ok(sigAlert, `expected worker_failed in ${JSON.stringify(signaled.alerts)}`);
-  assert.equal(sigAlert.code, "signaled");
-  assert.ok(!signaled.alerts.some((a) => a.kind === "tick_stale"));
+  const nullExit = await pilotStatus(root, mockDb, () => nowMs);
+  const nullAlert = nullExit.alerts.find((a) => a.kind === "worker_failed");
+  assert.ok(nullAlert, `expected worker_failed in ${JSON.stringify(nullExit.alerts)}`);
+  assert.equal(nullAlert.code, "unknown_exit");
+  assert.equal(nullAlert.message, "Pilot worker ended without an exit code");
+  assert.ok(!nullExit.alerts.some((a) => a.kind === "tick_stale"));
+
+  // A non-zero worker exit PLUS a thrown tick error must surface BOTH alerts.
+  await writeFile(
+    join(directory, "latest.json"),
+    JSON.stringify({
+      started: freshIso,
+      finished: freshIso,
+      workerExit: 1,
+      error: "ECONNREFUSED",
+      enqueued: 0,
+    }),
+  );
+  const bothFailed = await pilotStatus(root, mockDb, () => nowMs);
+  assert.ok(bothFailed.alerts.some((a) => a.kind === "worker_failed"));
+  assert.ok(bothFailed.alerts.some((a) => a.kind === "tick_failed"));
 
   // A successful worker (workerExit: 0) followed by a delivery outage error must
   // raise tick_failed (not worker_failed) alongside delivery_failed, and clear

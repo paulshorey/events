@@ -143,25 +143,29 @@ export function assessQuality(
     )
       for (const field of coverageFields) {
         // Apply physicalLocation/physicalCity baseline drop checks only to
-        // sources opting into minCoverage.physicalLocation, and skip raw
-        // textLocation/city drops on those sources so online-share growth does
-        // not trip while physical locality regressions are still caught.
+        // sources opting into them, and skip raw textLocation/city drops on
+        // those sources so online-share growth does not trip while physical
+        // site and locality regressions are still caught on comparable rates.
+        const usesPhysicalGate =
+          policy.minCoverage?.physicalLocation != null ||
+          policy.minCoverage?.physicalCity != null;
         if (
           (field === "physicalLocation" || field === "physicalCity") &&
-          policy.minCoverage?.physicalLocation == null
+          !usesPhysicalGate
         )
           continue;
         if (
-          policy.minCoverage?.physicalLocation != null &&
+          usesPhysicalGate &&
           ((field === "textLocation" &&
             policy.minCoverage?.textLocation == null) ||
             (field === "city" && policy.minCoverage?.city == null))
         )
           continue;
-        const baselineRate =
-          baseline.metrics.rates[field] ??
-          (field === "physicalCity" ? baseline.metrics.rates.city : undefined);
-        if (baselineRate - rates[field] > policy.maxCoverageDrop)
+        const baselineRate = baseline.metrics.rates[field];
+        if (
+          Number.isFinite(baselineRate) &&
+          baselineRate - rates[field] > policy.maxCoverageDrop
+        )
           fail(
             "maxCoverageDrop",
             rates[field],

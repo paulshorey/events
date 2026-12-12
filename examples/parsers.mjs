@@ -60,10 +60,6 @@ export function parseBostonCalendar(html,base='https://www.boston.gov/events') {
     const times=parseTimeRange(rawTime),title=clean(card.find('.teaser .title').text());
     const href=card.find('a.button[href^="/node/"]').attr('href')??card.find('a.button[href]').first().attr('href');
     if(!dates.startDate||!title||!href||!card.attr('id')) throw new MiningError('contract_changed','Boston date grouping, title, node ID or detail link changed');
-    const links=[...new Set(card.find('a[href]').map((_,a)=>{
-      const parsed=URL.parse($(a).attr('href'),base);
-      return parsed&&['https:','http:'].includes(parsed.protocol)?parsed.href:null;
-    }).get().filter(Boolean))];
     const warnings=[];
     if(rawTime&&!times.startTime) warnings.push('unparsed_visible_time');
     if(times.endTime&&times.startTime&&times.endTime<times.startTime) warnings.push('end_time_requires_date_review');
@@ -77,7 +73,7 @@ export function parseBostonCalendar(html,base='https://www.boston.gov/events') {
         country:clean(card.find('[itemprop="address"] .country').first().text())||null,
         postalCode:clean(card.find('[itemprop="postalCode"]').first().text())||null,basis:'source address'},
       marketCity:'Boston',sourceGroups:['Boston'],categoryTags:[{label:'municipal-events',basis:'source-level hint'}],
-      raw:{date:rawDate,time:rawTime,nodeId:card.attr('id'),price:clean(card.find('.dl-i').text())||null,description:clean(card.find('.description').text())||null,links},
+      raw:{date:rawDate,time:rawTime,nodeId:card.attr('id'),price:clean(card.find('.dl-i').text())||null},
       evidence:{selector:'article.calendar-listing-wrapper + preceding h2.listing-group-title'},warnings};
   }).get();
   const next=$('a[rel="next"]').attr('href')??$('.pager__item--next a').attr('href');

@@ -127,15 +127,16 @@ export async function pilotStatus(root, db, now = Date.now) {
       severity: "error",
       code:
         pilot.tick.workerExit === null
-          ? "signaled"
+          ? "unknown_exit"
           : `exit_${pilot.tick.workerExit}`,
       since: pilot.tick.finished ?? pilot.tick.started ?? null,
       message:
         pilot.tick.workerExit === null
-          ? "Pilot worker terminated by signal"
+          ? "Pilot worker ended without an exit code"
           : `Pilot worker exited with code ${pilot.tick.workerExit}`,
     });
-  } else if (pilot.tick?.error) {
+  }
+  if (pilot.tick?.error) {
     pilot.alerts.push({
       kind: "tick_failed",
       severity: "error",

@@ -1,4 +1,3 @@
-import { bostonPlaceClaims } from "../place-claims.mjs";
 import { parseTulaneDetail } from "./tulane.mjs";
 import { load } from "cheerio";
 import { inspectedAdapters, parseInspected } from "./inspected.mjs";
@@ -52,21 +51,10 @@ function navigation($, url, config, task) {
 function normalizedLegacy(config, records, url) {
   return records
     .map((r) => {
-      const placeClaims =
-        r.placeClaims ??
-        (config.adapter === "boston"
-          ? bostonPlaceClaims(
-              r.location,
-              r.raw?.links ?? r.url,
-              r.raw?.description,
-              r.title,
-            )
-          : undefined);
       const record = eventRecord(
         config,
         { ...r, id: r.sourceRecordId },
         { ...r.evidence, url },
-        placeClaims ? { placeClaims } : undefined,
       );
       if (!record)
         throw Object.assign(

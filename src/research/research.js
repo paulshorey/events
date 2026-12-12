@@ -305,7 +305,7 @@ function runs(result) {
                 " failed",
           )
           .join(" · "),
-        "Worker error": p.tick?.error,
+        "Tick error": p.tick?.error,
         "Enabled sources": p.enabled,
         "Ready to enqueue": p.due?.join(", ") || (p.due ? "None" : null),
         "Next eligible": p.next
