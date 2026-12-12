@@ -186,6 +186,8 @@ const bostonVirtualDescription =
   /\b(?:virtual\s+(?:[a-z]+\s+){0,2}(?:workshop|meeting|event|session|class|webinar|office\s+hours|forum|hearing|briefing|orientation)|(?:held|offered|hosted|conducted)\s+(?:virtually|online)|online[- ]only|virtual[- ]only)\b/i;
 const bostonOnlineOnlyDescription =
   /\b(?:online[- ]only|virtual[- ]only|(?:held|offered|hosted|conducted)\s+(?:virtually|online)\s+only|exclusively\s+(?:online|virtually))\b/i;
+const bostonHybridDescription =
+  /\b(?:hybrid|in[- ]person\s+(?:and|or)\s+(?:virtual(?:ly)?|online)|(?:virtual(?:ly)?|online)\s+(?:and|or)\s+in[- ]person)\b/i;
 
 const countryAliases = {
   "united states": "US",
@@ -265,7 +267,7 @@ export function bostonPlaceClaims(location, eventUrl, description = null) {
     if (isVideoHost && bostonOnlineOnlyDescription.test(desc)) {
       return [emptyClaim("online", "virtual", null)];
     }
-    if (isVideoHost) {
+    if (isVideoHost && bostonHybridDescription.test(desc)) {
       return [
         physicalClaim(normalized, null, "hybrid", "site", label),
         emptyClaim("hybrid", "virtual", null),

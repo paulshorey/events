@@ -10,6 +10,7 @@ import { connect, migrate } from "../src/storage/postgres.mjs";
 import {
   applyVenueReviews,
   replayVenueRun,
+  runLatestVenueReplay,
 } from "../src/storage/venue-reviews.mjs";
 import { tribePlaceClaims } from "../src/place-claims.mjs";
 import { eventRecord } from "../src/records.mjs";
@@ -282,7 +283,23 @@ test("the Javits building pin falls inside the city's named footprint", () => {
   );
 });
 
-test("City of Chicago footprint pins fall inside their archived official building polygons and match building address range and parity", () => {
+function normalizeStreetTokens(street) {
+  return street
+    .toLowerCase()
+    .replace(/\bdusable\s+/g, "")
+    .replace(/\bla\s+salle\b/g, "lasalle")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\b(north|south|east|west|n|s|e|w)\b/g, " ")
+    .replace(
+      /\b(street|st|avenue|ave|drive|dr|road|rd|square|sq|plaza|plz|highway|hwy|boulevard|blvd|parkway|pkwy)\b/g,
+      " ",
+    )
+    .replace(/^\s*\d+\s+/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+test("City of Chicago footprint pins fall inside their archived official building polygons and match building address range, parity, and street name", () => {
   const chicagoFootprintVenues = seed.venues.filter((v) => v.chicagoBldgId);
   assert.ok(chicagoFootprintVenues.length >= 25);
   for (const v of chicagoFootprintVenues) {
@@ -306,6 +323,13 @@ test("City of Chicago footprint pins fall inside their archived official buildin
       num % 2,
       low % 2,
       `${v.id} (${v.streetAddress}) street parity mismatch vs ${low}-${high} (${building.bldg_name1})`,
+    );
+    assert.equal(
+      normalizeStreetTokens(v.streetAddress),
+      normalizeStreetTokens(
+        `${building.pre_dir1 ?? ""} ${building.st_name1 ?? ""} ${building.st_type1 ?? ""}`,
+      ),
+      `${v.id} street name mismatch vs ${building.st_name1}`,
     );
     const polys =
       building.the_geom.type === "MultiPolygon"
@@ -333,9 +357,14 @@ test("City of Chicago footprint pins fall inside their archived official buildin
   const apollo = seed.venues.find((v) => v.id === "chicago-apollo-theater");
   assert.equal(apollo.latitude, undefined);
   assert.equal(apollo.chicagoBldgId, undefined);
+  const reidMapping = seed.mappings.find(
+    (m) => m.collectionId === "url-039" && m.nativeId === "1370806",
+  );
+  assert.equal(reidMapping.decision, "ambiguous");
+  assert.equal(reidMapping.venueId, null);
 });
 
-test("Boston SAM venue pins match their specific archived official City of Boston SAM address ID and coordinates", () => {
+test("Boston SAM venue pins match their specific archived official City of Boston SAM address ID, street name, and coordinates", () => {
   const bostonDirect = seed.venues.filter(
     (v) => v.cityId === "boston-ma-us" && v.latitude != null,
   );
@@ -359,16 +388,18 @@ test("Boston SAM venue pins match their specific archived official City of Bosto
     assert.equal(v.pointEvidenceHash, samRef.hash, v.id);
     assert.ok(v.bostonSamId != null, `missing bostonSamId for ${v.id}`);
     const samPoint = bySamId.get(v.bostonSamId);
-    assert.ok(
-      samPoint,
-      `missing SAM feature ${v.bostonSamId} for ${v.id}`,
-    );
+    assert.ok(samPoint, `missing SAM feature ${v.bostonSamId} for ${v.id}`);
     assert.equal(v.latitude, samPoint.lat, `lat mismatch for ${v.id}`);
     assert.equal(v.longitude, samPoint.lng, `lng mismatch for ${v.id}`);
     const num = (v.streetAddress.match(/^\d+/) ?? [])[0];
     assert.ok(
       num && samPoint.fullAddress.startsWith(num + " "),
       `${v.id} (${v.streetAddress}) does not match SAM ${v.bostonSamId} (${samPoint.fullAddress})`,
+    );
+    assert.equal(
+      normalizeStreetTokens(v.streetAddress),
+      normalizeStreetTokens(samPoint.fullAddress),
+      `${v.id} (${v.streetAddress}) street name mismatch vs SAM ${v.bostonSamId} (${samPoint.fullAddress})`,
     );
   }
 });
@@ -677,5 +708,222 @@ test("frozen TEC replay recovers base-format listing claims, preserves detail pr
   await assert.rejects(
     replayVenueRun(db, dupRun),
     /Ambiguous duplicate TEC event ID/,
+  );
+});
+
+test("latest batch replay isolates a missing-capture TEC failure, skips non-API rows, and replays later candidates", async (t) => {
+  const url = await disposableDatabase(t);
+  if (!url) return t.skip("Disposable PostgreSQL unavailable");
+  const db = await connect(url);
+  t.after(() => db.end());
+  await migrate(db);
+
+  const mkConfig = (id, sourceKey, apiEndpoint) => ({
+    id,
+    sourceKey,
+    url: `https://${sourceKey}/events/`,
+    apiEndpoint,
+    adapter: "tribe",
+    group: "Boston",
+    cityMarket: "Boston",
+    timeZone: "America/New_York",
+    categoryHints: ["museum"],
+  });
+  const badCfg = mkConfig(
+    "url-991",
+    "broken-tec.example",
+    "https://broken-tec.example/wp-json/tribe/events/v1/events",
+  );
+  const goodCfg = mkConfig(
+    "url-099",
+    "paulreverehouse.org",
+    "https://www.paulreverehouse.org/wp-json/tribe/events/v1/events",
+  );
+  const badRunId = "00000000-0000-0000-0000-000000000001";
+  const goodRunId = "00000000-0000-0000-0000-000000000002";
+  const goodApiUrl =
+    "https://www.paulreverehouse.org/wp-json/tribe/events/v1/events?per_page=50&page=1";
+  const goodBody = JSON.stringify({
+    total: 1,
+    total_pages: 1,
+    events: [
+      {
+        id: 28091,
+        title: "Craft Demo",
+        url: "https://www.paulreverehouse.org/event/28091/",
+        start_date: "2026-12-05 11:00:00",
+        venue: {
+          id: 821,
+          venue: "The Paul Revere House",
+          address: "19 N Square",
+          city: "Boston",
+          stateprovince: "MA",
+          zip: "02113",
+        },
+      },
+    ],
+  });
+  const goodHash = createHash("sha256").update(goodBody).digest("hex");
+  const missingHash = createHash("sha256").update("missing-tec").digest("hex");
+  const htmlHash = createHash("sha256").update("<html>listing</html>").digest("hex");
+
+  await db.query(
+    "INSERT INTO sources(id) VALUES ('broken-tec.example'),('paulreverehouse.org')",
+  );
+  for (const cfg of [badCfg, goodCfg]) {
+    await db.query(
+      "INSERT INTO collections(id,source_id,url,latest_revision) VALUES ($1,$2,$3,'rev1')",
+      [cfg.id, cfg.sourceKey, cfg.url],
+    );
+    await db.query(
+      "INSERT INTO collection_revisions(collection_id,revision,config) VALUES ($1,'rev1',$2)",
+      [cfg.id, cfg],
+    );
+  }
+  await db.query("INSERT INTO venue_review_revisions VALUES ('r-batch','{}',now())");
+  await db.query(
+    `INSERT INTO venue_native_reviews
+      (collection_id,publisher,namespace,native_id,label,decision,venue_id,revision,details)
+     VALUES ('url-099','paulreverehouse.org','tec:paulreverehouse.org','821',
+             'The Paul Revere House','accepted','paul-revere-house','r-batch',$1)`,
+    [{ sourceAddresses: ["19 N Square"], sourceStreets: ["19 N Square"] }],
+  );
+  await db.query("INSERT INTO evidence_objects(content_hash) VALUES ($1)", [
+    missingHash,
+  ]);
+  await db.query(
+    "INSERT INTO evidence_objects(content_hash,byte_size,content_gzip) VALUES ($1,$2,$3),($4,$5,$6)",
+    [
+      goodHash,
+      Buffer.byteLength(goodBody),
+      gzipSync(goodBody),
+      htmlHash,
+      20,
+      gzipSync("<html>listing</html>"),
+    ],
+  );
+
+  // Lower-UUID candidate: already indexed with generic claims, missing capture bytes.
+  await db.query(
+    `INSERT INTO extraction_runs(id,collection_id,config_revision,source_key,status,options,requests,active_ms,created_at,journal_updated_at,origin)
+     VALUES ($1,'url-991','rev1','broken-tec.example','complete','{"asOf":"2026-12-01"}',1,5,now(),now(),'{}')`,
+    [badRunId],
+  );
+  await db.query(
+    `INSERT INTO run_pages(run_id,page_id,url,kind,depth,state,tries,meta,content_hash)
+     VALUES ($1,1,$2,'api',0,'done',1,'{}',$3)`,
+    [badRunId, badCfg.apiEndpoint, missingHash],
+  );
+  const badRecord = eventRecord(
+    badCfg,
+    {
+      id: "1",
+      title: "Broken",
+      url: "https://broken-tec.example/event/1/",
+      startDate: "2026-12-05",
+      location: { venue: "Some Hall", basis: "source venue" },
+    },
+    { url: badCfg.apiEndpoint, jsonPath: "$.events[id=1]", contentHash: missingHash },
+  );
+  await db.query(
+    "INSERT INTO source_observations(run_id,record_key,page_id,payload,payload_hash,collection_id) VALUES ($1,'1',1,$2,'hb','url-991')",
+    [badRunId, badRecord],
+  );
+  await db.query(
+    "INSERT INTO import_receipts(run_id,digest,run_status,counts) VALUES ($1,'db1','complete','{}')",
+    [badRunId],
+  );
+
+  // Higher-UUID candidate: already indexed with generic claims on an API page +
+  // an excluded non-API HTML listing row on page 2.
+  await db.query(
+    `INSERT INTO extraction_runs(id,collection_id,config_revision,source_key,status,options,requests,active_ms,created_at,journal_updated_at,origin)
+     VALUES ($1,'url-099','rev1','paulreverehouse.org','complete','{"asOf":"2026-12-01"}',2,5,now(),now(),'{}')`,
+    [goodRunId],
+  );
+  await db.query(
+    `INSERT INTO run_pages(run_id,page_id,url,kind,depth,state,tries,meta,content_hash)
+     VALUES ($1,1,$2,'api',0,'done',1,'{}',$3),
+            ($1,2,'https://www.paulreverehouse.org/events/','listing',0,'done',1,'{}',$4)`,
+    [goodRunId, goodApiUrl, goodHash, htmlHash],
+  );
+  const goodApiRecord = eventRecord(
+    goodCfg,
+    {
+      id: "28091",
+      title: "Craft Demo",
+      url: "https://www.paulreverehouse.org/event/28091/",
+      startDate: "2026-12-05",
+      location: {
+        venue: "The Paul Revere House",
+        address: "19 N Square",
+        locality: "Boston",
+        region: "MA",
+        postalCode: "02113",
+        basis: "source venue",
+      },
+    },
+    { url: goodApiUrl, jsonPath: "$.events[id=28091]", contentHash: goodHash },
+  );
+  const nonApiRecord = eventRecord(
+    goodCfg,
+    {
+      id: "html-1",
+      title: "HTML Listing",
+      url: "https://www.paulreverehouse.org/event/html-1/",
+      startDate: "2026-12-05",
+      location: { venue: "Unknown HTML Venue", basis: "scraped" },
+    },
+    { url: "https://www.paulreverehouse.org/events/", contentHash: htmlHash },
+  );
+  await db.query(
+    `INSERT INTO source_observations(run_id,record_key,page_id,payload,payload_hash,collection_id)
+     VALUES ($1,'28091',1,$2,'hg1','url-099'),($1,'html-1',2,$3,'hg2','url-099')`,
+    [goodRunId, goodApiRecord, nonApiRecord],
+  );
+  await db.query(
+    "INSERT INTO import_receipts(run_id,digest,run_status,counts) VALUES ($1,'dg1','complete','{}')",
+    [goodRunId],
+  );
+
+  // Batch replay isolates badRunId failure and still replays goodRunId cleanly.
+  const batch = await runLatestVenueReplay(db);
+  assert.equal(batch.failures.length, 1);
+  assert.equal(batch.failures[0].run, badRunId);
+  assert.match(batch.failures[0].error, /Missing frozen venue capture/);
+  assert.equal(batch.reports.length, 1);
+  assert.equal(batch.reports[0].run, goodRunId);
+  assert.equal(batch.reports[0].restored, 1);
+
+  const goodRows = (
+    await db.query(
+      `SELECT record_key,outcome,venue_id,claim->>'namespace' AS ns,claim->>'nativeId' AS nid
+       FROM venue_assignments WHERE run_id=$1 AND retired_at IS NULL ORDER BY record_key`,
+      [goodRunId],
+    )
+  ).rows;
+  assert.deepEqual(goodRows, [
+    {
+      record_key: "28091",
+      outcome: "resolved",
+      venue_id: "paul-revere-house",
+      ns: "tec:paulreverehouse.org",
+      nid: "821",
+    },
+    {
+      record_key: "html-1",
+      outcome: "unresolved",
+      venue_id: null,
+      ns: null,
+      nid: null,
+    },
+  ]);
+
+  // Next batch run skips already-replayed goodRunId and only retries badRunId.
+  const retry = await runLatestVenueReplay(db);
+  assert.equal(retry.reports.length, 0);
+  assert.deepEqual(
+    retry.failures.map((f) => f.run),
+    [badRunId],
   );
 });

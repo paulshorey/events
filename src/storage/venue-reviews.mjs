@@ -8,6 +8,23 @@ const digest = (body) => createHash("sha256").update(body).digest("hex");
 const chicagoDirectory =
   "https://api.mapme.com/api/stories/aggregated/uchicago-directory";
 
+const isTecReplayConfig = (config, publisher) =>
+  config?.adapter === "tribe" &&
+  !!config.apiEndpoint &&
+  !config.apiFormat &&
+  !!publisher;
+
+const UNSCOPED_PLACE_CLAIMS_SQL = `NOT EXISTS (
+  SELECT 1
+  FROM jsonb_array_elements(coalesce(NULLIF(o.payload->'placeClaims','null'::jsonb),'[]'::jsonb)) cl
+  WHERE cl->>'namespace' IS NOT NULL
+)`;
+
+const TEC_REPLAY_CONFIG_SQL = `c.config->>'adapter'='tribe'
+  AND c.config->>'apiEndpoint' IS NOT NULL
+  AND c.config->>'apiFormat' IS NULL
+  AND c.config->>'sourceKey' IS NOT NULL`;
+
 // The caller owns the transaction. Verify all bytes before applying reviews.
 export async function applyVenueReviews(db, file) {
   const bytes = await readFile(file),
@@ -221,11 +238,7 @@ export async function replayVenueRun(db, id) {
     r.collection_id === "url-101" &&
     r.publisher === "calendar.du.edu" &&
     r.config.apiEndpoint;
-  const tec =
-    r.config.adapter === "tribe" &&
-    !!r.config.apiEndpoint &&
-    !r.config.apiFormat &&
-    !!r.publisher;
+  const tec = isTecReplayConfig(r.config, r.publisher);
   if (chicago || denver || tec) {
     const obs = (
       await db.query(
@@ -235,17 +248,7 @@ export async function replayVenueRun(db, id) {
   JOIN run_records r ON (r.run_id,r.listing_key,r.record_key)=(o.run_id,o.record_key,o.record_key)
   WHERE o.run_id=$1 AND r.projection='listing'
     AND (NOT $2::boolean OR p.kind='api')
-    AND (
-      NOT (o.payload ? 'placeClaims')
-      OR (
-        $2::boolean
-        AND NOT EXISTS (
-          SELECT 1
-          FROM jsonb_array_elements(coalesce(NULLIF(o.payload->'placeClaims','null'::jsonb),'[]'::jsonb)) c
-          WHERE c->>'namespace' IS NOT NULL
-        )
-      )
-    )`,
+    AND (NOT (o.payload ? 'placeClaims') OR ($2::boolean AND ${UNSCOPED_PLACE_CLAIMS_SQL}))`,
         [id, tec],
       )
     ).rows;
@@ -344,4 +347,53 @@ export async function replayVenueRun(db, id) {
     )
   ).rows;
   return { run: id, restored, counts };
+}
+
+export async function replayableLatestRuns(db) {
+  return (
+    await db.query(`WITH latest AS (
+  SELECT DISTINCT ON (r.collection_id) r.id FROM extraction_runs r WHERE EXISTS(SELECT FROM import_receipts i WHERE i.run_id=r.id)
+  ORDER BY r.collection_id,r.journal_updated_at DESC,r.created_at DESC,r.id DESC)
+  SELECT id FROM latest
+  WHERE EXISTS(SELECT FROM source_observations o WHERE o.run_id=latest.id)
+    AND (
+      NOT EXISTS(SELECT FROM venue_assignments a WHERE a.run_id=latest.id AND a.retired_at IS NULL)
+      OR EXISTS(
+        SELECT FROM extraction_runs r
+        JOIN collection_revisions c ON (c.collection_id,c.revision)=(r.collection_id,r.config_revision)
+        JOIN source_observations o ON o.run_id=r.id
+        JOIN run_pages p ON (p.run_id,p.page_id)=(o.run_id,o.page_id)
+        JOIN run_records rr ON (rr.run_id,rr.listing_key,rr.record_key)=(o.run_id,o.record_key,o.record_key)
+        WHERE r.id=latest.id
+          AND ${TEC_REPLAY_CONFIG_SQL}
+          AND p.kind='api' AND rr.projection='listing'
+          AND (NOT (o.payload ? 'placeClaims') OR ${UNSCOPED_PLACE_CLAIMS_SQL})
+          AND NOT EXISTS (
+            SELECT 1 FROM venue_replay_claims b
+            WHERE (b.run_id,b.listing_key,b.capture_hash)=(r.id,o.record_key,p.content_hash)
+          )
+      )
+    )
+  ORDER BY id`)
+  ).rows.map((r) => r.id);
+}
+
+// Replay each independent candidate in its own transaction so one missing or
+// ambiguous capture does not block later candidates in the same batch.
+export async function runLatestVenueReplay(db) {
+  const ids = await replayableLatestRuns(db);
+  const reports = [],
+    failures = [];
+  for (const id of ids) {
+    await db.query("BEGIN");
+    try {
+      const report = await replayVenueRun(db, id);
+      await db.query("COMMIT");
+      reports.push(report);
+    } catch (error) {
+      await db.query("ROLLBACK");
+      failures.push({ run: id, error: error.message });
+    }
+  }
+  return { reports, failures };
 }

@@ -19,6 +19,16 @@ const isOnlineOnly = (record) =>
   record.placeClaims.every(
     (c) => c.attendance === "online" || c.role === "virtual",
   );
+
+// Usable physical site evidence excludes locality/region/postal-only fallbacks.
+const hasPhysicalSite = (record) =>
+  Boolean(
+    record.location &&
+      (record.location.venue ||
+        record.location.streetAddress ||
+        record.location.address ||
+        record.location.formattedAddress),
+  );
 export function validateQualityPolicy(policy) {
   if (!policy) return;
   if (!policy.scope || typeof policy.scope !== "string")
@@ -63,7 +73,7 @@ export function assessQuality(
       endBoundary: records.filter(
         (r) => r.endLocal || (r.allDay === true && r.endDate),
       ).length,
-      physicalLocation: physicalNeeded.filter((r) => r.location).length,
+      physicalLocation: physicalNeeded.filter(hasPhysicalSite).length,
     },
     rates = Object.fromEntries(
       coverageFields.map((key) => [

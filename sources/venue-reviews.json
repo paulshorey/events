@@ -4943,10 +4943,10 @@
       "namespace": "tec:choosechicago.com",
       "nativeId": "1370806",
       "label": "Reid Murdoch Building – 333 N LaSalle",
-      "decision": "accepted",
+      "decision": "ambiguous",
       "affected": 42,
-      "basis": "City of Chicago building footprint 351497 confirms Reid Murdoch Building at 315–333 N. LaSalle Dr.",
-      "venueId": "chicago-reid-murdoch",
+      "basis": "City of Chicago building footprint 351497 covers 315–331 N LaSalle Dr (primary address 325 N LaSalle Dr), whereas Choose Chicago venue ID 1370806 lists '333 N LaSalle'; held as ambiguous pending independent confirmation that 333 N LaSalle belongs to footprint 351497.",
+      "venueId": null,
       "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
@@ -4956,10 +4956,7 @@
         "recordKey": "10338814",
         "pageId": 146,
         "captureHash": "fa39762d865cf880c4dd20d9e03dc26adb3ffd94b4d7fe5f86fbb01ccc02fc28"
-      },
-      "sourceStreets": [
-        "333 N LaSalle"
-      ]
+      }
     },
     {
       "collectionId": "url-039",

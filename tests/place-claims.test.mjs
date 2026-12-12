@@ -224,13 +224,35 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
       <div class="teaser"><span class="time-range">12:30pm-2:30pm</span><div class="title">Build Your Credit</div></div>
       <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">30 Dimock Street</span>
         <span itemprop="addressLocality">Roxbury</span><span itemprop="addressRegion">MA</span></div>
-        <div class="description"><p>Join us every 2nd Thursday for this recurring workshop! Offered virtually 3rd Wednesday.</p></div>
-        <a class="button" href="https://us02web.zoom.us/meeting/register/test">Event website</a></div>
+        <div class="description"><p>Join us every <strong>2nd</strong> Thursday of the month from <strong>12:30 p.m. - 2:30 p.m</strong>. for this recurring workshop!</p>
+        <p>Join us every <strong>3rd </strong>Wednesday of the month from <strong>7:00 p.m. - 8:00 p.m</strong>. for this workshop offered virtually!</p></div>
+        <a class="button" href="https://us02web.zoom.us/meeting/register/528lo8LoQcu7HfD8RsJMVg#/registration">Event website</a></div>
+    </article></div>
+    <div class="node-type-listing-page views-row"><article id="node-6" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">6:00pm-7:30pm</span><div class="title">Community Planning Forum</div></div>
+      <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
+        <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
+        <div class="description"><p>Attend in-person or virtually via Zoom.</p></div>
+        <a class="button" href="https://www.zoomgov.com/meeting/register/hybrid-test">Event website</a></div>
+    </article></div>
+    <div class="node-type-listing-page views-row"><article id="node-7" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">3:00pm-4:00pm</span><div class="title">Broken Street Selector</div></div>
+      <div class="event-details"><div itemprop="address">
+        <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span><span itemprop="postalCode">02108</span></div>
+        <a class="button" href="/node/7">Event details</a></div>
     </article></div>`;
   const parsed = parseDocument({ html, url: boston.url, config: boston });
-  assert.equal(parsed.records.length, 6);
-  const [meet, zoom, virtualForm, unknownForm, physical, dimockZoom] =
-    parsed.records;
+  assert.equal(parsed.records.length, 8);
+  const [
+    meet,
+    zoom,
+    virtualForm,
+    unknownForm,
+    physical,
+    dimockThursday,
+    sameSessionHybrid,
+    streetMissingOnly,
+  ] = parsed.records;
   assert.equal(meet.location, null);
   assert.deepEqual(meet.placeClaims, [
     {
@@ -249,11 +271,16 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
   assert.equal(unknownForm.placeClaims[0].attendance, "unknown");
   assert.equal(physical.location.streetAddress, "1 City Hall Square");
   assert.equal(physical.placeClaims[0].attendance, "physical");
-  // Address + video link preserves physical claim as hybrid alongside virtual claim;
-  // explicit online-only wording with a video link classifies as online-only.
-  assert.equal(dimockZoom.location.streetAddress, "30 Dimock Street");
+  // Archived 30 Dimock card places the virtual session on a different day
+  // (3rd Wednesday) than the 2nd Thursday occurrence, so do not mark it hybrid.
+  assert.equal(dimockThursday.location.streetAddress, "30 Dimock Street");
   assert.deepEqual(
-    dimockZoom.placeClaims.map((c) => [c.attendance, c.role]),
+    dimockThursday.placeClaims.map((c) => [c.attendance, c.role]),
+    [["physical", "site"]],
+  );
+  // A card offering both attendance modes for the same session emits hybrid.
+  assert.deepEqual(
+    sameSessionHybrid.placeClaims.map((c) => [c.attendance, c.role]),
     [
       ["hybrid", "site"],
       ["hybrid", "virtual"],
@@ -261,7 +288,7 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
   );
   assert.deepEqual(
     bostonPlaceClaims(
-      dimockZoom.location,
+      dimockThursday.location,
       "https://us02web.zoom.us/meeting/register/test",
       "This session is online-only.",
     ),
@@ -275,6 +302,19 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
       },
     ],
   );
+  // Locality/region/postal-only fallback still has truthy location (textLocation),
+  // but fails physicalLocation when street selector breaks.
+  assert.ok(streetMissingOnly.location);
+  assert.equal(streetMissingOnly.location.streetAddress, null);
+  const streetRegression = assessQuality(
+    Array.from({ length: 30 }, () => streetMissingOnly),
+    [{ observedCount: 30, rejected: 0 }],
+    boston.quality,
+  );
+  assert.equal(streetRegression.metrics.rates.textLocation, 1);
+  assert.equal(streetRegression.metrics.rates.physicalLocation, 0);
+  assert.equal(streetRegression.status, "failed");
+  assert.equal(streetRegression.failures[0].field, "physicalLocation");
 
   // Raw textLocation stays 295/329 (89.67%), while physicalLocation passes at 100%.
   const synthetic = [
@@ -339,7 +379,16 @@ test("Boston url-054 repair holds through probation, reopens on regression, and 
   };
 
   const validHtml = makeCards(25, 4, 1);
-  const regressedHtml = makeCards(20, 4, 6);
+  // Street-only regression: addressLocality/Region remain, streetAddress is lost.
+  const streetLostHtml = `<h2 class="listing-group-title">December 11, 2026</h2>${Array.from(
+    { length: 25 },
+    (_, i) =>
+      `<div class="node-type-listing-page views-row"><article id="node-s${i}" class="calendar-listing-wrapper">
+        <div class="teaser"><span class="time-range">1:00pm-2:00pm</span><div class="title">Street Lost ${i}</div></div>
+        <div class="event-details"><div itemprop="address">
+          <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
+          <a class="button" href="/node/s${i}">Event details</a></div></article></div>`,
+  ).join("")}`;
   const serve = (body) => () => ({
     fetch: async () => ({
       body,
@@ -396,25 +445,28 @@ test("Boston url-054 repair holds through probation, reopens on regression, and 
   assert.deepEqual(j.resolveRepairs("build-new"), []);
   assert.equal(j.due().find((s) => s.id === boston.id).action, "held");
 
-  // Same-code failure (DOM address regression) reopens the ticket.
+  // Same-code failure (street selector regression with locality intact) reopens the ticket.
   now += 1000;
   const regJob = j.enqueue(boston.id, opts("build-new"));
   const [regRes] = await work(j, {
     root,
     runId: regJob.runId,
     build: "build-new",
-    transportFactory: serve(regressedHtml),
+    transportFactory: serve(streetLostHtml),
   });
   assert.equal(regRes.status, "repair_needed");
   assert.equal(j.repairs()[0].status, "open");
   assert.deepEqual(j.resolveRepairs("build-new"), []);
 
-  // Fresh probation + two complete qualifying runs resolves the hold.
+  // Fresh probation requires TWO NEW qualifying runs (first retry alone cannot
+  // combine with the pre-failure pass).
   now += 1000;
   j.probation(repair.id, j.claimRepair(repair.id, "eng").token, "build-new");
+  const retryIds = [];
   for (let i = 0; i < 2; i++) {
     now += 1000;
     const job = j.enqueue(boston.id, opts("build-new"));
+    retryIds.push(job.runId);
     const [res] = await work(j, {
       root,
       runId: job.runId,
@@ -422,9 +474,19 @@ test("Boston url-054 repair holds through probation, reopens on regression, and 
       transportFactory: serve(validHtml),
     });
     assert.equal(res.status, "complete");
+    if (i === 0) {
+      assert.deepEqual(j.resolveRepairs("build-new"), []);
+      assert.equal(j.due().find((s) => s.id === boston.id).action, "held");
+    }
   }
   assert.deepEqual(j.resolveRepairs("build-new"), [repair.id]);
   assert.notEqual(j.due().find((s) => s.id === boston.id).action, "held");
+  const closedAction = j.db
+    .prepare(
+      "SELECT payload FROM actions WHERE kind='repair_closed' ORDER BY id DESC LIMIT 1",
+    )
+    .get();
+  assert.deepEqual(JSON.parse(closedAction.payload).validationRuns, retryIds);
 });
 
 test("TEC tribePlaceClaims preserves native venue ID, streetAddress, exact alias signature, normalized US country, and virtual/withheld/missing states", () => {
