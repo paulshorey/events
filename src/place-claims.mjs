@@ -184,10 +184,14 @@ const virtualMeetingHosts =
   /(?:^|\.)(?:meet\.google\.com|zoom\.us|zoomgov\.com|teams\.microsoft\.com|webex\.com)$/i;
 const bostonEventNoun =
   "(?:workshop|meeting|event|session|class|webinar|clinic|forum|hearing|briefing|orientation|program|office\\s+hours)";
-const bostonVirtualDescription =
-  /\b(?:virtual\s+(?:[a-z]+\s+){0,2}(?:workshop|meeting|event|session|class|webinar|office\s+hours|forum|hearing|briefing|orientation)|(?:held|offered|hosted|conducted)\s+(?:virtually|online))\b/i;
+const bostonNonAttendanceSuffix =
+  "(?!\\s+(?:registration|rsvp|sign[- ]?up|tickets?|ticketing|application|voting|portal|form)\\b)";
+const bostonVirtualEvent = new RegExp(
+  `\\bvirtual\\s+(?:[a-z]+\\s+){0,2}${bostonEventNoun}${bostonNonAttendanceSuffix}\\b`,
+  "i",
+);
 const bostonOnlineOnlyEvent = new RegExp(
-  `\\b(?:(?:this\\s+)?${bostonEventNoun}\\s+(?:is|will\\s+be)\\s+(?:(?:held|offered|hosted|conducted)\\s+)?(?:online[- ]only|virtual[- ]only|(?:virtually|online)\\s+only|exclusively\\s+(?:online|virtually))|(?:online[- ]only|virtual[- ]only)\\s+${bostonEventNoun}|(?:held|offered|hosted|conducted)\\s+(?:virtually|online)\\s+only)\\b`,
+  `\\b(?:(?:this\\s+)?${bostonEventNoun}\\s+(?:is|will\\s+be)\\s+(?:(?:held|offered|hosted|conducted)\\s+)?(?:online[- ]only|virtual[- ]only|(?:virtually|online)\\s+only|exclusively\\s+(?:online|virtually))|(?:online[- ]only|virtual[- ]only)\\s+${bostonEventNoun}${bostonNonAttendanceSuffix})\\b`,
   "i",
 );
 const bostonHybridDescription =
@@ -311,7 +315,7 @@ export function bostonPlaceClaims(
   }
   if (hasMultipleWeekdays(cardText) || bostonInPersonOrHybrid.test(cardText))
     return undefined;
-  if (bostonVirtualDescription.test(cardText)) {
+  if (bostonVirtualEvent.test(cardText)) {
     return [emptyClaim("online", "virtual", null)];
   }
   return undefined;

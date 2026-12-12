@@ -264,6 +264,22 @@ const bostonCardTemplates = {
         <div class="description"><p>Registration must be completed online only.</p></div>
         <a class="button" href="https://www.zoomgov.com/meeting/register/reg-only">Event website</a></div>
     </article></div>`,
+  onlineOnlyEventRegistration: (id = "node-18") =>
+    `<div class="node-type-listing-page views-row"><article id="${id}" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">2:00pm-3:00pm</span><div class="title">Civic Workshop</div></div>
+      <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
+        <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
+        <div class="description"><p>Online-only event registration opens Monday.</p></div>
+        <a class="button" href="https://www.zoomgov.com/meeting/register/reg-prefix">Event website</a></div>
+    </article></div>`,
+  registrationOfferedOnlineOnly: (id = "node-19") =>
+    `<div class="node-type-listing-page views-row"><article id="${id}" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">2:00pm-3:00pm</span><div class="title">Neighborhood Briefing</div></div>
+      <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
+        <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
+        <div class="description"><p>Registration is offered online only.</p></div>
+        <a class="button" href="https://www.zoomgov.com/meeting/register/reg-offered">Event website</a></div>
+    </article></div>`,
   bplWestEndVirtual: (id = "node-17") =>
     `<div class="node-type-listing-page views-row"><article id="${id}" class="calendar-listing-wrapper">
       <div class="teaser"><span class="time-range">3:00pm-4:00pm</span><div class="title">West End Virtual Visit</div></div>
@@ -322,9 +338,11 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
     ${bostonCardTemplates.onlineOnlyMultiDay("node-14")}
     ${stripBostonAddress(bostonCardTemplates.neutralZoom("node-15"))}
     ${stripBostonAddress(bostonCardTemplates.registrationOnlineOnly("node-16"))}
-    ${bostonCardTemplates.bplWestEndVirtual("node-17")}`;
+    ${bostonCardTemplates.bplWestEndVirtual("node-17")}
+    ${stripBostonAddress(bostonCardTemplates.onlineOnlyEventRegistration("node-18"))}
+    ${stripBostonAddress(bostonCardTemplates.registrationOfferedOnlineOnly("node-19"))}`;
   const parsed = parseDocument({ html, url: boston.url, config: boston });
-  assert.equal(parsed.records.length, 18);
+  assert.equal(parsed.records.length, 20);
   const [
     meetNoText,
     zoomNoText,
@@ -344,6 +362,8 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
     neutralZoomAddressLost,
     registrationOnlineOnlyCard,
     bplWestEndVirtualCard,
+    onlineOnlyEventRegCard,
+    regOfferedOnlineOnlyCard,
   ] = parsed.records;
   // A video-meeting URL alone (with no positive online-only event wording)
   // remains unknown so a lost address on a neutral card cannot masquerade as online.
@@ -390,6 +410,8 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
     hybridTitleLost,
     neutralZoomAddressLost,
     registrationOnlineOnlyCard,
+    onlineOnlyEventRegCard,
+    regOfferedOnlineOnlyCard,
   ]) {
     assert.equal(lost.location, null);
     assert.equal(lost.placeClaims[0].attendance, "unknown");
@@ -723,18 +745,23 @@ test("Boston url-054 repair holds through probation, reopens on regression, and 
         stripBostonAddress(bostonCardTemplates.neutralZoom(`node-nz${i}`)),
       ),
     ].join("")}`,
-    // Cards saying "Registration must be completed online only" whose address
-    // disappears must stay in the physicalLocation denominator and fail.
-    `<h2 class="listing-group-title">December 11, 2026</h2>${[
-      ...Array.from({ length: 25 }, (_, i) =>
-        bostonCardTemplates.physical(`node-p${i}`, `City Hall ${i}`),
-      ),
-      ...Array.from({ length: 5 }, (_, i) =>
-        stripBostonAddress(
-          bostonCardTemplates.registrationOnlineOnly(`node-reg${i}`),
-        ),
-      ),
-    ].join("")}`,
+    // Registration wording variants whose address disappears must stay in the
+    // physicalLocation denominator and fail (reopening probation).
+    ...[
+      bostonCardTemplates.registrationOnlineOnly,
+      bostonCardTemplates.onlineOnlyEventRegistration,
+      bostonCardTemplates.registrationOfferedOnlineOnly,
+    ].map(
+      (tpl, variant) =>
+        `<h2 class="listing-group-title">December 11, 2026</h2>${[
+          ...Array.from({ length: 25 }, (_, i) =>
+            bostonCardTemplates.physical(`node-p${i}`, `City Hall ${i}`),
+          ),
+          ...Array.from({ length: 5 }, (_, i) =>
+            stripBostonAddress(tpl(`node-reg${variant}-${i}`)),
+          ),
+        ].join("")}`,
+    ),
   ];
   for (const [idx, badHtml] of addressLossFixtures.entries()) {
     if (idx > 0) {
