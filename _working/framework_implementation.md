@@ -92,7 +92,7 @@ These samples are candidates. For example, a city calendar can include an applic
 1. **Register:** load the source/collection configuration. Retain operational enablement and historical results.
 2. **Select:** manually enqueue a scope, or select due enabled collections. Skip unresolved repair/access/validation states. Coalesce missed intervals and existing active work.
 3. **Claim:** obtain an exclusive collection run and publisher lease with a new fencing token.
-4. **Acquire one task:** reserve host pacing, verify robots policy, render HTML or call the configured API, and save the response before parsing it.
+4. **Acquire one task:** reserve host pacing, use the run’s recorded robots setting, render HTML or call the configured API, and save the response before parsing it.
 5. **Parse and checkpoint:** validate dates and identity; atomically save observations, discovered next tasks and the page outcome. Page success survives a process interruption.
 6. **Continue:** follow verified pagination or the bounded discovery frontier until exhaustion, an error, cancellation or budget boundary.
 7. **Evaluate:** mark complete only for a validated enumeration contract with terminal evidence, no pending/failed pages, no quality issues and matching declared totals. A probe always remains partial.
@@ -120,7 +120,7 @@ SQLite WAL is a single-host design. Hosted/distributed workers need a shared tra
 Use the per-URL report and repair packets as the work backlog, not a new spreadsheet detached from the code. Every URL retains its original identity even when it shares an adapter or is an overlapping discovery view.
 
 - **42 contract/no-result entries:** inspect saved HTML and the bounded browser network probe. Distinguish homepages/editorial guides from actual calendars. For dynamic listings, inspect the public feed/API and establish the real filter/pagination contract before changing selectors.
-- **25 access-blocked entries:** investigate publisher feeds, documented API access or appropriate permission. Do not put challenge solving or proxy rotation into a parser repair. An access change may later warrant a fresh diagnostic run.
+- **25 access-blocked entries:** keep the attempted interface and response in the access report. Look for a publisher feed, an app API available to the project, or a separately supplied dataset and record its provenance. A change in source access can warrant a fresh diagnostic run.
 - **Javits retry:** honor the recorded 429 cooldown; inspect robots/feed availability if it persists. A robots-request failure does not prove a selector defect.
 - **26 partial entries:** prioritize existing positive samples. Add complete paging, year/recurrence/detail semantics and empty-state evidence. Meet Me at the Fair demonstrates a large persisted frontier, but its broad discovered links still need scope refinement. San Diego/SF can likely progress quickly after verifying listing controls. That is an engineering hypothesis, not a validated completeness claim.
 - **Shared platform groups:** extend and validate Simpleview, TEC, Drupal, OpenCities, Trumba, Next.js and ConventionCalendar contracts per tenant. A common platform hint is insufficient to enable all tenants.

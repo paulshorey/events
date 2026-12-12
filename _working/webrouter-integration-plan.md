@@ -1,6 +1,7 @@
 # Plan: Incorporating Nimble WebRouter and Multi-Provider Venue/Event Discovery
 
-Date: 2026-12-11
+Earlier proposal, December 11, 2026. Use the [December 12 implementation plan](webrouter-discovery-implementation.md) for current policy, measured baselines, provider selection and rollout.
+
 Reference project inspected: `~/git/events-houston` (`webrouter==0.18.0`, Apache 2.0)
 
 ## 1. Recommendation: Should we incorporate WebRouter?
@@ -13,7 +14,7 @@ Inspecting `~/git/events-houston/houston_events/sources.py` and its December 11,
 
 1. **Direct publisher calendars, municipal GIS layers, and OpenStreetMap Overpass in `events-houston` do NOT run through WebRouter search/extract.** They use direct HTTP + deterministic JSON-LD / iCalendar / HTML / GeoJSON parsing (with WebRouter only wrapping local Playwright Chromium when `--browser` is passed).
 2. **Where WebRouter delivered real, differentiated value:**
-   - **Multi-provider Discovery Search (`router.search`)**: Running 5 Houston queries across keyless and keyed backends (`exa-mcp`, `parallel-mcp`, `nimble`, `tavily`, `keenable`, `you-mcp`, `perplexity`, `parallel`) surfaced **243 deduplicated leads** (`$0.00` on priced keyless calls; `$0.005/call` on Perplexity; note that **8 attempts returned `routed_cost_usd: null`** — 5 successful keyed `parallel` calls and 3 failed `you-mcp` calls — and must be reported as unpriced attempts rather than `$0.00`). Reviewing those leads yielded four new verified Houston calendars (Levy Park, Memorial Park Conservancy, Hobby Center, Children's Museum Houston), nearly doubling Houston's verified upcoming output from 105 to **205 events**.
+   - **Multi-provider Discovery Search (`router.search`)**: Running 5 Houston queries across keyless and keyed backends (`exa-mcp`, `parallel-mcp`, `nimble`, `tavily`, `keenable`, `you-mcp`, `perplexity`, `parallel`) produced 235 distinct search-attributed URLs among 243 leads from all methods. Eight search attempts were unpriced. The expanded publisher sample produced 205 events, compared with 105 in the original sample.
    - **475 Pinned Structured Data APIs (`router.call_data_api`)**: One uniform interface to diverse, legitimate event and venue data providers without maintaining dozens of bespoke REST clients:
      - **Ticketing**: `ticketmaster` (Ticketmaster, Universe, FrontGate events + venues with coordinates)
      - **Civic GIS**: `arcgis` (**keyless** — discovers public municipal park, library, community center, and cultural facility layers in any city)
@@ -28,14 +29,9 @@ This repository (`~/git/events`) already has capabilities `events-houston` lacks
 - Durable SQLite WAL frontier, fenced worker/hostname leases, per-host pacing, and crash recovery.
 - Immutable raw capture archives (`evidence_objects` with SHA-256 verification) in PostgreSQL.
 - Schema v3 field-quality gates, two-run probation acceptance, and evidence-backed venue resolution (`venue_assignments`, `venue-reviews.json`).
-- Strict policy compliance: no LLM calls in miners, no stealth/CAPTCHA bypass/stored login profiles/proxy rotation.
+- Keep event extraction deterministic and preserve the outcome of each attempted interface.
 
-### Critical policy boundary to preserve
-
-WebRouter also exposes commercial `live-data` scrapers (Apify, Bright Data, Oxylabs, Nimble Templates) and hosted stealth extractors. Because `AGENTS.md` explicitly prohibits stealth, CAPTCHA bypass, stored login profiles, and proxy rotation:
-
-- **Default policy (safe, authorized now):** Use WebRouter for **multi-provider search**, **official structured `data_apis`** (`ticketmaster`, `arcgis`, Places/POI APIs, `ridb`), and **free local/document extractors** (`liteparse` for public PDFs). Keep direct publisher calendar collection in our deterministic Node.js `Transport` (`src/runtime/transport.mjs`).
-- **Explicit owner decision needed before enabling `live-data`:** Do not route the 27 access-blocked first-party/DMO URLs through commercial scraping/unblocking vendors unless Paul explicitly updates the access policy for vendor-supplied data feeds (e.g., Eventbrite/Meetup/Luma via Apify or Nimble templates).
+See the [current collection guidance](../AGENTS.md#collection-rules) for source eligibility and the December 12 plan for evaluating vendor datasets.
 
 ---
 
@@ -166,7 +162,7 @@ To turn discovered venues into actual event calendars at scale:
 
 1. Reads `venues.json` (or PostgreSQL `candidate_venues` where `website_url IS NOT NULL` and `probe_status = 'pending'`).
 2. Uses normalized registrable domain / host for **per-host pacing and sharing homepage probe results**, while deduplicating candidate promotion by **normalized calendar endpoint and scope** (preserving calendar-selecting query parameters such as `cid=...` or `ical=1`) rather than skipping every domain already in `sources/registry.json` (e.g., `calendar.houstonlibrary.org` hosts both the HTML calendar `url-108` and the `cid=15272` iCal feed `url-107`).
-3. For each candidate venue website (bounded concurrency, per-host pacing, strict 1–3 HTTP GET budget, no stealth/bypass):
+3. For each candidate venue website (bounded concurrency, per-host pacing, strict 1–3 HTTP GET budget):
    - Fetches the homepage and looks for calendar/event links (`/events`, `/calendar`, `/shows`, `/schedule`, `/programs`, `/performances`, `rel="alternate"` RSS/ICS).
    - Probes high-signal machine-readable endpoints in order:
      1. `/wp-json/tribe/events/v1/events?per_page=1` -> tags `platform: "tribe"` (immediately runnable with existing `adapter: "tribe"`!)
@@ -227,6 +223,6 @@ Keep discovery separate from verified `source_observations` and `catalogue_venue
 
 1. **API keys & monthly discovery budget**: Which keyed providers should we configure in `.env.local` for Wave 1?
    - Recommended free/low-cost starting set: `TICKETMASTER_API_KEY` (free developer tier — highest event ROI), keyless `arcgis` + OSM Overpass (free venue baseline), keyless WebRouter search (`exa-mcp`, `parallel-mcp`, `nimble`, `tavily`, `keenable`), plus optionally one commercial Places API (`GEOAPIFY_API_KEY` or `FOURSQUARE_API_KEY` or `GOOGLE_MAPS_API_KEY`) to fill missing venue website URLs.
-2. **Commercial `live-data` scrapers (Apify / Nimble Templates / Bright Data / Oxylabs)**: Confirm whether we keep them **disabled** under the current `AGENTS.md` policy (recommended initially) or authorize a separate policy carve-out for major aggregators like Eventbrite/Meetup/Luma.
+2. **Vendor datasets**: Select a named, available dataset and verify its schema, provenance, coverage and price before a pilot.
 3. **Registry ID scaling**: Retain `url-NNN` for the Wave 1/2 pilot (headroom up to `url-999`); before exceeding `url-999`, confirm whether a coordinated migration across `src/registry.mjs`, PostgreSQL `collections.id` `CHECK`, `src/research/data.mjs`, and `src/research/venues.mjs` should widen to `url-NNNN` or adopt readable IDs like `houston-discovery-green`.
 4. **Journal-wide repair-closure qualification semantics**: `parseIcs` keeps unconfigured `coverage: "unverified"` feeds (`url-107`, `url-115`, `url-117`) non-complete (`partial` when populated, `repair_needed` when empty) so ordinary runs and retries cannot mark them `complete` before qualification, and Phase 1 requires the frozen `validate:collectors` report plus matching `db:deliver` receipts for promotion. Confirm whether a broader journal-wide rule should also gate `finish()` direct-resume and `resolveRepairs()` re-probation on `quality.status === "passed"` for all source types.

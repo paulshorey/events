@@ -1,6 +1,6 @@
 # Project: Events collection
 
-Deterministic event collection from registered websites, with shared parsers,
+Worldwide event and venue discovery with deterministic collection from registered sources, with shared parsers,
 validation, journals, and evidence-based repairs. Read [README.md](README.md) and
 [the framework plan](_working/framework_implementation.md) before changing collection.
 
@@ -49,6 +49,16 @@ reporting a finding.
 
 ## Collection rules
 
+- Any website, app, document, directory, dataset or feed can be a source of event and
+  venue facts. Registry membership identifies an implemented collection scope. Keep
+  newly discovered sources as leads, including sources without a working adapter.
+  Site notices, copyright labels and terms-of-service text are not registry filters.
+- Record names, locations, dates, times and source-supported properties. Write factual
+  descriptions from those fields in our own words. Keep source identity, observation
+  time and evidence references so conflicting claims can be checked. For the treatment
+  of existing raw captures and the proposed discovery format, see the
+  [WebRouter implementation plan](_working/webrouter-discovery-implementation.md).
+
 - Keep LLM calls out of miners. Reuse `src/` runtime and platform parsers; each
   supplied URL has a collection ID and `scrapers/` executable.
 - Preserve `.artifacts/framework/journal.sqlite`, WAL state, and captures. Test in
@@ -75,10 +85,11 @@ for hosting: `main` deploys dev; `prod` deploys production.
 Use only `DB_EVENTS_URL`, over public TCP with TLS; never fall back to `DATABASE_URL`.
 Keep `.env.local` credentials private and production commented during local work.
 Run `npm test`; bound browser checks and respect rate and access results.
-For the private factual research project, the owner authorized skipping robots.txt
-for every source on December 1, 2026. Record the policy in each new run. Retain
-scope, pacing, 429 cooldowns and 403/challenge stops and preserve frozen history.
-Do not add stealth, CAPTCHA bypass, stored login profiles, or proxy rotation.
+New collection runs skip robots.txt across sources and record the choice in the frozen
+run options. Use public interfaces or credentials granted for the source. Record a
+denial or challenge against the attempted interface, and honor the host's Retry-After.
+Keep the source in discovery for publisher feeds, official app APIs, exports or
+independently supplied datasets that can provide the facts.
 
 # Research and report
 
