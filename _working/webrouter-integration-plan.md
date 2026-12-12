@@ -154,7 +154,7 @@ Add a small, tested Python package (`pyproject.toml` + `uv.lock` pinning `webrou
 - `discovery/__main__.py`:
   - CLI: `uv run --locked python -m discovery --city chicago --budget-usd 0.50 --out .artifacts/discovery/<run>/`
   - Produces `venues.json`, `leads.json`, `coverage.json` (with exact provider counts, priced spend, `unpriced_calls` count, failures, and unique contributions per provider).
-  - **Single-owner boundary**: The Python sidecar produces reviewable discovery artifacts (`venues.json`, `leads.json`, `coverage.json`) only; event acquisition, raw SHA-256 capture journaling, and qualification (including Ticketmaster Discovery API collections) stay in the existing Node.js collector (`src/worker.mjs` + `src/adapters/`).
+  - **Single-owner boundary**: The Python sidecar sends complete SDK results and errors to Node for private evidence archival alongside the discovery indexes (`venues.json`, `leads.json`, `coverage.json`). Node keeps event acquisition, capture journaling, and collector qualification in the existing pipeline, including Ticketmaster Discovery API collections.
 
 ### 4.3 Deterministic Venue Website Prober (`scripts/probe-venue-websites.mjs`)
 
