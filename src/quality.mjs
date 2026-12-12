@@ -16,9 +16,7 @@ export const coverageFields = [
 const isOnlineOnly = (record) =>
   Array.isArray(record.placeClaims) &&
   record.placeClaims.length > 0 &&
-  record.placeClaims.every(
-    (c) => c.attendance === "online" || c.role === "virtual",
-  );
+  record.placeClaims.every((c) => c.attendance === "online");
 
 const hasSiteFields = (loc) =>
   Boolean(

@@ -126,4 +126,21 @@ test("pilot status surfaces alerts for held sources, stale ticks, worker errors,
     ),
   );
   assert.ok(!noTick.alerts.some((a) => a.kind === "tick_stale"));
+
+  // A finished tick with workerExit: null (signaled termination) raises worker_failed.
+  const freshIso = new Date(nowMs - 60_000).toISOString();
+  await writeFile(
+    join(directory, "latest.json"),
+    JSON.stringify({
+      started: freshIso,
+      finished: freshIso,
+      workerExit: null,
+      enqueued: 0,
+    }),
+  );
+  const signaled = await pilotStatus(root, mockDb, () => nowMs);
+  const sigAlert = signaled.alerts.find((a) => a.kind === "worker_failed");
+  assert.ok(sigAlert, `expected worker_failed in ${JSON.stringify(signaled.alerts)}`);
+  assert.equal(sigAlert.code, "signaled");
+  assert.ok(!signaled.alerts.some((a) => a.kind === "tick_stale"));
 });

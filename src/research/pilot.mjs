@@ -120,16 +120,23 @@ export async function pilotStatus(root, db, now = Date.now) {
   if (
     pilot.tick &&
     ((pilot.tick.workerExit != null && pilot.tick.workerExit !== 0) ||
+      (pilot.tick.workerExit === null && pilot.tick.finished) ||
       pilot.tick.error)
   ) {
     pilot.alerts.push({
       kind: "worker_failed",
       severity: "error",
-      code: pilot.tick.error ?? `exit_${pilot.tick.workerExit}`,
+      code:
+        pilot.tick.error ??
+        (pilot.tick.workerExit === null
+          ? "signaled"
+          : `exit_${pilot.tick.workerExit}`),
       since: pilot.tick.finished ?? pilot.tick.started ?? null,
       message: pilot.tick.error
         ? `Pilot worker failed (${pilot.tick.error})`
-        : `Pilot worker exited with code ${pilot.tick.workerExit}`,
+        : pilot.tick.workerExit === null
+          ? "Pilot worker terminated by signal"
+          : `Pilot worker exited with code ${pilot.tick.workerExit}`,
     });
   }
   if (pilot.lastDeliveryFailure) {

@@ -246,7 +246,7 @@ const bostonCardTemplates = {
     `<div class="node-type-listing-page views-row"><article id="${id}" class="calendar-listing-wrapper">
       <div class="teaser"><span class="time-range">10:00am-11:00am</span><div class="title">Remote Clinic</div></div>
       <div class="event-details"><ul class="sb"><li class="sb-i"></li></ul>
-        <div class="description"><p>Online-only on Mondays and Wednesdays.</p></div>
+        <div class="description"><p>Online-only clinic on Mondays and Wednesdays.</p></div>
         <a class="button" href="https://www.zoomgov.com/meeting/register/online-only">Event website</a></div>
     </article></div>`,
   neutralZoom: (id = "node-15") =>
@@ -259,8 +259,9 @@ const bostonCardTemplates = {
   registrationOnlineOnly: (id = "node-16") =>
     `<div class="node-type-listing-page views-row"><article id="${id}" class="calendar-listing-wrapper">
       <div class="teaser"><span class="time-range">2:00pm-3:00pm</span><div class="title">Community Clinic</div></div>
-      <div class="event-details"><ul class="sb"><li class="sb-i"></li></ul>
-        <div class="description"><p>Registration is online-only.</p></div>
+      <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
+        <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
+        <div class="description"><p>Registration must be completed online only.</p></div>
         <a class="button" href="https://www.zoomgov.com/meeting/register/reg-only">Event website</a></div>
     </article></div>`,
   bplWestEndVirtual: (id = "node-17") =>
@@ -320,7 +321,7 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
     ${bostonCardTemplates.hybridWithheld("node-13")}
     ${bostonCardTemplates.onlineOnlyMultiDay("node-14")}
     ${stripBostonAddress(bostonCardTemplates.neutralZoom("node-15"))}
-    ${bostonCardTemplates.registrationOnlineOnly("node-16")}
+    ${stripBostonAddress(bostonCardTemplates.registrationOnlineOnly("node-16"))}
     ${bostonCardTemplates.bplWestEndVirtual("node-17")}`;
   const parsed = parseDocument({ html, url: boston.url, config: boston });
   assert.equal(parsed.records.length, 18);
@@ -468,6 +469,32 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
   // when there is no conflicting in-person or hybrid wording.
   assert.equal(onlineOnlyMultiDayCard.location, null);
   assert.equal(onlineOnlyMultiDayCard.placeClaims[0].attendance, "online");
+
+  // Sole { attendance: "hybrid", role: "virtual" } claim (LiveWhale hybrid
+  // without a site) stays in the physicalLocation denominator as missing site.
+  const hybridVirtualOnly = {
+    ...physical,
+    location: null,
+    placeClaims: [
+      {
+        namespace: "livewhale:events.uchicago.edu",
+        nativeId: null,
+        label: null,
+        attendance: "hybrid",
+        role: "virtual",
+      },
+    ],
+  };
+  const hybridMissingSiteCheck = assessQuality(
+    [
+      ...Array.from({ length: 25 }, () => physical),
+      ...Array.from({ length: 5 }, () => hybridVirtualOnly),
+    ],
+    [{ observedCount: 30, rejected: 0 }],
+    boston.quality,
+  );
+  assert.equal(hybridMissingSiteCheck.status, "failed");
+  assert.equal(hybridMissingSiteCheck.failures[0].field, "physicalLocation");
 
   // Sources that did NOT opt into minCoverage.physicalLocation (e.g. UChicago)
   // are unaffected by physicalLocation baseline drops when legacy rates hold.
@@ -694,6 +721,18 @@ test("Boston url-054 repair holds through probation, reopens on regression, and 
       ),
       ...Array.from({ length: 5 }, (_, i) =>
         stripBostonAddress(bostonCardTemplates.neutralZoom(`node-nz${i}`)),
+      ),
+    ].join("")}`,
+    // Cards saying "Registration must be completed online only" whose address
+    // disappears must stay in the physicalLocation denominator and fail.
+    `<h2 class="listing-group-title">December 11, 2026</h2>${[
+      ...Array.from({ length: 25 }, (_, i) =>
+        bostonCardTemplates.physical(`node-p${i}`, `City Hall ${i}`),
+      ),
+      ...Array.from({ length: 5 }, (_, i) =>
+        stripBostonAddress(
+          bostonCardTemplates.registrationOnlineOnly(`node-reg${i}`),
+        ),
       ),
     ].join("")}`,
   ];
