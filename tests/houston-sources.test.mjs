@@ -119,7 +119,7 @@ test("Houston city discovery config preserves venue layers, search queries, venu
   assert.equal(whiteOakSeed.listingFormat, "ticketweb");
 });
 
-test("imported Houston path-matched detail discovery resolves relative, protocol-relative, and absolute links and preserves canonical detail identity", async () => {
+test("imported Houston path-matched detail discovery strips fragments, deduplicates resolved links, and keeps exact detail URL identity", async () => {
   const configs = await registry();
   const byId = new Map(configs.map((c) => [c.id, c]));
 
@@ -129,9 +129,9 @@ test("imported Houston path-matched detail discovery resolves relative, protocol
     config: matchConfig,
     html: `<html><body><main>
       <a href="/events/2026/root-relative-concert">Root-Relative Concert</a>
-      <a href="../events/2026/dotdot-concert">Dot-Dot Relative Concert</a>
-      <a href="//matchouston.org/events/2026/protocol-relative-concert">Protocol-Relative Concert</a>
-      <a href="https://matchouston.org/events/2026/end-year-concert">Absolute Concert</a>
+      <a href="../events/2026/end-year-concert">Dot-Dot Relative Concert</a>
+      <a href="//matchouston.org/events/2026/end-year-concert#tickets">Protocol-Relative With Fragment</a>
+      <a href="https://matchouston.org/events/2026/end-year-concert">Absolute Duplicate Concert</a>
       <a href="https://other.example/events/2026/off-host-concert">Off-Host Concert</a>
     </main></body></html>`,
   });
@@ -139,8 +139,6 @@ test("imported Houston path-matched detail discovery resolves relative, protocol
     matchParsed.nextRequests.map((r) => r.url),
     [
       "https://matchouston.org/events/2026/root-relative-concert",
-      "https://matchouston.org/events/2026/dotdot-concert",
-      "https://matchouston.org/events/2026/protocol-relative-concert",
       "https://matchouston.org/events/2026/end-year-concert",
     ],
   );
@@ -150,8 +148,10 @@ test("imported Houston path-matched detail discovery resolves relative, protocol
     url: cmhConfig.url,
     config: cmhConfig,
     html: `<html><body><main>
+      <a href="/events#top">Self Link With Fragment</a>
       <a href="https://www.cmhouston.org/events/science-saturday">Canonical Event</a>
-      <a href="/events/science-saturday?ref=calendar">Query-Bearing Event</a>
+      <a href="/events/science-saturday#tickets">Canonical Event Fragment Duplicate</a>
+      <a href="/events/science-saturday?performance=matinee#tickets">Query-Bearing Performance With Fragment</a>
       <a href="/events/toddler-takeover?ref=calendar">Excluded Query Without Slash</a>
       <a href="/events/toddler-takeover/?ref=calendar">Excluded Query With Slash</a>
       <a href="https://www.cmhouston.org/events/spring-golf-classic?utm=1">Excluded Absolute</a>
@@ -161,7 +161,7 @@ test("imported Houston path-matched detail discovery resolves relative, protocol
   const queuedUrls = cmhParsed.nextRequests.map((r) => r.url);
   assert.deepEqual(queuedUrls, [
     "https://www.cmhouston.org/events/science-saturday",
-    "https://www.cmhouston.org/events/science-saturday?ref=calendar",
+    "https://www.cmhouston.org/events/science-saturday?performance=matinee",
   ]);
 
   const detailHtml = `<html><head><script type="application/ld+json">${JSON.stringify([
@@ -186,9 +186,14 @@ test("imported Houston path-matched detail discovery resolves relative, protocol
     {
       "@context": "https://schema.org",
       "@type": "Event",
-      name: "Related Event Should Not Match",
-      url: "https://www.cmhouston.org/events/unrelated-show",
-      startDate: "2026-12-20T10:00:00-06:00",
+      name: "Science Saturday (Matinee)",
+      url: "https://www.cmhouston.org/events/science-saturday?performance=matinee",
+      startDate: "2026-12-19T13:00:00-06:00",
+      endDate: "2026-12-19T15:00:00-06:00",
+      location: {
+        "@type": "Place",
+        name: "Children's Museum Houston",
+      },
     },
   ])}</script></head><body><main><h1>Science Saturday</h1></main></body></html>`;
 
@@ -202,21 +207,22 @@ test("imported Houston path-matched detail discovery resolves relative, protocol
     url: queuedUrls[1],
     config: cmhConfig,
   });
-  assert.equal(fromCanonical.records.length, 1);
-  assert.equal(fromQuery.records.length, 1);
-  assert.equal(
-    fromQuery.records[0].url,
-    "https://www.cmhouston.org/events/science-saturday",
+  assert.deepEqual(
+    fromCanonical.records.map((r) => ({ title: r.title, url: r.url })),
+    [
+      {
+        title: "Science Saturday",
+        url: "https://www.cmhouston.org/events/science-saturday",
+      },
+    ],
   );
-  assert.equal(
-    fromQuery.records[0].sourceRecordId,
-    fromCanonical.records[0].sourceRecordId,
+  assert.deepEqual(
+    fromQuery.records.map((r) => ({ title: r.title, url: r.url })),
+    [
+      {
+        title: "Science Saturday (Matinee)",
+        url: "https://www.cmhouston.org/events/science-saturday?performance=matinee",
+      },
+    ],
   );
-  const surviving = new Map(
-    [...fromCanonical.records, ...fromQuery.records].map((r) => [
-      r.sourceRecordId,
-      r,
-    ]),
-  );
-  assert.equal(surviving.size, 1);
 });

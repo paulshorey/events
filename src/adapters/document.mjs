@@ -473,16 +473,7 @@ export function parseDocument({
               ? c
               : c
                   .find("a[href]")
-                  .filter((_, a) => {
-                    const href = $(a).attr("href");
-                    if (!href) return false;
-                    if (config.detailPatternTarget !== "pathname")
-                      return pattern.test(href);
-                    const u = safeUrl(href, url);
-                    return Boolean(
-                      u && inScope(u, config) && pattern.test(new URL(u).pathname),
-                    );
-                  })
+                  .filter((_, a) => pattern.test($(a).attr("href")))
                   .first();
         const href = a.attr("href");
         if (!href) {
@@ -662,17 +653,31 @@ export function parseDocument({
       { code: "contract_changed" },
     );
   const pattern = new RegExp(config.detailPattern),
-    discovered = [];
+    discovered = [],
+    seenDiscovered = new Set(),
+    listingNoHash = url.replace(/#.*$/, "");
   $(
     "main a[href],article a[href],.view-content a[href],.event-card a[href],a[href]",
   ).each((_, e) => {
     const href = $(e).attr("href");
     if (!href || href.startsWith("#")) return;
-    const u = safeUrl(href, url);
-    if (!u || !inScope(u, config) || u === url) return;
-    const target =
-      config.detailPatternTarget === "pathname" ? new URL(u).pathname : href;
-    if (!pattern.test(target)) return;
+    let u = safeUrl(href, url);
+    if (!u) return;
+    if (config.detailPatternTarget === "pathname") {
+      const parsed = new URL(u);
+      parsed.hash = "";
+      u = parsed.href;
+      if (
+        !inScope(u, config) ||
+        u === listingNoHash ||
+        !pattern.test(parsed.pathname)
+      )
+        return;
+      if (seenDiscovered.has(u)) return;
+      seenDiscovered.add(u);
+    } else if (!pattern.test(href) || !inScope(u, config) || u === url) {
+      return;
+    }
     if (/\/wp-admin\/|\/user\/|\/login|\/cart|\.pdf(?:\?|$)/i.test(u)) return;
     discovered.push({
       url: u,

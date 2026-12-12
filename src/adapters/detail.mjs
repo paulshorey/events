@@ -68,10 +68,6 @@ const canonical = (value) => {
   u.hash = "";
   return u.href.replace(/\/$/, "");
 };
-const canonicalPath = (value) => {
-  const u = new URL(value);
-  return `${u.origin}${u.pathname.replace(/\/$/, "")}`;
-};
 const labelled = ($, name) =>
   text(
     $("p")
@@ -159,21 +155,7 @@ export function parseDetail({ html, url, config }) {
       own &&
       ld.events.length === 1 &&
       text(event.name).toLowerCase() === title.toLowerCase();
-    // Path-matched imports can reach a detail page via a query-bearing listing
-    // link (e.g. ?ref=calendar) while its JSON-LD declares the clean canonical
-    // same-origin, same-path permalink. Keep that canonical `own` URL so the
-    // query-bearing link and canonical link resolve to one occurrence identity.
-    const querylessPathMatch =
-      config.detailPatternTarget === "pathname" &&
-      own &&
-      !new URL(own).search &&
-      canonicalPath(own) === canonicalPath(url);
-    if (
-      !fallback &&
-      !titled &&
-      !querylessPathMatch &&
-      (!own || canonical(own) !== canonical(url))
-    )
+    if (!fallback && !titled && (!own || canonical(own) !== canonical(url)))
       continue;
     const prepared =
       config.localizeUtcInstants && config.timeZone
