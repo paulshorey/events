@@ -14,6 +14,7 @@ import {
 } from "../src/storage/venue-reviews.mjs";
 import { tribePlaceClaims } from "../src/place-claims.mjs";
 import { eventRecord } from "../src/records.mjs";
+import { matchDetailBindings } from "../src/event-fields.mjs";
 import { disposableDatabase } from "./helpers/postgres.mjs";
 
 const reviewUrl = new URL("../sources/venue-reviews.json", import.meta.url);
@@ -457,7 +458,7 @@ test("frozen TEC replay recovers base-format listing claims, preserves detail pr
     url: "https://www.paulreverehouse.org/venue/the-paul-revere-house/",
   };
   const tecBody = JSON.stringify({
-    total: 2,
+    total: 3,
     total_pages: 1,
     events: [
       {
@@ -470,28 +471,42 @@ test("frozen TEC replay recovers base-format listing claims, preserves detail pr
       },
       {
         id: 18092,
-        title: "Detail-Enriched Talk",
+        title: "Detail-Replaced Talk",
         url: "https://www.paulreverehouse.org/event/detail-talk/",
         start_date: "2026-12-06 11:00:00",
         end_date: "2026-12-06 15:00:00",
+        venue: tecVenue,
+      },
+      {
+        id: 18093,
+        title: "Detail-Inherited Talk",
+        url: "https://www.paulreverehouse.org/event/detail-inherited/",
+        start_date: "2026-12-07 11:00:00",
+        end_date: "2026-12-07 15:00:00",
         venue: tecVenue,
       },
     ],
   });
   const tecHash = createHash("sha256").update(tecBody).digest("hex");
   const detailHash = createHash("sha256").update("detail-html").digest("hex");
+  const detailUrl = "https://www.paulreverehouse.org/event/detail-talk/";
+  const inheritedDetailUrl =
+    "https://www.paulreverehouse.org/event/detail-inherited/";
+  const inheritedDetailHash = createHash("sha256")
+    .update("detail-time-only-html")
+    .digest("hex");
 
   // Base-format record emitted by eventRecord() without tribePlaceClaims has
   // generic unscoped placeClaims (namespace: null, nativeId: null).
-  const baseRecord = (id, title) =>
+  const baseRecord = (id, title, date = "2026-12-05") =>
     eventRecord(
       prhConfig,
       {
         id: String(id),
         title,
         url: `https://www.paulreverehouse.org/event/${id}/`,
-        startDate: "2026-12-05",
-        endDate: "2026-12-05",
+        startDate: date,
+        endDate: date,
         location: {
           venue: "The Paul Revere House",
           address: "19 N Square",
@@ -503,8 +518,9 @@ test("frozen TEC replay recovers base-format listing claims, preserves detail pr
       },
       { url: apiUrl, jsonPath: `$.events[id=${id}]`, contentHash: tecHash },
     );
-  const listing1 = baseRecord(18091, "Craft Demo");
-  const listing2 = baseRecord(18092, "Detail-Enriched Talk");
+  const listing1 = baseRecord(18091, "Craft Demo", "2026-12-05");
+  const listing2 = baseRecord(18092, "Detail-Replaced Talk", "2026-12-06");
+  const listing3 = baseRecord(18093, "Detail-Inherited Talk", "2026-12-07");
   assert.equal(listing1.placeClaims[0].namespace, null);
   assert.equal(listing1.placeClaims[0].nativeId, null);
 
@@ -528,44 +544,87 @@ test("frozen TEC replay recovers base-format listing claims, preserves detail pr
   );
   await db.query(
     `INSERT INTO extraction_runs(id,collection_id,config_revision,source_key,status,options,requests,active_ms,created_at,journal_updated_at,origin)
-       VALUES ($1,'url-099','rev1','paulreverehouse.org','complete','{"asOf":"2026-12-01"}',2,10,now(),now(),'{}')`,
+       VALUES ($1,'url-099','rev1','paulreverehouse.org','complete','{"asOf":"2026-12-01"}',3,10,now(),now(),'{}')`,
     [runId],
   );
   await db.query("INSERT INTO evidence_objects(content_hash) VALUES ($1)", [
     tecHash,
   ]);
   await db.query(
-    "INSERT INTO evidence_objects(content_hash,byte_size,content_gzip) VALUES ($1,11,$2)",
-    [detailHash, gzipSync("detail-html")],
+    "INSERT INTO evidence_objects(content_hash,byte_size,content_gzip) VALUES ($1,11,$2),($3,21,$4)",
+    [
+      detailHash,
+      gzipSync("detail-html"),
+      inheritedDetailHash,
+      gzipSync("detail-time-only-html"),
+    ],
   );
   await db.query(
     `INSERT INTO run_pages(run_id,page_id,url,kind,depth,state,tries,meta,content_hash)
        VALUES ($1,1,$2,'api',0,'done',1,'{}',$3),
-              ($1,2,'https://www.paulreverehouse.org/event/detail-talk/','detail',1,'done',1,'{}',$4)`,
-    [runId, apiUrl, tecHash, detailHash],
+              ($1,2,$4,'detail',1,'done',1,'{}',$5),
+              ($1,3,$6,'detail',1,'done',1,'{}',$7)`,
+    [
+      runId,
+      apiUrl,
+      tecHash,
+      detailUrl,
+      detailHash,
+      inheritedDetailUrl,
+      inheritedDetailHash,
+    ],
   );
   await db.query(
     `INSERT INTO source_observations(run_id,record_key,page_id,payload,payload_hash,collection_id)
-     VALUES ($1,'18091',1,$2,'h1','url-099'),($1,'18092',1,$3,'h2','url-099')`,
-    [runId, listing1, listing2],
+     VALUES ($1,'18091',1,$2,'h1','url-099'),
+            ($1,'18092',1,$3,'h2','url-099'),
+            ($1,'18093',1,$4,'h3','url-099')`,
+    [runId, listing1, listing2, listing3],
   );
-  // Detail enrichment supplies its own online placeClaims which must not be overwritten.
-  const detailEnrichment = {
-    ...listing2,
-    placeClaims: [
-      {
-        namespace: null,
-        nativeId: null,
-        label: "Online",
-        attendance: "online",
-        role: "virtual",
-      },
+  // Detail 18092 replaces placeClaims with Online via production mergeDetail.
+  const [replacedEnrichment] = matchDetailBindings(
+    [listing2],
+    [
+      eventRecord(
+        prhConfig,
+        {
+          id: "18092",
+          title: "Detail-Replaced Talk",
+          url: listing2.url,
+          startDate: "2026-12-06",
+          endDate: "2026-12-06",
+          attendanceMode: "https://schema.org/OnlineEventAttendanceMode",
+          location: { "@type": "VirtualLocation", name: "Online" },
+        },
+        { url: detailUrl, contentHash: detailHash },
+      ),
     ],
-  };
+    prhConfig,
+  ).enrichments;
+  // Detail 18093 updates only time and inherits the listing's place and capture.
+  const [inheritedEnrichment] = matchDetailBindings(
+    [listing3],
+    [
+      eventRecord(
+        prhConfig,
+        {
+          id: "18093",
+          title: "Detail-Inherited Talk",
+          url: listing3.url,
+          startDate: "2026-12-07",
+          endDate: "2026-12-07",
+          startLocal: "2026-12-07T13:00:00",
+          endLocal: "2026-12-07T14:00:00",
+        },
+        { url: inheritedDetailUrl, contentHash: inheritedDetailHash },
+      ),
+    ],
+    prhConfig,
+  ).enrichments;
   await db.query(
     `INSERT INTO observation_enrichments(run_id,record_key,page_id,payload,payload_hash)
-     VALUES ($1,'18092',2,$2,'hd')`,
-    [runId, detailEnrichment],
+     VALUES ($1,'18092',2,$2,'hd2'),($1,'18093',3,$3,'hd3')`,
+    [runId, replacedEnrichment, inheritedEnrichment],
   );
   await db.query(
     `INSERT INTO import_receipts(run_id,digest,run_status,counts) VALUES ($1,'d1','complete','{}')`,
@@ -578,14 +637,15 @@ test("frozen TEC replay recovers base-format listing claims, preserves detail pr
     /Missing frozen venue capture/,
   );
 
-  // 2. Backfill capture bytes and replay: listing recovers native ID 821,
-  // detail enrichment retains its own online claim.
+  // 2. Backfill capture bytes and replay: listing (18091) AND inherited-place
+  // enrichment (18093) both recover native ID 821, while detail-replaced
+  // enrichment (18092) preserves its online claim.
   await db.query(
     "UPDATE evidence_objects SET byte_size=$2,content_gzip=$3 WHERE content_hash=$1",
     [tecHash, Buffer.byteLength(tecBody), gzipSync(tecBody)],
   );
   const firstReplay = await replayVenueRun(db, runId);
-  assert.equal(firstReplay.restored, 1);
+  assert.equal(firstReplay.restored, 2);
 
   const active = async () =>
     (
@@ -621,6 +681,14 @@ test("frozen TEC replay recovers base-format listing claims, preserves detail pr
         venue_id: null,
         ns: null,
         nid: null,
+      },
+      {
+        record_key: "18093",
+        projection: "enriched",
+        outcome: "resolved",
+        venue_id: "paul-revere-house",
+        ns: "tec:paulreverehouse.org",
+        nid: "821",
       },
     ],
   );
@@ -791,7 +859,20 @@ test("latest batch replay isolates a missing-capture TEC failure, skips non-API 
     ],
   });
   const goodHash = createHash("sha256").update(goodBody).digest("hex");
-  const missingHash = createHash("sha256").update("missing-tec").digest("hex");
+  const missingBody = JSON.stringify({
+    total: 1,
+    total_pages: 1,
+    events: [
+      {
+        id: 1,
+        title: "Recovered",
+        url: "https://broken-tec.example/event/1/",
+        start_date: "2026-12-05 10:00:00",
+        venue: { id: 42, venue: "Some Hall", city: "Boston", stateprovince: "MA" },
+      },
+    ],
+  });
+  const missingHash = createHash("sha256").update(missingBody).digest("hex");
   const htmlHash = createHash("sha256").update("<html>listing</html>").digest("hex");
 
   await db.query(
@@ -953,4 +1034,17 @@ test("latest batch replay isolates a missing-capture TEC failure, skips non-API 
     retry.failures.map((f) => f.run),
     [badRunId],
   );
+
+  // Backfill badRunId capture bytes: retry succeeds and the following batch is empty.
+  await db.query(
+    "UPDATE evidence_objects SET byte_size=$2,content_gzip=$3 WHERE content_hash=$1",
+    [missingHash, Buffer.byteLength(missingBody), gzipSync(missingBody)],
+  );
+  const recovered = await runLatestVenueReplay(db);
+  assert.equal(recovered.failures.length, 0);
+  assert.equal(recovered.reports.length, 1);
+  assert.equal(recovered.reports[0].run, badRunId);
+  assert.equal(recovered.reports[0].restored, 1);
+  const settled = await runLatestVenueReplay(db);
+  assert.deepEqual(settled, { reports: [], failures: [] });
 });

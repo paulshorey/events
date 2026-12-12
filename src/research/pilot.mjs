@@ -144,7 +144,14 @@ export async function pilotStatus(root, db, now = Date.now) {
   const finishedMs = pilot.tick?.finished
     ? Date.parse(pilot.tick.finished)
     : Number.NaN;
-  if (
+  if (pilot.enabled > 0 && !Number.isFinite(finishedMs)) {
+    pilot.alerts.push({
+      kind: "tick_missing",
+      severity: "warning",
+      since: null,
+      message: "No completed pilot tick recorded",
+    });
+  } else if (
     pilot.enabled > 0 &&
     Number.isFinite(finishedMs) &&
     now() - finishedMs > STALE_TICK_MS

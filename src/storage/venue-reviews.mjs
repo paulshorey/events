@@ -238,11 +238,12 @@ export async function replayVenueRun(db, id) {
   if (chicago || denver || tec) {
     const obs = (
       await db.query(
-        `SELECT o.record_key,o.payload->'evidence' AS evidence,p.content_hash,
+        `SELECT DISTINCT o.record_key,o.payload->'evidence' AS evidence,p.content_hash,
   coalesce(p.result#>>'{acquisition,url}',p.url) AS url FROM source_observations o
   JOIN run_pages p ON (p.run_id,p.page_id)=(o.run_id,o.page_id)
-  JOIN run_records r ON (r.run_id,r.listing_key,r.record_key)=(o.run_id,o.record_key,o.record_key)
-  WHERE o.run_id=$1 AND r.projection='listing'
+  JOIN venue_projection_inputs vpi ON (vpi.run_id,vpi.listing_key)=(o.run_id,o.record_key)
+  WHERE o.run_id=$1
+    AND (vpi.projection='listing' OR ($2::boolean AND vpi.capture_hash=p.content_hash))
     AND (NOT $2::boolean OR p.kind='api')
     AND (NOT (o.payload ? 'placeClaims') OR ($2::boolean AND ${UNSCOPED_PLACE_CLAIMS_SQL}))`,
         [id, tec],
@@ -359,10 +360,11 @@ export async function replayableLatestRuns(db) {
         JOIN collection_revisions c ON (c.collection_id,c.revision)=(r.collection_id,r.config_revision)
         JOIN source_observations o ON o.run_id=r.id
         JOIN run_pages p ON (p.run_id,p.page_id)=(o.run_id,o.page_id)
-        JOIN run_records rr ON (rr.run_id,rr.listing_key,rr.record_key)=(o.run_id,o.record_key,o.record_key)
+        JOIN venue_projection_inputs vpi ON (vpi.run_id,vpi.listing_key)=(o.run_id,o.record_key)
         WHERE r.id=latest.id
           AND ${TEC_REPLAY_CONFIG_SQL}
-          AND p.kind='api' AND rr.projection='listing'
+          AND p.kind='api'
+          AND (vpi.projection='listing' OR vpi.capture_hash=p.content_hash)
           AND (NOT (o.payload ? 'placeClaims') OR ${UNSCOPED_PLACE_CLAIMS_SQL})
           AND NOT EXISTS (
             SELECT 1 FROM venue_replay_claims b

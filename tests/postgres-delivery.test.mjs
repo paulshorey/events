@@ -206,6 +206,7 @@ test("migrations apply once, are serialized and reject edited history", async (t
     "012_venue_claim_provenance.sql",
     "013_shared_address_context.sql",
     "014_tec_replay_and_street_variants.sql",
+    "015_inherited_replay_claims.sql",
   ]);
   assert.deepEqual((await migrate(c)).applied, []);
   const dir = await mkdtemp(join(tmpdir(), "events-migrations-"));
@@ -231,6 +232,7 @@ test("venue provenance follows inherited or replaced place claims through migrat
   await rm(join(oldMigrations, migration));
   await rm(join(oldMigrations, "013_shared_address_context.sql"));
   await rm(join(oldMigrations, "014_tec_replay_and_street_variants.sql"));
+  await rm(join(oldMigrations, "015_inherited_replay_claims.sql"));
   await migrate(c, { dir: oldMigrations });
   const { root, runId } = await journalRoot(t, {
     records: ["a", "b", "c", "d"],
@@ -259,6 +261,7 @@ test("venue provenance follows inherited or replaced place claims through migrat
     migration,
     "013_shared_address_context.sql",
     "014_tec_replay_and_street_variants.sql",
+    "015_inherited_replay_claims.sql",
   ]);
   const after = await assignments();
   const inheritedOld = after.find((a) => a.id === before[0].id);
@@ -312,6 +315,7 @@ test("a complete run is delivered once with counts, evidence and projections int
     "012_venue_claim_provenance.sql",
     "013_shared_address_context.sql",
     "014_tec_replay_and_street_variants.sql",
+    "015_inherited_replay_claims.sql",
   ]);
   assert.deepEqual(
     await readFile(join(root, "journal.sqlite")),

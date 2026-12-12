@@ -116,4 +116,14 @@ test("pilot status surfaces alerts for held sources, stale ticks, worker errors,
   assert.equal(held.code, "repair_needed");
   assert.equal(held.since, new Date(heldAtMs).toISOString());
   assert.notEqual(held.since, status.sources[0].nextDueAt);
+
+  // Removing latest.json for an enabled pilot surfaces tick_missing.
+  await rm(join(directory, "latest.json"));
+  const noTick = await pilotStatus(root, mockDb, () => nowMs);
+  assert.ok(
+    noTick.alerts.some(
+      (a) => a.kind === "tick_missing" && a.severity === "warning",
+    ),
+  );
+  assert.ok(!noTick.alerts.some((a) => a.kind === "tick_stale"));
 });

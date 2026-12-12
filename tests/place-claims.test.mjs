@@ -190,6 +190,25 @@ test("detail projection replaces moved places and preserves the listing's places
 
 test("Boston card evidence classifies virtual and hybrid listings while physicalLocation keeps a 90% floor against address regressions", async () => {
   const boston = (await registry()).find((c) => c.id === "url-054");
+  const dimockCard = `<div class="node-type-listing-page views-row"><article id="node-5" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">12:30pm-2:30pm</span><div class="title">Build Your Credit</div></div>
+      <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">30 Dimock Street</span>
+        <span itemprop="addressLocality">Roxbury</span><span itemprop="addressRegion">MA</span></div>
+        <div class="description"><p>Join us every <strong>2nd</strong> Thursday of the month from <strong>12:30 p.m. - 2:30 p.m</strong>. for this recurring workshop!</p>
+        <p>Join us every <strong>3rd </strong>Wednesday of the month from <strong>7:00 p.m. - 8:00 p.m</strong>. for this workshop offered virtually!</p></div>
+        <a class="button" href="https://us02web.zoom.us/meeting/register/528lo8LoQcu7HfD8RsJMVg#/registration">Event website</a></div>
+    </article></div>`;
+  const hybridCard = `<div class="node-type-listing-page views-row"><article id="node-6" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">6:00pm-7:30pm</span><div class="title">Community Planning Forum</div></div>
+      <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
+        <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
+        <div class="description"><p>Attend in-person or virtually via Zoom.</p></div>
+        <a class="button" href="https://www.zoomgov.com/meeting/register/hybrid-test">Event website</a></div>
+    </article></div>`;
+  const stripAddress = (card, newId) =>
+    card
+      .replace(/id="node-\d+"/, `id="${newId}"`)
+      .replace(/<div itemprop="address">[\s\S]*?<\/div>/, '<ul class="sb"><li class="sb-i"></li></ul>');
   const html = `
     <h2 class="listing-group-title">December 8, 2026</h2>
     <div class="node-type-listing-page views-row"><article id="node-1" class="calendar-listing-wrapper">
@@ -220,36 +239,24 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
         <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
         <a class="button" href="/node/4">Event details</a></div>
     </article></div>
-    <div class="node-type-listing-page views-row"><article id="node-5" class="calendar-listing-wrapper">
-      <div class="teaser"><span class="time-range">12:30pm-2:30pm</span><div class="title">Build Your Credit</div></div>
-      <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">30 Dimock Street</span>
-        <span itemprop="addressLocality">Roxbury</span><span itemprop="addressRegion">MA</span></div>
-        <div class="description"><p>Join us every <strong>2nd</strong> Thursday of the month from <strong>12:30 p.m. - 2:30 p.m</strong>. for this recurring workshop!</p>
-        <p>Join us every <strong>3rd </strong>Wednesday of the month from <strong>7:00 p.m. - 8:00 p.m</strong>. for this workshop offered virtually!</p></div>
-        <a class="button" href="https://us02web.zoom.us/meeting/register/528lo8LoQcu7HfD8RsJMVg#/registration">Event website</a></div>
-    </article></div>
-    <div class="node-type-listing-page views-row"><article id="node-6" class="calendar-listing-wrapper">
-      <div class="teaser"><span class="time-range">6:00pm-7:30pm</span><div class="title">Community Planning Forum</div></div>
-      <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
-        <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
-        <div class="description"><p>Attend in-person or virtually via Zoom.</p></div>
-        <a class="button" href="https://www.zoomgov.com/meeting/register/hybrid-test">Event website</a></div>
-    </article></div>
+    ${dimockCard}
+    ${hybridCard}
     <div class="node-type-listing-page views-row"><article id="node-7" class="calendar-listing-wrapper">
       <div class="teaser"><span class="time-range">3:00pm-4:00pm</span><div class="title">Broken Street Selector</div></div>
       <div class="event-details"><div itemprop="address">
         <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span><span itemprop="postalCode">02108</span></div>
         <a class="button" href="/node/7">Event details</a></div>
     </article></div>
-    <div class="node-type-listing-page views-row"><article id="node-8" class="calendar-listing-wrapper">
-      <div class="teaser"><span class="time-range">12:30pm-2:30pm</span><div class="title">Build Your Credit</div></div>
+    ${stripAddress(dimockCard, "node-8")}
+    ${stripAddress(hybridCard, "node-9")}
+    <div class="node-type-listing-page views-row"><article id="node-10" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">12:30pm-2:30pm</span><div class="title">Plural Weekday Series</div></div>
       <div class="event-details"><ul class="sb"><li class="sb-i"></li></ul>
-        <div class="description"><p>Join us every <strong>2nd</strong> Thursday of the month from <strong>12:30 p.m. - 2:30 p.m</strong>. for this recurring workshop!</p>
-        <p>Join us every <strong>3rd </strong>Wednesday of the month from <strong>7:00 p.m. - 8:00 p.m</strong>. for this workshop offered virtually!</p></div>
-        <a class="button" href="https://us02web.zoom.us/meeting/register/528lo8LoQcu7HfD8RsJMVg#/registration">Event website</a></div>
+        <div class="description"><p>Second Thursdays in person, third Wednesdays via Zoom.</p></div>
+        <a class="button" href="https://us02web.zoom.us/meeting/register/plural">Event website</a></div>
     </article></div>`;
   const parsed = parseDocument({ html, url: boston.url, config: boston });
-  assert.equal(parsed.records.length, 9);
+  assert.equal(parsed.records.length, 11);
   const [
     meet,
     zoom,
@@ -260,6 +267,8 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
     sameSessionHybrid,
     streetMissingOnly,
     dimockAddressLost,
+    hybridAddressLost,
+    pluralWeekdayLost,
   ] = parsed.records;
   assert.equal(meet.location, null);
   assert.deepEqual(meet.placeClaims, [
@@ -286,20 +295,22 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
     dimockThursday.placeClaims.map((c) => [c.attendance, c.role]),
     [["physical", "site"]],
   );
-  // If the entire address block is lost on that mixed-session card, the
-  // alternate-day Zoom link must NOT hide the loss by turning it online-only.
-  assert.equal(dimockAddressLost.location, null);
-  assert.equal(dimockAddressLost.placeClaims[0].attendance, "unknown");
-  const mixedLossCheck = assessQuality(
-    [
-      ...Array.from({ length: 85 }, () => physical),
-      ...Array.from({ length: 15 }, () => dimockAddressLost),
-    ],
-    [{ observedCount: 100, rejected: 0 }],
-    boston.quality,
-  );
-  assert.equal(mixedLossCheck.status, "failed");
-  assert.equal(mixedLossCheck.failures[0].field, "physicalLocation");
+  // If the entire address block is lost on a mixed-session, hybrid, or plural
+  // multi-weekday card, its Zoom link must NOT hide the loss as online-only.
+  for (const lost of [dimockAddressLost, hybridAddressLost, pluralWeekdayLost]) {
+    assert.equal(lost.location, null);
+    assert.equal(lost.placeClaims[0].attendance, "unknown");
+    const check = assessQuality(
+      [
+        ...Array.from({ length: 85 }, () => physical),
+        ...Array.from({ length: 15 }, () => lost),
+      ],
+      [{ observedCount: 100, rejected: 0 }],
+      boston.quality,
+    );
+    assert.equal(check.status, "failed");
+    assert.equal(check.failures[0].field, "physicalLocation");
+  }
   // A card offering both attendance modes for the same session emits hybrid.
   assert.deepEqual(
     sameSessionHybrid.placeClaims.map((c) => [c.attendance, c.role]),
@@ -477,6 +488,42 @@ test("Boston url-054 repair holds through probation, reopens on regression, and 
     transportFactory: serve(streetLostHtml),
   });
   assert.equal(regRes.status, "repair_needed");
+  assert.equal(j.repairs()[0].status, "open");
+  assert.deepEqual(j.resolveRepairs("build-new"), []);
+
+  // Also test full address loss on hybrid/mixed-session cards (with Zoom link)
+  // reopening probation rather than passing as online-only.
+  const hybridAddressLostHtml = `<h2 class="listing-group-title">December 11, 2026</h2>${[
+    ...Array.from(
+      { length: 25 },
+      (_, i) =>
+        `<div class="node-type-listing-page views-row"><article id="node-p${i}" class="calendar-listing-wrapper">
+        <div class="teaser"><span class="time-range">1:00pm-2:00pm</span><div class="title">City Hall ${i}</div></div>
+        <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
+          <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
+          <a class="button" href="/node/p${i}">Event details</a></div></article></div>`,
+    ),
+    ...Array.from(
+      { length: 5 },
+      (_, i) =>
+        `<div class="node-type-listing-page views-row"><article id="node-h${i}" class="calendar-listing-wrapper">
+        <div class="teaser"><span class="time-range">6:00pm-7:30pm</span><div class="title">Hybrid Forum ${i}</div></div>
+        <div class="event-details"><ul class="sb"><li class="sb-i"></li></ul>
+          <div class="description"><p>Attend in-person or virtually via Zoom.</p></div>
+          <a class="button" href="https://www.zoomgov.com/meeting/register/h${i}">Event website</a></div></article></div>`,
+    ),
+  ].join("")}`;
+  now += 1000;
+  j.probation(repair.id, j.claimRepair(repair.id, "eng").token, "build-new");
+  now += 1000;
+  const hybridLossJob = j.enqueue(boston.id, opts("build-new"));
+  const [hybridLossRes] = await work(j, {
+    root,
+    runId: hybridLossJob.runId,
+    build: "build-new",
+    transportFactory: serve(hybridAddressLostHtml),
+  });
+  assert.equal(hybridLossRes.status, "repair_needed");
   assert.equal(j.repairs()[0].status, "open");
   assert.deepEqual(j.resolveRepairs("build-new"), []);
 
