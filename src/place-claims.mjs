@@ -4,7 +4,7 @@
 import { cleanPlaceText, locationFields } from "./event-fields.mjs";
 
 const virtualLabel =
-  /^(?:(?:online|virtual)(?: event| via zoom)?|(?:via )?zoom|by phone only|phone only|webinar)$/i;
+  /^(?:(?:online|virtual)(?: event| via zoom)?|(?:via )?zoom|by phone only|phone only|webinar|virtual visit bit\.ly\/bplwestend)$/i;
 const withheldLabel =
   /\b(?:tba|tbd|to be (?:announced|determined)|(?:sign|log) in to (?:view|download)|(?:location|address) (?:shared|sent|provided|announced) (?:after|upon)|communicated to registered)\b/i;
 const siteRoles = new Set(["site", "stop", "alternative", "away"]);
@@ -183,9 +183,9 @@ export function chicagoPlaceClaims(row) {
 const virtualMeetingHosts =
   /(?:^|\.)(?:meet\.google\.com|zoom\.us|zoomgov\.com|teams\.microsoft\.com|webex\.com)$/i;
 const bostonVirtualDescription =
-  /\b(?:virtual\s+(?:[a-z]+\s+){0,2}(?:workshop|meeting|event|session|class|webinar|office\s+hours|forum|hearing|briefing|orientation)|(?:held|offered|hosted|conducted)\s+(?:virtually|online)|online[- ]only|virtual[- ]only)\b/i;
-const bostonOnlineOnlyDescription =
-  /\b(?:online[- ]only|virtual[- ]only|(?:held|offered|hosted|conducted)\s+(?:virtually|online)\s+only|exclusively\s+(?:online|virtually))\b/i;
+  /\b(?:virtual\s+(?:[a-z]+\s+){0,2}(?:workshop|meeting|event|session|class|webinar|office\s+hours|forum|hearing|briefing|orientation)|(?:held|offered|hosted|conducted)\s+(?:virtually|online))\b/i;
+const bostonOnlineOnlyEvent =
+  /(?<!\b(?:registration|rsvp|sign[- ]?up|ticketing|tickets?|application|voting)\s+(?:is\s+)?)\b(?:online[- ]only|virtual[- ]only|(?:held|offered|hosted|conducted)\s+(?:virtually|online)\s+only|exclusively\s+(?:online|virtually))\b/i;
 const bostonHybridDescription =
   /\b(?:hybrid|in[- ]person\s+(?:and|or)\s+(?:virtual(?:ly)?|online)|(?:virtual(?:ly)?|online)\s+(?:and|or)\s+in[- ]person)\b/i;
 const bostonInPersonOrHybrid = /\b(?:in[- ]person|hybrid)\b/i;
@@ -276,7 +276,7 @@ export function bostonPlaceClaims(
   if (physicalBase) {
     if (
       isVideoHost &&
-      bostonOnlineOnlyDescription.test(cardText) &&
+      bostonOnlineOnlyEvent.test(cardText) &&
       !bostonInPersonOrHybrid.test(cardText)
     ) {
       return [emptyClaim("online", "virtual", null)];
@@ -296,20 +296,18 @@ export function bostonPlaceClaims(
   ) {
     return undefined;
   }
-  // Explicit online-only wording (without conflicting in-person/hybrid text)
-  // takes precedence over multi-weekday schedules.
+  // Require positive evidence that the occurrence itself is online-only
+  // (never infer online-only from a video-meeting URL alone, so losing an
+  // address block on a neutral physical card cannot hide behind a Zoom link).
   if (
-    bostonOnlineOnlyDescription.test(cardText) &&
+    bostonOnlineOnlyEvent.test(cardText) &&
     !bostonInPersonOrHybrid.test(cardText)
   ) {
     return [emptyClaim("online", "virtual", null)];
   }
-  // When an addressless card describes multiple weekdays/schedules or states
-  // in-person/hybrid attendance (in title or description), keep it unknown in
-  // the physicalLocation denominator rather than hiding a lost address.
   if (hasMultipleWeekdays(cardText) || bostonInPersonOrHybrid.test(cardText))
     return undefined;
-  if (isVideoHost || bostonVirtualDescription.test(cardText)) {
+  if (bostonVirtualDescription.test(cardText)) {
     return [emptyClaim("online", "virtual", null)];
   }
   return undefined;
