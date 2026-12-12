@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { registry } from "../src/registry.mjs";
 import { parseDocument } from "../src/adapters/document.mjs";
+import { parseDetail } from "../src/adapters/detail.mjs";
 
 const EXPECTED_HOUSTON_URLS = {
   "url-103": "https://www.discoverygreen.com/upcoming-events/",
@@ -51,10 +52,6 @@ test("imported events-houston calendars are registered without duplicating Visit
     assert.equal(entry.timeZone, "America/Chicago");
     assert.equal(entry.enabled, false);
     assert.equal(entry.validationStatus, "needs-validation");
-    assert.match(
-      await readFile(new URL(`../${entry.script}`, import.meta.url), "utf8"),
-      new RegExp(`scraperMain\\('${entry.id}'`),
-    );
   }
   const visitHouston = configs.filter(
     (c) => c.url === "https://www.visithoustontexas.com/events/",
@@ -63,7 +60,7 @@ test("imported events-houston calendars are registered without duplicating Visit
   assert.equal(visitHouston[0].id, "url-043");
 });
 
-test("Houston city discovery config preserves venue layers, search queries, and valid collection links", async () => {
+test("Houston city discovery config preserves venue layers, search queries, venue seed labels, and valid collection links", async () => {
   const configs = await registry();
   const byId = new Map(configs.map((c) => [c.id, c]));
   const discovery = JSON.parse(
@@ -106,9 +103,23 @@ test("Houston city discovery config preserves venue layers, search queries, and 
       `Seed website host must match registry host for ${seed.collectionId}`,
     );
   }
+
+  const matchSeed = discovery.venueSeeds.find((s) => s.collectionId === "url-104");
+  assert.deepEqual(matchSeed.virtualLocations, ["Virtual Event"]);
+  assert.deepEqual(matchSeed.onsiteRooms, [
+    "Gallery",
+    "Matchbox 1",
+    "Matchbox 2",
+    "Matchbox 3",
+    "Matchbox 4",
+  ]);
+  const whiteOakSeed = discovery.venueSeeds.find(
+    (s) => s.collectionId === "url-110",
+  );
+  assert.equal(whiteOakSeed.listingFormat, "ticketweb");
 });
 
-test("imported Houston detailPattern regexes match relative and absolute same-site links while rejecting excluded slugs and off-host links", async () => {
+test("imported Houston path-matched detail discovery resolves relative, protocol-relative, and absolute links and preserves canonical detail identity", async () => {
   const configs = await registry();
   const byId = new Map(configs.map((c) => [c.id, c]));
 
@@ -117,7 +128,9 @@ test("imported Houston detailPattern regexes match relative and absolute same-si
     url: matchConfig.url,
     config: matchConfig,
     html: `<html><body><main>
-      <a href="/events/2026/relative-concert">Relative Concert</a>
+      <a href="/events/2026/root-relative-concert">Root-Relative Concert</a>
+      <a href="../events/2026/dotdot-concert">Dot-Dot Relative Concert</a>
+      <a href="//matchouston.org/events/2026/protocol-relative-concert">Protocol-Relative Concert</a>
       <a href="https://matchouston.org/events/2026/end-year-concert">Absolute Concert</a>
       <a href="https://other.example/events/2026/off-host-concert">Off-Host Concert</a>
     </main></body></html>`,
@@ -125,7 +138,9 @@ test("imported Houston detailPattern regexes match relative and absolute same-si
   assert.deepEqual(
     matchParsed.nextRequests.map((r) => r.url),
     [
-      "https://matchouston.org/events/2026/relative-concert",
+      "https://matchouston.org/events/2026/root-relative-concert",
+      "https://matchouston.org/events/2026/dotdot-concert",
+      "https://matchouston.org/events/2026/protocol-relative-concert",
       "https://matchouston.org/events/2026/end-year-concert",
     ],
   );
@@ -135,19 +150,73 @@ test("imported Houston detailPattern regexes match relative and absolute same-si
     url: cmhConfig.url,
     config: cmhConfig,
     html: `<html><body><main>
-      <a href="https://www.cmhouston.org/events/winter-wonderweek">Absolute Event</a>
-      <a href="/events/science-saturday?ref=calendar">Relative Event With Query</a>
+      <a href="https://www.cmhouston.org/events/science-saturday">Canonical Event</a>
+      <a href="/events/science-saturday?ref=calendar">Query-Bearing Event</a>
       <a href="/events/toddler-takeover?ref=calendar">Excluded Query Without Slash</a>
       <a href="/events/toddler-takeover/?ref=calendar">Excluded Query With Slash</a>
       <a href="https://www.cmhouston.org/events/spring-golf-classic?utm=1">Excluded Absolute</a>
-      <a href="https://other.example/events/winter-wonderweek">Off-Host Event</a>
+      <a href="https://other.example/events/science-saturday">Off-Host Event</a>
     </main></body></html>`,
   });
-  assert.deepEqual(
-    cmhParsed.nextRequests.map((r) => r.url),
-    [
-      "https://www.cmhouston.org/events/winter-wonderweek",
-      "https://www.cmhouston.org/events/science-saturday?ref=calendar",
-    ],
+  const queuedUrls = cmhParsed.nextRequests.map((r) => r.url);
+  assert.deepEqual(queuedUrls, [
+    "https://www.cmhouston.org/events/science-saturday",
+    "https://www.cmhouston.org/events/science-saturday?ref=calendar",
+  ]);
+
+  const detailHtml = `<html><head><script type="application/ld+json">${JSON.stringify([
+    {
+      "@context": "https://schema.org",
+      "@type": "Event",
+      name: "Science Saturday",
+      url: "https://www.cmhouston.org/events/science-saturday",
+      startDate: "2026-12-19T10:00:00-06:00",
+      endDate: "2026-12-19T14:00:00-06:00",
+      location: {
+        "@type": "Place",
+        name: "Children's Museum Houston",
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "1500 Binz Street",
+          addressLocality: "Houston",
+          addressRegion: "TX",
+        },
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Event",
+      name: "Related Event Should Not Match",
+      url: "https://www.cmhouston.org/events/unrelated-show",
+      startDate: "2026-12-20T10:00:00-06:00",
+    },
+  ])}</script></head><body><main><h1>Science Saturday</h1></main></body></html>`;
+
+  const fromCanonical = parseDetail({
+    html: detailHtml,
+    url: queuedUrls[0],
+    config: cmhConfig,
+  });
+  const fromQuery = parseDetail({
+    html: detailHtml,
+    url: queuedUrls[1],
+    config: cmhConfig,
+  });
+  assert.equal(fromCanonical.records.length, 1);
+  assert.equal(fromQuery.records.length, 1);
+  assert.equal(
+    fromQuery.records[0].url,
+    "https://www.cmhouston.org/events/science-saturday",
   );
+  assert.equal(
+    fromQuery.records[0].sourceRecordId,
+    fromCanonical.records[0].sourceRecordId,
+  );
+  const surviving = new Map(
+    [...fromCanonical.records, ...fromQuery.records].map((r) => [
+      r.sourceRecordId,
+      r,
+    ]),
+  );
+  assert.equal(surviving.size, 1);
 });

@@ -473,7 +473,16 @@ export function parseDocument({
               ? c
               : c
                   .find("a[href]")
-                  .filter((_, a) => pattern.test($(a).attr("href")))
+                  .filter((_, a) => {
+                    const href = $(a).attr("href");
+                    if (!href) return false;
+                    if (config.detailPatternTarget !== "pathname")
+                      return pattern.test(href);
+                    const u = safeUrl(href, url);
+                    return Boolean(
+                      u && inScope(u, config) && pattern.test(new URL(u).pathname),
+                    );
+                  })
                   .first();
         const href = a.attr("href");
         if (!href) {
@@ -658,9 +667,12 @@ export function parseDocument({
     "main a[href],article a[href],.view-content a[href],.event-card a[href],a[href]",
   ).each((_, e) => {
     const href = $(e).attr("href");
-    if (!href || href.startsWith("#") || !pattern.test(href)) return;
+    if (!href || href.startsWith("#")) return;
     const u = safeUrl(href, url);
     if (!u || !inScope(u, config) || u === url) return;
+    const target =
+      config.detailPatternTarget === "pathname" ? new URL(u).pathname : href;
+    if (!pattern.test(target)) return;
     if (/\/wp-admin\/|\/user\/|\/login|\/cart|\.pdf(?:\?|$)/i.test(u)) return;
     discovered.push({
       url: u,
