@@ -52,8 +52,8 @@ Based on the live `events-dev` inventory (`npm run report:sources -- --from-date
 | **Las Vegas** | 4 (`url-019`, `url-020`, `url-021`, `url-098`) | 165 | Active edition-comparison queries; strong entertainment venue density |
 | **Los Angeles** | 3 (`url-036`, `url-037`, `url-038`) | 142 | Complete city/convention base; Discover LA blocked -> venue-direct bypasses DMO gap |
 | **Boston** | 2 (`url-054`, `url-099`) | 133 | Mac pilot city + existing city preview & venue aliases |
-| **New York City** | 6 (`url-024`, `url-025`, `url-027`, `url-028`, `url-085`) | 105 | Mac pilot city + Javits comparison; huge independent venue upside |
-| **Houston** | 1 (`url-045`) + **16 imported today** (`url-103`–`url-118`) | 33 -> ~200+ once validated | Research already completed in `events-houston` and copied in this change |
+| **New York City** | 6 (`url-024`, `url-025`, `url-027`, `url-028`, `url-033`, `url-085`) | 105 | Mac pilot city + Javits comparison; huge independent venue upside |
+| **Houston** | 1 (`url-045`) + **16 imported today** (`url-103`–`url-118`, needs validation) | 33 | Research already completed in `events-houston` (separate 30-day sample `2026-12-11`–`2027-01-10` observed 205 unverified publisher events; not directly comparable to 90-day qualified inventory) |
 
 ### Wave 2 — Secondary Active Cities (8 cities)
 
@@ -84,8 +84,10 @@ Miami (0), Helsinki (access hold), plus any new global metro using the same repe
   │       using category-specific query packs                           │
   │     • WebRouter `extract` (`liteparse`) for municipal permit PDFs   │
   │                                                                     │
-  │  3. Structured Event Data APIs:                                     │
-  │     • Ticketmaster Discovery (`ticketmaster.events.search`)         │
+  │  3. Document Extraction & Discovery:                                │
+  │     • WebRouter `extract` (`liteparse`) for municipal permit PDFs   │
+  │     • (Event acquisition, raw captures, and qualification stay in   │
+  │       Loop B's Node.js collector — including Ticketmaster API.)     │
   └──────────────────────────┬──────────────────────────────────────────┘
                              │ writes candidate_venues + discovery_leads
                              ▼
@@ -151,20 +153,19 @@ Add a small, tested Python package (`pyproject.toml` + `uv.lock` pinning `webrou
   - `fetch_place_api_venues(city_config, providers)` — unified caller over WebRouter's `foursquare`, `geoapify`, `yelp`, `google-maps`, `here-maps`, `tomtom`, and `ridb` APIs (only runs providers whose credentials exist; respects explicit request & cost caps). Normalizes name, street address, city, lat/lon, category, external ID, and **official website URL**.
 - `discovery/search.py`:
   - `run_city_search(city_config, providers, max_cost_usd)` — fans out `searchQueries` across keyless defaults (`exa-mcp`, `parallel-mcp`, `nimble`, `tavily`, `keenable`, `you-mcp`) plus optional keyed providers (`perplexity`, `brave`, `exa`, `parallel`), recording per-call `provider`, `cost_usd`, latency, and errors.
-- `discovery/ticketmaster.py`:
-  - `fetch_ticketmaster_events(city_config, as_of, days, max_pages)` — calls `ticketmaster.events.search` (via WebRouter `call_data_api` or direct HTTPS with `TICKETMASTER_API_KEY`) and emits **both** standard event payloads (for Node/SQLite ingestion with raw JSON capture!) **and** extracted physical venues with coordinates.
 - `discovery/pdf_extract.py`:
   - `extract_pdf_calendar(url)` — runs WebRouter `extract` with `provider="liteparse"` to produce deterministic markdown + raw PDF SHA-256 capture for municipal special-event permit calendars (like Houston's `EventCalendar-*.pdf`).
 - `discovery/__main__.py`:
   - CLI: `uv run --locked python -m discovery --city chicago --budget-usd 0.50 --out .artifacts/discovery/<run>/`
   - Produces `venues.json`, `leads.json`, `coverage.json` (with exact provider counts, costs, failures, and unique contributions per provider).
+  - **Single-owner boundary**: The Python sidecar produces reviewable discovery artifacts (`venues.json`, `leads.json`, `coverage.json`) only; event acquisition, raw SHA-256 capture journaling, and qualification (including Ticketmaster Discovery API collections) stay in the existing Node.js collector (`src/worker.mjs` + `src/adapters/`).
 
 ### 4.3 Deterministic Venue Website Prober (`scripts/probe-venue-websites.mjs`)
 
 To turn discovered venues into actual event calendars at scale:
 
 1. Reads `venues.json` (or PostgreSQL `candidate_venues` where `website_url IS NOT NULL` and `probe_status = 'pending'`).
-2. Deduplicates by normalized registrable domain and skips domains already in `sources/registry.json`.
+2. Uses normalized registrable domain / host for **per-host pacing and sharing homepage probe results**, while deduplicating candidate promotion by **normalized calendar endpoint and scope** (preserving calendar-selecting query parameters such as `cid=...` or `ical=1`) rather than skipping every domain already in `sources/registry.json` (e.g., `calendar.houstonlibrary.org` hosts both the HTML calendar `url-108` and the `cid=15272` iCal feed `url-107`).
 3. For each candidate venue website (bounded concurrency, per-host pacing, strict 1–3 HTTP GET budget, no stealth/bypass):
    - Fetches the homepage and looks for calendar/event links (`/events`, `/calendar`, `/shows`, `/schedule`, `/programs`, `/performances`, `rel="alternate"` RSS/ICS).
    - Probes high-signal machine-readable endpoints in order:
@@ -182,9 +183,10 @@ To turn discovered venues into actual event calendars at scale:
 
 Validating the 16 newly imported Houston sources + Wave 1 venue probes immediately pays off across every city if we add/upgrade 4 shared adapters:
 
-1. **Bounded iCalendar `RRULE` expansion in `src/adapters/feeds.mjs` (`parseIcs`)**:
-   - Currently `parseIcs` flags `RRULE`/`RDATE`/`EXDATE` as `recurrence_rule_not_expanded`.
-   - Adding bounded, deterministic expansion over `[asOf, asOf + windowDays]` (e.g., 90 days) with explicit tests unlocks **Levy Park (`url-115`)**, **Hobby Center (`url-117`)**, **Houston Public Library (`url-107`)**, and hundreds of WordPress TEC `?ical=1` and LibCal `.ics` feeds nationwide.
+1. **Bounded iCalendar `RRULE` expansion & qualification hygiene in `src/adapters/feeds.mjs` (`parseIcs`)**:
+   - Currently `parseIcs` flags `RRULE`/`RDATE`/`EXDATE` as `recurrence_rule_not_expanded`, hardcodes a Houston-city `scopeWarning`, and marks runs `terminal: true, coverage: "api-query"` even when `config.quality` is unconfigured.
+   - Adding bounded, deterministic expansion over `[asOf, asOf + windowDays]` (e.g., 90 days) with explicit tests, generalizing `scopeWarning` per collection, and requiring a configured `quality` policy before validation unlocks **Levy Park (`url-115`)**, **Hobby Center (`url-117`)**, **Houston Public Library (`url-107`)**, and hundreds of WordPress TEC `?ical=1` and LibCal `.ics` feeds nationwide.
+   - If journal repair probation (`src/storage/journal.mjs` `resolveRepairs`) gates qualification, require `quality.status === "passed"` on probation runs (with a regression test for failure -> re-probation -> two unconfigured completes, then closure only on qualifying evidence) so unconfigured `complete` iCalendar runs cannot close a ticket.
 2. **Shared TicketWeb adapter (`src/adapters/ticketweb.mjs`)**:
    - Deterministic parser for `.tw-section` listings (referencing the pattern verified in `events-houston` for **White Oak Music Hall (`url-110`)**). Unlocks independent live-music venues across Chicago, NYC, LA, Boston, DC, and Houston.
 3. **JSON-LD listing + bounded detail-follow mode (`src/adapters/document.mjs`)**:
@@ -213,7 +215,7 @@ Keep discovery separate from verified `source_observations` and `catalogue_venue
 | Phase | Scope | Concrete Deliverables | Verification Gate |
 | --- | --- | --- | --- |
 | **Phase 0 (Done now)** | Import Houston research from `events-houston` | Register `url-103`..`url-118` + `scrapers/url-103.mjs`..`url-118.mjs` + `sources/city-discovery/houston.json` + unit tests | `npm run registry:build`, `npm run registry:pin`, `npm test` |
-| **Phase 1** | Validate Houston batch + shared adapters | Add bounded iCal `RRULE` support, shared `ticketweb` adapter, JSON-LD detail-follow polish; validate top Houston sources (`url-103`, `104`, `105`, `106`, `110`, `115`, `116`, `117`, `118`) | Fixtures + 2 complete live runs each + `db:deliver` receipts in `events-dev` |
+| **Phase 1** | Validate Houston batch + shared adapters | Add bounded iCal `RRULE` support (and per-source `scopeWarning`), shared `ticketweb` adapter, JSON-LD detail-follow polish, and explicit `quality` policies for each validated Houston source (`url-103`, `104`, `105`, `106`, `110`, `115`, `116`, `117`, `118`); if journal probation tickets gate qualification, harden `resolveRepairs` against `quality.status === "unconfigured"` with a failure -> re-probation -> two unconfigured completes regression | Fixtures + `npm run validate:collectors` with 2 `quality.status === "passed"` complete live runs on the same frozen revision (`--as-of YYYY-MM-DD`) + matching `db:deliver` receipts in `events-dev` |
 | **Phase 2** | WebRouter Python sidecar + Wave 1 city configs | Add `discovery/` (`pyproject.toml` + `uv.lock`, `webrouter==0.18.0`), OSM + ArcGIS + Places APIs + multi-provider search + `liteparse` PDF extractor; author `sources/city-discovery/*.json` for Chicago, DC, Las Vegas, LA, Boston, NYC | Unit tests + bounded live discovery runs across all 7 Wave 1 cities with cost/coverage reports |
 | **Phase 3** | Venue Website Prober + Ticketmaster API | Build `scripts/probe-venue-websites.mjs` + `src/adapters/ticketmaster.mjs`; probe Wave 1 discovered venue websites; batch-onboard top TEC/iCal/JSON-LD/TicketWeb/LiveWhale venues | Prober unit tests + live Ticketmaster validation in 2 cities + first batch of auto-discovered venue calendars passing 2-run probation |
 | **Phase 4** | PostgreSQL Discovery Pipeline + Dashboard | Add `candidate_venues` & `discovery_leads` migration, importer script, and `?tab=discovery` dashboard view | Postgres migration/delivery tests + dashboard 1-request-per-page test |

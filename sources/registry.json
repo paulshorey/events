@@ -4517,7 +4517,7 @@
     "timeZone": "America/Chicago",
     "adapter": "jsonld",
     "coverage": "unverified",
-    "detailPattern": "^/event/",
+    "detailPattern": "^(?:https?://www\\.discoverygreen\\.com)?/event/",
     "cardSelectors": [],
     "readySelector": null,
     "notes": "Imported from events-houston research (2026-12-11): 18 upcoming events observed via JSON-LD on detail pages (/event/). Single-venue park at 1500 McKinney Street. Needs live validation and quality policy before enabling.",
@@ -4546,7 +4546,7 @@
     "timeZone": "America/Chicago",
     "adapter": "jsonld",
     "coverage": "unverified",
-    "detailPattern": "^/events/[0-9]{4}/",
+    "detailPattern": "^(?:https?://matchouston\\.org)?/events/[0-9]{4}/",
     "cardSelectors": [],
     "readySelector": null,
     "notes": "Imported from events-houston research (2026-12-11): 55 upcoming events observed via JSON-LD on detail pages (/events/YYYY/). Single-venue complex at 3400 Main Street with onsite rooms (Gallery, Matchbox 1-4) and virtual label 'Virtual Event'. Needs live validation and quality policy before enabling.",
@@ -4575,7 +4575,7 @@
     "timeZone": "America/Chicago",
     "adapter": "jsonld",
     "coverage": "unverified",
-    "detailPattern": "^/event/",
+    "detailPattern": "^(?:https?://houstonarboretum\\.org)?/event/",
     "cardSelectors": [],
     "readySelector": null,
     "notes": "Imported from events-houston research (2026-12-11): 22 upcoming events observed via JSON-LD on detail pages (/event/). Single venue at 4501 Woodway Drive. Check whether a public TEC REST API is available during validation.",
@@ -4604,7 +4604,7 @@
     "timeZone": "America/Chicago",
     "adapter": "jsonld",
     "coverage": "unverified",
-    "detailPattern": "^/event/",
+    "detailPattern": "^(?:https?://camh\\.org)?/event/",
     "cardSelectors": [],
     "readySelector": null,
     "notes": "Imported from events-houston research (2026-12-11): 18 upcoming events observed via JSON-LD on detail pages (/event/). Single venue at 5216 Montrose Boulevard. Needs live validation and quality policy before enabling.",
@@ -4633,11 +4633,11 @@
     "timeZone": "America/Chicago",
     "adapter": "icalendar",
     "apiFormat": "ics",
-    "defaultTransport": "api",
     "entrypoints": [
       {
+        "url": "https://calendar.houstonlibrary.org/ical_subscribe.php?src=p&cid=15272",
         "kind": "api",
-        "url": "https://calendar.houstonlibrary.org/ical_subscribe.php?src=p&cid=15272"
+        "depth": 0
       }
     ],
     "discoverDetails": false,
@@ -4645,7 +4645,7 @@
     "detailPattern": "^$",
     "cardSelectors": [],
     "readySelector": null,
-    "notes": "Imported from events-houston research (2026-12-11): LibCal iCalendar subscription paired with url-108. Returned no_events_in_window on Dec 11; verify feed contents and RRULE handling during validation.",
+    "notes": "Imported from events-houston research (2026-12-11): LibCal iCalendar subscription paired with url-108. Returned no_events_in_window on Dec 11; verify feed contents, RRULE handling, and a configured quality policy (two quality-passed runs on the frozen revision) before enabling.",
     "role": "public library iCalendar feed",
     "allowedHosts": [
       "calendar.houstonlibrary.org"
@@ -4671,7 +4671,7 @@
     "timeZone": "America/Chicago",
     "adapter": "discovery",
     "coverage": "unverified",
-    "detailPattern": "^/event/[0-9]+",
+    "detailPattern": "^(?:https?://calendar\\.houstonlibrary\\.org)?/event/[0-9]+",
     "cardSelectors": [],
     "readySelector": null,
     "notes": "Imported from events-houston research (2026-12-11): LibCal HTML calendar. Returned no_structured_events on Dec 11; inspect LibCal public AJAX/JSON or detail pages when building the adapter.",
@@ -4700,7 +4700,7 @@
     "timeZone": "America/Chicago",
     "adapter": "discovery",
     "coverage": "unverified",
-    "detailPattern": "^/shows/",
+    "detailPattern": "^(?:https?://www\\.mcgonigels\\.com)?/shows/",
     "cardSelectors": [],
     "readySelector": null,
     "notes": "Imported from events-houston research (2026-12-11): Single venue at 2425 Norfolk Street. Returned no_structured_events on Dec 11; needs inspected HTML/API adapter before enabling.",
@@ -4758,7 +4758,7 @@
     "timeZone": "America/Chicago",
     "adapter": "discovery",
     "coverage": "unverified",
-    "detailPattern": "^/(tickets/concerts|concerts|event)/",
+    "detailPattern": "^(?:https?://houstonsymphony\\.org)?/(?:tickets/concerts|concerts|event)/",
     "cardSelectors": [],
     "readySelector": null,
     "notes": "Imported from events-houston research (2026-12-11): Returned no_structured_events on Dec 11; inspect dynamic calendar/API and concert detail pages before enabling.",
@@ -4787,7 +4787,7 @@
     "timeZone": "America/Chicago",
     "adapter": "discovery",
     "coverage": "unverified",
-    "detailPattern": "^/event/",
+    "detailPattern": "^(?:https?://performingartshouston\\.org)?/event/",
     "cardSelectors": [],
     "readySelector": null,
     "notes": "Imported from events-houston research (2026-12-11): Returned no_structured_events on Dec 11; inspect rendered markup or feed before enabling.",
@@ -4816,7 +4816,7 @@
     "timeZone": "America/Chicago",
     "adapter": "discovery",
     "coverage": "unverified",
-    "detailPattern": "^/(calendar|event)/[^/]+/?$",
+    "detailPattern": "^(?:https?://downtownhouston\\.org)?/(?:calendar|event)/[^/?#]+/?(?:[?#].*)?$",
     "cardSelectors": [],
     "readySelector": null,
     "notes": "Imported from events-houston research (2026-12-11): Returned no_structured_events on Dec 11; inspect rendered calendar/API before enabling.",
@@ -4874,11 +4874,11 @@
     "timeZone": "America/Chicago",
     "adapter": "icalendar",
     "apiFormat": "ics",
-    "defaultTransport": "api",
     "entrypoints": [
       {
+        "url": "https://levyparkhouston.org/events-calendar/list/?ical=1",
         "kind": "api",
-        "url": "https://levyparkhouston.org/events-calendar/list/?ical=1"
+        "depth": 0
       }
     ],
     "discoverDetails": false,
@@ -4886,7 +4886,7 @@
     "detailPattern": "^$",
     "cardSelectors": [],
     "readySelector": null,
-    "notes": "Imported from events-houston research (2026-12-11): 30 upcoming events observed via TEC iCalendar feed (?ical=1). Single venue at 3801 Eastside Street. Note: parseIcs flags RRULEs unless expanded; check TEC REST API or add bounded RRULE support during validation.",
+    "notes": "Imported from events-houston research (2026-12-11): 30 upcoming events observed via TEC iCalendar feed (?ical=1). Single venue at 3801 Eastside Street. Note: parseIcs flags RRULEs unless expanded; check TEC REST API or add bounded RRULE support plus a configured quality policy (two quality-passed runs on the frozen revision) before enabling.",
     "role": "park venue iCalendar feed",
     "allowedHosts": [
       "levyparkhouston.org"
@@ -4941,11 +4941,11 @@
     "timeZone": "America/Chicago",
     "adapter": "icalendar",
     "apiFormat": "ics",
-    "defaultTransport": "api",
     "entrypoints": [
       {
+        "url": "https://www.thehobbycenter.org/events/list/?ical=1",
         "kind": "api",
-        "url": "https://www.thehobbycenter.org/events/list/?ical=1"
+        "depth": 0
       }
     ],
     "discoverDetails": false,
@@ -4953,7 +4953,7 @@
     "detailPattern": "^$",
     "cardSelectors": [],
     "readySelector": null,
-    "notes": "Imported from events-houston research (2026-12-11): 29 upcoming events observed via TEC iCalendar feed (?ical=1). Single venue at 800 Bagby Street. Note: parseIcs flags RRULEs unless expanded; check TEC REST API or add bounded RRULE support during validation.",
+    "notes": "Imported from events-houston research (2026-12-11): 29 upcoming events observed via TEC iCalendar feed (?ical=1). Single venue at 800 Bagby Street. Note: parseIcs flags RRULEs unless expanded; check TEC REST API or add bounded RRULE support plus a configured quality policy (two quality-passed runs on the frozen revision) before enabling.",
     "role": "performing arts venue iCalendar feed",
     "allowedHosts": [
       "www.thehobbycenter.org"
@@ -4979,7 +4979,7 @@
     "timeZone": "America/Chicago",
     "adapter": "jsonld",
     "coverage": "unverified",
-    "detailPattern": "^/events/(?!(?:friends-and-families-luncheon|spring-golf-classic|toddler-takeover)/?$)[^/]+/?$",
+    "detailPattern": "^(?:https?://www\\.cmhouston\\.org)?/events/(?!(?:friends-and-families-luncheon|spring-golf-classic|toddler-takeover)(?:[/?#]|$))[^/?#]+/?(?:[?#].*)?$",
     "cardSelectors": [],
     "readySelector": null,
     "notes": "Imported from events-houston research (2026-12-11): 33 upcoming events observed via JSON-LD on detail pages (excluding three non-calendar fundraiser/takeover slugs). Single venue at 1500 Binz Street. Needs live validation and quality policy before enabling.",
