@@ -273,7 +273,8 @@ function runs(result) {
   if (p) {
     output.append(el("h2", "Local ingestion pilot"));
     for (const alert of p.alerts ?? []) {
-      const node = el("p", { className: "error" }, "Pilot alert: ");
+      const node = el("p", "Pilot alert: ");
+      node.className = alert.severity === "error" ? "notice error" : "notice";
       if (alert.source) {
         node.append(
           link(alert.source, { tab: "runs", source: alert.source }),
@@ -320,8 +321,16 @@ function runs(result) {
           : null,
       }),
     );
+    const alertedHolds = new Set(
+      (p.alerts ?? [])
+        .filter((a) => a.kind === "source_held" && a.source)
+        .map((a) => a.source),
+    );
     for (const source of p.sources ?? []) {
-      if (source.action === "held" || source.action === "active")
+      if (
+        (source.action === "held" && !alertedHolds.has(source.id)) ||
+        source.action === "active"
+      )
         output.append(
           el(
             "p",

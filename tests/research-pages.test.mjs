@@ -511,4 +511,96 @@ test("every dashboard view renders exactly its advertised JSON response", async 
   await page.getByLabel("Saved preview").selectOption(report);
   await page.getByRole("button", { name: "Apply" }).click();
   await page.getByText("42 verified records", { exact: true }).waitFor();
+
+  // Verify pilot alert rendering (no [object Object], severity styling, no duplicate
+  // hold line, clears on recovery, and returns on a later failure).
+  const pilotDir = join(root, "local-ingestion");
+  const pilotJournalDir = join(pilotDir, "journal");
+  await mkdir(pilotJournalDir, { recursive: true });
+  const pilotJournal = new Journal(join(pilotJournalDir, "journal.sqlite"));
+  try {
+    pilotJournal.register([
+      { ...config, id: "url-054", intervalHours: 12 },
+    ]);
+    pilotJournal.configure("url-054", true);
+    const failRun = pilotJournal.enqueue("url-054", { asOf: "2026-12-08" });
+    const claimed = pilotJournal.claim("worker", 60000, failRun.runId);
+    pilotJournal.finish(failRun.runId, claimed.token, "repair_needed", {
+      stopReason: "source_quality_failed",
+      error: { code: "source_quality_failed", message: "below floor" },
+    });
+  } finally {
+    pilotJournal.close();
+  }
+  const staleTime = new Date(Date.now() - 4 * 3600 * 1000).toISOString();
+  await writeFile(
+    join(pilotDir, "latest.json"),
+    JSON.stringify({
+      started: staleTime,
+      finished: staleTime,
+      workerExit: 1,
+      enqueued: 0,
+    }),
+  );
+  await visit("?tab=runs", "collections", "Local ingestion pilot");
+  const alertTexts = await page.locator("#output p.notice").allTextContents();
+  assert.equal(alertTexts.length, 3);
+  for (const text of alertTexts) {
+    assert.ok(!text.includes("[object Object]"), text);
+    assert.ok(text.startsWith("Pilot alert: "), text);
+  }
+  assert.equal(await page.locator("#output p.notice.error").count(), 2);
+  assert.equal(await page.locator("#output p.notice:not(.error)").count(), 1);
+  // The held source is rendered once in alerts, not duplicated below pairs().
+  assert.equal(
+    await page.locator("#output p", { hasText: "url-054 · repair_needed" }).count(),
+    1,
+  );
+
+  // Recovery clears all pilot alerts.
+  const recoverJournal = new Journal(join(pilotJournalDir, "journal.sqlite"));
+  try {
+    recoverJournal.db
+      .prepare("UPDATE repair_jobs SET status='closed' WHERE collection_id='url-054'")
+      .run();
+    recoverJournal.db
+      .prepare("UPDATE collections SET health='healthy' WHERE id='url-054'")
+      .run();
+  } finally {
+    recoverJournal.close();
+  }
+  const freshTime = new Date().toISOString();
+  await writeFile(
+    join(pilotDir, "latest.json"),
+    JSON.stringify({
+      started: freshTime,
+      finished: freshTime,
+      workerExit: 0,
+      enqueued: 0,
+    }),
+  );
+  const recovered = await visit("?tab=runs", "collections", "Local ingestion pilot");
+  assert.equal(recovered.pilot.alerts.length, 0);
+  assert.equal(await page.locator("#output p.notice").count(), 0);
+
+  // A subsequent failure brings the alert back.
+  await writeFile(
+    join(pilotDir, "latest.json"),
+    JSON.stringify({
+      started: freshTime,
+      finished: freshTime,
+      workerExit: 2,
+      enqueued: 0,
+    }),
+  );
+  const failedAgain = await visit("?tab=runs", "collections", "Local ingestion pilot");
+  assert.deepEqual(
+    failedAgain.pilot.alerts.map((a) => a.kind),
+    ["worker_failed"],
+  );
+  assert.equal(await page.locator("#output p.notice.error").count(), 1);
+  assert.match(
+    await page.locator("#output p.notice.error").first().textContent(),
+    /^Pilot alert: Pilot worker exited with code 2/,
+  );
 });

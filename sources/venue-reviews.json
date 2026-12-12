@@ -416,11 +416,28 @@
       "bytes": 74248
     },
     {
-      "path": "venue-evidence/5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192.gz",
-      "hash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "url": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "fetchedAt": "2026-12-12T03:35:34Z",
-      "bytes": 71799
+      "url": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "retrievedAt": "2026-12-12T03:50:00Z",
+      "hash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "bytes": 70491,
+      "path": "venue-evidence/e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2.gz",
+      "note": "City of Chicago Building Footprints (Socrata syp8-uezg) for 25 verified Chicago venue buildings (including 814395 Oriental Theater 24-32 W Randolph St and 6 UChicago buildings)."
+    },
+    {
+      "url": "https://www.broadwayinchicago.com/chicago-theater-guide/james-nederlander-theatre-chicago/",
+      "retrievedAt": "2026-12-12T03:50:00Z",
+      "hash": "025af64b6f05014c88fe0269f40fa200892c536b2a1871d753e2bc7efde9c596",
+      "bytes": 196185,
+      "path": "venue-evidence/025af64b6f05014c88fe0269f40fa200892c536b2a1871d753e2bc7efde9c596.gz",
+      "note": "Broadway In Chicago official theatre guide confirming James M. Nederlander Theatre (24 W. Randolph St.) was originally the Oriental Theatre."
+    },
+    {
+      "url": "https://www.apollochicago.com/",
+      "retrievedAt": "2026-12-12T03:50:00Z",
+      "hash": "bc2a6eb58636d1ad8c29e893ffd8317430ffa4a52e9ef4cc0b4047c1c3ab6df0",
+      "bytes": 105896,
+      "path": "venue-evidence/bc2a6eb58636d1ad8c29e893ffd8317430ffa4a52e9ef4cc0b4047c1c3ab6df0.gz",
+      "note": "Apollo Theater Chicago official website confirming 2550 N Lincoln Ave, Chicago, IL 60614."
     }
   ],
   "venues": [
@@ -526,8 +543,8 @@
       "latitude": 41.7891031,
       "longitude": -87.5977878,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "498307"
     },
     {
@@ -773,8 +790,8 @@
       "latitude": 41.7884291,
       "longitude": -87.5990993,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "883256"
     },
     {
@@ -801,8 +818,8 @@
       "latitude": 41.7879935,
       "longitude": -87.5988865,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "884584"
     },
     {
@@ -879,8 +896,8 @@
       "latitude": 41.7880317,
       "longitude": -87.5997197,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "884585"
     },
     {
@@ -934,8 +951,8 @@
       "latitude": 41.8896014,
       "longitude": -87.6223201,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "350045"
     },
     {
@@ -950,8 +967,8 @@
       "latitude": 41.7901853,
       "longitude": -87.5960428,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "495164"
     },
     {
@@ -1144,7 +1161,8 @@
       "longitude": -71.070867,
       "precision": "building",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 171207
     },
     {
       "id": "copley-square-park",
@@ -1159,7 +1177,8 @@
       "longitude": -71.0761745,
       "precision": "approximate",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 342031
     },
     {
       "id": "jamaica-plain-library",
@@ -1174,7 +1193,8 @@
       "longitude": -71.1150321,
       "precision": "building",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 355758
     },
     {
       "id": "palmer-street-workshop",
@@ -1189,7 +1209,8 @@
       "longitude": -71.0829391,
       "precision": "building",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 354453
     },
     {
       "id": "paul-revere-house",
@@ -1204,7 +1225,8 @@
       "longitude": -71.0536906,
       "precision": "building",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 103513
     },
     {
       "id": "boston-central-library",
@@ -1219,7 +1241,8 @@
       "longitude": -71.0786593,
       "precision": "building",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 156199
     },
     {
       "id": "boston-central-library-teen-central",
@@ -1245,7 +1268,8 @@
       "longitude": -71.0588834,
       "precision": "building",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 341852
     },
     {
       "id": "boston-1010-mass-ave",
@@ -1260,7 +1284,8 @@
       "longitude": -71.0671679,
       "precision": "building",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 345943
     },
     {
       "id": "boston-common",
@@ -1275,7 +1300,8 @@
       "longitude": -71.0625596,
       "precision": "approximate",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 156397
     },
     {
       "id": "boston-bolling-building",
@@ -1290,7 +1316,8 @@
       "longitude": -71.083663,
       "precision": "building",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 355973
     },
     {
       "id": "boston-city-hall",
@@ -1305,7 +1332,8 @@
       "longitude": -71.0582706,
       "precision": "building",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 32856
     },
     {
       "id": "boston-artisans-asylum",
@@ -1320,7 +1348,8 @@
       "longitude": -71.1383593,
       "precision": "building",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 457918
     },
     {
       "id": "boston-building-resources",
@@ -1335,7 +1364,8 @@
       "longitude": -71.0978206,
       "precision": "building",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 134497
     },
     {
       "id": "boston-bcyf-roslindale",
@@ -1350,7 +1380,8 @@
       "longitude": -71.1277009,
       "precision": "building",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 155768
     },
     {
       "id": "boston-franklin-park",
@@ -1365,7 +1396,8 @@
       "longitude": -71.0876436,
       "precision": "approximate",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 340820
     },
     {
       "id": "boston-hibernian-hall",
@@ -1380,7 +1412,8 @@
       "longitude": -71.0820909,
       "precision": "building",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 156393
     },
     {
       "id": "boston-hunt-almont-park",
@@ -1395,7 +1428,8 @@
       "longitude": -71.0969265,
       "precision": "approximate",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 341524
     },
     {
       "id": "boston-nate-smith-house",
@@ -1410,7 +1444,8 @@
       "longitude": -71.1043307,
       "precision": "building",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 156259
     },
     {
       "id": "boston-well-coffee-house",
@@ -1425,7 +1460,8 @@
       "longitude": -71.0400589,
       "precision": "building",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 420832
     },
     {
       "id": "boston-christopher-columbus-park",
@@ -1440,7 +1476,8 @@
       "longitude": -71.0506718,
       "precision": "approximate",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 155959
     },
     {
       "id": "boston-town-field",
@@ -1455,7 +1492,8 @@
       "longitude": -71.0612206,
       "precision": "approximate",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 378423
     },
     {
       "id": "boston-lopresti-park",
@@ -1470,7 +1508,8 @@
       "longitude": -71.0435345,
       "precision": "approximate",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 342511
     },
     {
       "id": "boston-horatio-harris-park",
@@ -1485,7 +1524,8 @@
       "longitude": -71.0899965,
       "precision": "approximate",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 341993
     },
     {
       "id": "boston-86-southern-ave",
@@ -1500,7 +1540,8 @@
       "longitude": -71.0755447,
       "precision": "building",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 343067
     },
     {
       "id": "boston-coop-social-club",
@@ -1515,7 +1556,8 @@
       "longitude": -71.1089106,
       "precision": "building",
       "pointReferenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json",
-      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b"
+      "pointEvidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
+      "bostonSamId": 396999
     },
     {
       "id": "chicago-pipers-alley",
@@ -1523,14 +1565,14 @@
       "name": "Piper's Alley (The Second City)",
       "streetAddress": "230 West North Avenue",
       "type": "building",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "latitude": 41.9116375,
       "longitude": -87.636148,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "815189"
     },
     {
@@ -1539,8 +1581,8 @@
       "name": "The Second City",
       "streetAddress": "1616 North Wells Street",
       "type": "venue",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "parentId": "chicago-pipers-alley"
     },
@@ -1550,8 +1592,8 @@
       "name": "de Maat Theatre at Second City",
       "streetAddress": "230 West North Avenue",
       "type": "room",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "parentId": "chicago-pipers-alley"
     },
@@ -1561,14 +1603,14 @@
       "name": "iO Theater",
       "streetAddress": "1501 North Kingsbury Street",
       "type": "building",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "latitude": 41.9085692,
       "longitude": -87.6517131,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "309974"
     },
     {
@@ -1577,14 +1619,14 @@
       "name": "Chicago Cultural Center",
       "streetAddress": "78 East Washington Street",
       "type": "building",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "latitude": 41.8837599,
       "longitude": -87.6250188,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "354427"
     },
     {
@@ -1593,14 +1635,14 @@
       "name": "Driehaus Museum",
       "streetAddress": "40 East Erie Street",
       "type": "building",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "latitude": 41.8943254,
       "longitude": -87.6265284,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "865999"
     },
     {
@@ -1609,14 +1651,14 @@
       "name": "Redtwist Theatre",
       "streetAddress": "1044 West Bryn Mawr Avenue",
       "type": "building",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "latitude": 41.9839605,
       "longitude": -87.6570026,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "55971"
     },
     {
@@ -1625,14 +1667,14 @@
       "name": "Intuit Art Museum",
       "streetAddress": "756 North Milwaukee Avenue",
       "type": "building",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "latitude": 41.8953749,
       "longitude": -87.654642,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "868741"
     },
     {
@@ -1641,14 +1683,14 @@
       "name": "Pendry Chicago",
       "streetAddress": "230 North Michigan Avenue",
       "type": "building",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "latitude": 41.8865728,
       "longitude": -87.6249514,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "814257"
     },
     {
@@ -1657,31 +1699,32 @@
       "name": "Orchestra Hall, Symphony Center",
       "streetAddress": "220 South Michigan Avenue",
       "type": "building",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "latitude": 41.8789485,
       "longitude": -87.6251134,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "814732"
     },
     {
       "id": "chicago-reid-murdoch",
       "cityId": "chicago-il-us",
       "name": "Reid Murdoch Building",
-      "streetAddress": "333 North LaSalle Drive",
+      "streetAddress": "325 North LaSalle Drive",
       "type": "building",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "latitude": 41.8880297,
       "longitude": -87.631582,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "chicagoBldgId": "351497"
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "chicagoBldgId": "351497",
+      "addressNote": "City of Chicago footprint 351497 covers 315–331 N LaSalle Dr (primary address 325 N LaSalle Dr); Choose Chicago lists 333 N LaSalle."
     },
     {
       "id": "chicago-navy-pier",
@@ -1689,14 +1732,14 @@
       "name": "Navy Pier",
       "streetAddress": "600 East Grand Avenue",
       "type": "building",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "latitude": 41.8916466,
       "longitude": -87.6031949,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "346210"
     },
     {
@@ -1705,8 +1748,8 @@
       "name": "Chicago Children's Museum",
       "streetAddress": "700 East Grand Avenue",
       "type": "venue",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "parentId": "chicago-navy-pier"
     },
@@ -1716,14 +1759,14 @@
       "name": "The Neo-Futurist Theater",
       "streetAddress": "5153 North Ashland Avenue",
       "type": "building",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "latitude": 41.9759245,
       "longitude": -87.6688949,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "76965"
     },
     {
@@ -1732,14 +1775,14 @@
       "name": "The Lincoln Lodge Theater",
       "streetAddress": "2040 North Milwaukee Avenue",
       "type": "building",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "latitude": 41.9179534,
       "longitude": -87.6898413,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "283761"
     },
     {
@@ -1748,31 +1791,31 @@
       "name": "The Annoyance Theatre & Bar",
       "streetAddress": "851 West Belmont Avenue",
       "type": "building",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "latitude": 41.9396176,
       "longitude": -87.6513226,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "208963"
     },
     {
-      "id": "chicago-randolph-1-45",
+      "id": "chicago-oriental-theatre-building",
       "cityId": "chicago-il-us",
-      "name": "24–32 West Randolph Street",
+      "name": "Oriental Theatre Building (24–32 West Randolph Street)",
       "streetAddress": "24 West Randolph Street",
       "type": "building",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
-      "latitude": 41.8839261,
-      "longitude": -87.6286249,
+      "latitude": 41.8848651,
+      "longitude": -87.6288606,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "chicagoBldgId": "847027"
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "chicagoBldgId": "814395"
     },
     {
       "id": "chicago-nederlander-theatre",
@@ -1780,10 +1823,10 @@
       "name": "James M. Nederlander Theatre",
       "streetAddress": "24 West Randolph Street",
       "type": "venue",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://www.broadwayinchicago.com/chicago-theater-guide/james-nederlander-theatre-chicago/",
+      "evidenceHash": "025af64b6f05014c88fe0269f40fa200892c536b2a1871d753e2bc7efde9c596",
       "verifiedAt": "2026-12-12T03:35:34Z",
-      "parentId": "chicago-randolph-1-45"
+      "parentId": "chicago-oriental-theatre-building"
     },
     {
       "id": "chicago-32-randolph",
@@ -1791,10 +1834,10 @@
       "name": "32 West Randolph Street",
       "streetAddress": "32 West Randolph Street",
       "type": "venue",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
-      "parentId": "chicago-randolph-1-45"
+      "parentId": "chicago-oriental-theatre-building"
     },
     {
       "id": "chicago-rate-field",
@@ -1802,14 +1845,14 @@
       "name": "Rate Field (Guaranteed Rate Field)",
       "streetAddress": "333 West 35th Street",
       "type": "building",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "latitude": 41.8305102,
       "longitude": -87.6336529,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "417225"
     },
     {
@@ -1818,14 +1861,14 @@
       "name": "Griffin Museum of Science and Industry",
       "streetAddress": "5700 South DuSable Lake Shore Drive",
       "type": "building",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "latitude": 41.7909688,
       "longitude": -87.5827966,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "491095"
     },
     {
@@ -1834,14 +1877,14 @@
       "name": "182 North Wabash Avenue",
       "streetAddress": "182 North Wabash Avenue",
       "type": "building",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "latitude": 41.8854581,
       "longitude": -87.6267348,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "814342"
     },
     {
@@ -1850,14 +1893,14 @@
       "name": "Chicago Architecture Center",
       "streetAddress": "111 East Wacker Drive",
       "type": "building",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "latitude": 41.887666,
       "longitude": -87.6235963,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "351639"
     },
     {
@@ -1866,14 +1909,14 @@
       "name": "Chopin Theatre",
       "streetAddress": "1543 West Division Street",
       "type": "building",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "verifiedAt": "2026-12-12T03:35:34Z",
       "latitude": 41.9029814,
       "longitude": -87.6668184,
       "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "pointEvidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
       "chicagoBldgId": "322602"
     },
     {
@@ -1882,15 +1925,10 @@
       "name": "Apollo Theater",
       "streetAddress": "2550 North Lincoln Avenue",
       "type": "building",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
+      "referenceUrl": "https://www.apollochicago.com/",
+      "evidenceHash": "bc2a6eb58636d1ad8c29e893ffd8317430ffa4a52e9ef4cc0b4047c1c3ab6df0",
       "verifiedAt": "2026-12-12T03:35:34Z",
-      "latitude": 41.9283942,
-      "longitude": -87.6524357,
-      "precision": "building",
-      "pointReferenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
-      "pointEvidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "chicagoBldgId": "252068"
+      "addressNote": "Official website confirms 2550 N Lincoln Ave; unpinned because City of Chicago building footprints do not list an even-numbered 2550 N Lincoln footprint."
     }
   ],
   "mappings": [
@@ -4645,16 +4683,19 @@
       "affected": 349,
       "basis": "The Second City operates inside the Piper's Alley building at 1616 N. Wells St. / 230 W. North Ave. (City of Chicago building ID 815189).",
       "venueId": "chicago-second-city",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "1616 N. Wells St., Chicago, 60614"
+        "1616 N. Wells St."
       ],
       "sourceExample": {
         "recordKey": "10285750",
         "pageId": 110,
         "captureHash": "a68e79fc59c5659c111bcd19f97790ec4afab772b6317b456f8ce8ccc5935b63"
-      }
+      },
+      "sourceStreets": [
+        "1616 N. Wells St."
+      ]
     },
     {
       "collectionId": "url-039",
@@ -4666,16 +4707,19 @@
       "affected": 36,
       "basis": "de Maat Theatre at Second City is located inside Piper's Alley at 230 W. North Ave. (City of Chicago building ID 815189).",
       "venueId": "chicago-demaat-second-city",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "230 W North Ave, Chicago, 60610"
+        "230 W North Ave"
       ],
       "sourceExample": {
         "recordKey": "10284321",
         "pageId": 113,
         "captureHash": "cbfbf74b0ffff548dcf5445e83ca9de604f1f0f4ab9be9be88d211a39823e37e"
-      }
+      },
+      "sourceStreets": [
+        "230 W North Ave"
+      ]
     },
     {
       "collectionId": "url-039",
@@ -4687,16 +4731,19 @@
       "affected": 429,
       "basis": "City of Chicago building footprint 309974 confirms 1501–1505 N. Kingsbury St. for iO Theater.",
       "venueId": "chicago-io-theater",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "1501 N. Kingsbury St., Chicago, IL, 60642"
+        "1501 N. Kingsbury St."
       ],
       "sourceExample": {
         "recordKey": "10292574",
         "pageId": 111,
         "captureHash": "194020e54862444e4e5358310b4070f6108a5b4d630d660467f9a6f35bfe3a92"
-      }
+      },
+      "sourceStreets": [
+        "1501 N. Kingsbury St."
+      ]
     },
     {
       "collectionId": "url-039",
@@ -4708,16 +4755,19 @@
       "affected": 53,
       "basis": "Duplicate Choose Chicago TEC venue ID for iO Theater at 1501 N. Kingsbury St. (building ID 309974).",
       "venueId": "chicago-io-theater",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "The iO Theater, 1501 N Kingsbury St, Chicago, IL 60642, USA,, IL"
+        "The iO Theater, 1501 N Kingsbury St, Chicago, IL 60642, USA,"
       ],
       "sourceExample": {
         "recordKey": "10291259",
         "pageId": 111,
         "captureHash": "194020e54862444e4e5358310b4070f6108a5b4d630d660467f9a6f35bfe3a92"
-      }
+      },
+      "sourceStreets": [
+        "The iO Theater, 1501 N Kingsbury St, Chicago, IL 60642, USA,"
+      ]
     },
     {
       "collectionId": "url-039",
@@ -4729,16 +4779,19 @@
       "affected": 106,
       "basis": "City of Chicago building footprint 354427 confirms Chicago Cultural Center at 78 E. Washington St.",
       "venueId": "chicago-cultural-center",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "78 E Washington St, Chicago, 60602"
+        "78 E Washington St"
       ],
       "sourceExample": {
         "recordKey": "10313151",
         "pageId": 110,
         "captureHash": "a68e79fc59c5659c111bcd19f97790ec4afab772b6317b456f8ce8ccc5935b63"
-      }
+      },
+      "sourceStreets": [
+        "78 E Washington St"
+      ]
     },
     {
       "collectionId": "url-039",
@@ -4750,16 +4803,19 @@
       "affected": 139,
       "basis": "City of Chicago building footprint 865999 confirms Driehaus Museum at 40 E. Erie St.",
       "venueId": "chicago-driehaus-museum",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "40 E Erie St, Chicago, 60611"
+        "40 E Erie St"
       ],
       "sourceExample": {
         "recordKey": "10326212",
         "pageId": 107,
         "captureHash": "7e97591c9d0a212309f15a5a02da19cdf11415282ba840d09ced9dfd15441076"
-      }
+      },
+      "sourceStreets": [
+        "40 E Erie St"
+      ]
     },
     {
       "collectionId": "url-039",
@@ -4771,16 +4827,19 @@
       "affected": 83,
       "basis": "City of Chicago building footprint 55971 confirms Redtwist Theatre at 1044 W. Bryn Mawr Ave.",
       "venueId": "chicago-redtwist-theatre",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "1044 W. Bryn Mawr Ave, Chicago, IL, 60660"
+        "1044 W. Bryn Mawr Ave"
       ],
       "sourceExample": {
         "recordKey": "10310500",
         "pageId": 109,
         "captureHash": "1634f7496ceccd61ff24d5144dd74465a98b411c452cd83f681b7b2ae3b2196a"
-      }
+      },
+      "sourceStreets": [
+        "1044 W. Bryn Mawr Ave"
+      ]
     },
     {
       "collectionId": "url-039",
@@ -4792,16 +4851,19 @@
       "affected": 62,
       "basis": "City of Chicago building footprint 868741 confirms Intuit Art Museum at 756 N. Milwaukee Ave.",
       "venueId": "chicago-intuit-art-museum",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "756 N Milwaukee Ave, Chicago, 60642"
+        "756 N Milwaukee Ave"
       ],
       "sourceExample": {
         "recordKey": "10314782",
         "pageId": 107,
         "captureHash": "7e97591c9d0a212309f15a5a02da19cdf11415282ba840d09ced9dfd15441076"
-      }
+      },
+      "sourceStreets": [
+        "756 N Milwaukee Ave"
+      ]
     },
     {
       "collectionId": "url-039",
@@ -4816,13 +4878,16 @@
       "evidenceHash": "da51fa7aedf5463ee90432e123501d3f5205b5add0ffe7bc8e78b2f0eca3c5b2",
       "referenceUrl": "https://api.mapme.com/api/stories/aggregated/uchicago-directory",
       "sourceAddresses": [
-        "5535 S. Ellis, Chicago, IL, 60637, Chicago, 60637"
+        "5535 S. Ellis, Chicago, IL, 60637"
       ],
       "sourceExample": {
         "recordKey": "10325712",
         "pageId": 144,
         "captureHash": "5419b366ea9a64d076f1098ca0eb2fc0352652b55928f6278fe74054b963c4e7"
-      }
+      },
+      "sourceStreets": [
+        "5535 S. Ellis, Chicago, IL, 60637"
+      ]
     },
     {
       "collectionId": "url-039",
@@ -4834,16 +4899,19 @@
       "affected": 43,
       "basis": "City of Chicago building footprint 814257 confirms Pendry Chicago at 230 N. Michigan Ave.",
       "venueId": "chicago-pendry",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "230 N Michigan Ave, Chicago, IL, 60601"
+        "230 N Michigan Ave"
       ],
       "sourceExample": {
         "recordKey": "10334685",
         "pageId": 108,
         "captureHash": "7711be4d4e6ec11d7500aa1d3cb176c4fd96b33d710c157a831dfe9d9ef6faeb"
-      }
+      },
+      "sourceStreets": [
+        "230 N Michigan Ave"
+      ]
     },
     {
       "collectionId": "url-039",
@@ -4855,16 +4923,19 @@
       "affected": 106,
       "basis": "City of Chicago building footprint 814732 confirms Orchestra Hall / Symphony Center at 220 S. Michigan Ave.",
       "venueId": "chicago-symphony-center",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "220 S. Michigan Ave., Chicago, IL, 60604"
+        "220 S. Michigan Ave."
       ],
       "sourceExample": {
         "recordKey": "10288586",
         "pageId": 119,
         "captureHash": "75d6d7939ddfb5bee19f1af0048ffc1d7ca029ccf3daeed3787c249f90026c72"
-      }
+      },
+      "sourceStreets": [
+        "220 S. Michigan Ave."
+      ]
     },
     {
       "collectionId": "url-039",
@@ -4876,16 +4947,19 @@
       "affected": 42,
       "basis": "City of Chicago building footprint 351497 confirms Reid Murdoch Building at 315–333 N. LaSalle Dr.",
       "venueId": "chicago-reid-murdoch",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "333 N LaSalle, Chicago"
+        "333 N LaSalle"
       ],
       "sourceExample": {
         "recordKey": "10338814",
         "pageId": 146,
         "captureHash": "fa39762d865cf880c4dd20d9e03dc26adb3ffd94b4d7fe5f86fbb01ccc02fc28"
-      }
+      },
+      "sourceStreets": [
+        "333 N LaSalle"
+      ]
     },
     {
       "collectionId": "url-039",
@@ -4897,10 +4971,10 @@
       "affected": 36,
       "basis": "City of Chicago building footprint 346210 confirms Navy Pier at 600–1000 E. Grand Ave.",
       "venueId": "chicago-navy-pier",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "Chicago"
+        "Navy Pier"
       ],
       "sourceExample": {
         "recordKey": "10328473",
@@ -4918,16 +4992,19 @@
       "affected": 41,
       "basis": "Chicago Children's Museum is located at 700 E. Grand Ave. inside Navy Pier (building ID 346210).",
       "venueId": "chicago-childrens-museum",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "700 E. Grand Ave., Chicago, IL, 60611"
+        "700 E. Grand Ave."
       ],
       "sourceExample": {
         "recordKey": "10314178",
         "pageId": 107,
         "captureHash": "7e97591c9d0a212309f15a5a02da19cdf11415282ba840d09ced9dfd15441076"
-      }
+      },
+      "sourceStreets": [
+        "700 E. Grand Ave."
+      ]
     },
     {
       "collectionId": "url-039",
@@ -4939,16 +5016,19 @@
       "affected": 104,
       "basis": "City of Chicago building footprint 76965 confirms The Neo-Futurist Theater at 5153 N. Ashland Ave.",
       "venueId": "chicago-neo-futurist",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "5153 N. Ashland Ave., Chicago, IL, 60640"
+        "5153 N. Ashland Ave."
       ],
       "sourceExample": {
         "recordKey": "10290813",
         "pageId": 148,
         "captureHash": "a6ebca91270a6cecce57f55d26108b24063df9260f37d7ba08c9c66fab26f3e1"
-      }
+      },
+      "sourceStreets": [
+        "5153 N. Ashland Ave."
+      ]
     },
     {
       "collectionId": "url-039",
@@ -4960,16 +5040,19 @@
       "affected": 111,
       "basis": "City of Chicago building footprint 283761 confirms The Lincoln Lodge Theater at 2040 N. Milwaukee Ave.",
       "venueId": "chicago-lincoln-lodge",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "2040 N. Milwaukee Ave., Chicago, 60647"
+        "2040 N. Milwaukee Ave."
       ],
       "sourceExample": {
         "recordKey": "10291014",
         "pageId": 126,
         "captureHash": "07178666c50f1f3443bd63c3fffcf2dc732ae68ac4ca9d01baa191d4cb923932"
-      }
+      },
+      "sourceStreets": [
+        "2040 N. Milwaukee Ave."
+      ]
     },
     {
       "collectionId": "url-039",
@@ -4981,16 +5064,19 @@
       "affected": 99,
       "basis": "City of Chicago building footprint 208963 confirms The Annoyance Theatre at 851 W. Belmont Ave.",
       "venueId": "chicago-annoyance-theatre",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "851 W. Belmont Ave., Chicago, IL, 60657"
+        "851 W. Belmont Ave."
       ],
       "sourceExample": {
         "recordKey": "10291138",
         "pageId": 113,
         "captureHash": "cbfbf74b0ffff548dcf5445e83ca9de604f1f0f4ab9be9be88d211a39823e37e"
-      }
+      },
+      "sourceStreets": [
+        "851 W. Belmont Ave."
+      ]
     },
     {
       "collectionId": "url-039",
@@ -5002,16 +5088,19 @@
       "affected": 100,
       "basis": "Duplicate Choose Chicago TEC venue ID for Annoyance Theatre & Bar at 851 W. Belmont Ave., 2nd Fl. (building ID 208963).",
       "venueId": "chicago-annoyance-theatre",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "851 W. Belmont Ave., 2nd Fl., Chicago, IL, 60657"
+        "851 W. Belmont Ave., 2nd Fl."
       ],
       "sourceExample": {
         "recordKey": "10290380",
         "pageId": 199,
         "captureHash": "65e7ecd093cdef4a3b519c5c7ce918ab119e5a2102385a31fceffa6c52dff5ab"
-      }
+      },
+      "sourceStreets": [
+        "851 W. Belmont Ave., 2nd Fl."
+      ]
     },
     {
       "collectionId": "url-039",
@@ -5021,18 +5110,21 @@
       "label": "James M. Nederlander Theatre",
       "decision": "accepted",
       "affected": 28,
-      "basis": "City of Chicago building footprint 847027 (1–45 W. Randolph St.) confirms James M. Nederlander Theatre at 24 W. Randolph St.",
+      "basis": "Choose Chicago venue ID 91946 identifies James M. Nederlander Theatre at 24 W. Randolph St., verified against Broadway In Chicago (formerly Oriental Theatre) and City of Chicago footprint 814395 (24–32 W Randolph St).",
       "venueId": "chicago-nederlander-theatre",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "025af64b6f05014c88fe0269f40fa200892c536b2a1871d753e2bc7efde9c596",
+      "referenceUrl": "https://www.broadwayinchicago.com/chicago-theater-guide/james-nederlander-theatre-chicago/",
       "sourceAddresses": [
-        "24 W. Randolph St., Chicago, 60603"
+        "24 W. Randolph St."
       ],
       "sourceExample": {
         "recordKey": "10267454",
         "pageId": 142,
         "captureHash": "75c05a2f05c49808ce80df5307b85331a72a8c649b847f041762f68d55b0fb8e"
-      }
+      },
+      "sourceStreets": [
+        "24 W. Randolph St."
+      ]
     },
     {
       "collectionId": "url-039",
@@ -5042,18 +5134,21 @@
       "label": "Kermess",
       "decision": "accepted",
       "affected": 25,
-      "basis": "City of Chicago building footprint 847027 (1–45 W. Randolph St.) confirms 32 W. Randolph St., Floor 14.",
+      "basis": "Choose Chicago venue ID 1508868 identifies 32 W Randolph St, Floor 14, inside City of Chicago footprint 814395 (Oriental Theater building, 24–32 W Randolph St).",
       "venueId": "chicago-32-randolph",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "32 W Randolph St, Floor 14, Chicago, 60601"
+        "32 W Randolph St, Floor 14"
       ],
       "sourceExample": {
         "recordKey": "10318445",
         "pageId": 110,
         "captureHash": "a68e79fc59c5659c111bcd19f97790ec4afab772b6317b456f8ce8ccc5935b63"
-      }
+      },
+      "sourceStreets": [
+        "32 W Randolph St, Floor 14"
+      ]
     },
     {
       "collectionId": "url-039",
@@ -5065,16 +5160,19 @@
       "affected": 34,
       "basis": "City of Chicago building footprint 417225 confirms Guaranteed Rate Field / Rate Field at 333 W. 35th St.",
       "venueId": "chicago-rate-field",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "333 W 35th St, Chicago, 60616"
+        "333 W 35th St"
       ],
       "sourceExample": {
         "recordKey": "10317526",
         "pageId": 107,
         "captureHash": "7e97591c9d0a212309f15a5a02da19cdf11415282ba840d09ced9dfd15441076"
-      }
+      },
+      "sourceStreets": [
+        "333 W 35th St"
+      ]
     },
     {
       "collectionId": "url-039",
@@ -5086,16 +5184,19 @@
       "affected": 34,
       "basis": "City of Chicago building footprint 491095 confirms Griffin Museum of Science and Industry at 5700 S. DuSable Lake Shore Dr.",
       "venueId": "chicago-griffin-msi",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "5700 S DuSable Lake Shore Drive, Chicago, 60637"
+        "5700 S DuSable Lake Shore Drive"
       ],
       "sourceExample": {
         "recordKey": "10334255",
         "pageId": 107,
         "captureHash": "7e97591c9d0a212309f15a5a02da19cdf11415282ba840d09ced9dfd15441076"
-      }
+      },
+      "sourceStreets": [
+        "5700 S DuSable Lake Shore Drive"
+      ]
     },
     {
       "collectionId": "url-039",
@@ -5107,16 +5208,19 @@
       "affected": 34,
       "basis": "City of Chicago building footprint 814342 confirms 182 N. Wabash Ave.",
       "venueId": "chicago-182-wabash",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "182 N. Wabash Ave., Chicago, 60601"
+        "182 N. Wabash Ave."
       ],
       "sourceExample": {
         "recordKey": "10331969",
         "pageId": 107,
         "captureHash": "7e97591c9d0a212309f15a5a02da19cdf11415282ba840d09ced9dfd15441076"
-      }
+      },
+      "sourceStreets": [
+        "182 N. Wabash Ave."
+      ]
     },
     {
       "collectionId": "url-039",
@@ -5128,16 +5232,19 @@
       "affected": 34,
       "basis": "City of Chicago building footprint 351639 confirms Chicago Architecture Center at 111 E. Wacker Dr.",
       "venueId": "chicago-architecture-center",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "111 E. Wacker Dr., Chicago, 60601"
+        "111 E. Wacker Dr."
       ],
       "sourceExample": {
         "recordKey": "10315027",
         "pageId": 107,
         "captureHash": "7e97591c9d0a212309f15a5a02da19cdf11415282ba840d09ced9dfd15441076"
-      }
+      },
+      "sourceStreets": [
+        "111 E. Wacker Dr."
+      ]
     },
     {
       "collectionId": "url-039",
@@ -5149,10 +5256,10 @@
       "affected": 21,
       "basis": "City of Chicago building footprint 322602 confirms Chopin Theatre at 1543 W. Division St.",
       "venueId": "chicago-chopin-theatre",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "e3d9a41b3a38a90d08d107f6e84ff6dfbd2750d2713829b0b9544004535169d2",
+      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'814395'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
       "sourceAddresses": [
-        "1543 West Division Street, Chicago, 60642"
+        "1543 West Division Street"
       ],
       "sourceExample": {
         "recordKey": "10327592",
@@ -5168,18 +5275,21 @@
       "label": "Apollo Theater",
       "decision": "accepted",
       "affected": 20,
-      "basis": "City of Chicago building footprint 252068 confirms Apollo Theater at 2550 N. Lincoln Ave.",
+      "basis": "Choose Chicago venue ID 439148 identifies Apollo Theater at 2550 N. Lincoln Ave., confirmed by apollochicago.com (left unpinned pending an official building footprint for 2550 N Lincoln).",
       "venueId": "chicago-apollo-theater",
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "bc2a6eb58636d1ad8c29e893ffd8317430ffa4a52e9ef4cc0b4047c1c3ab6df0",
+      "referenceUrl": "https://www.apollochicago.com/",
       "sourceAddresses": [
-        "2550 N. Lincoln Ave., Chicago, 60614"
+        "2550 N. Lincoln Ave."
       ],
       "sourceExample": {
         "recordKey": "10289784",
         "pageId": 109,
         "captureHash": "1634f7496ceccd61ff24d5144dd74465a98b411c452cd83f681b7b2ae3b2196a"
-      }
+      },
+      "sourceStreets": [
+        "2550 N. Lincoln Ave."
+      ]
     },
     {
       "collectionId": "url-039",
@@ -5191,10 +5301,10 @@
       "affected": 64,
       "basis": "Choose Chicago venue ID 91843 labels 'United Center' with conflicting street address 'main stage is located at 2550 N. Lincoln Ave., Chicago, IL 60614' (Apollo Theater); held as ambiguous.",
       "venueId": null,
-      "evidenceHash": "5e7988dc9d75361afe682e014240efb00502eeacddc75c21b066ad8410765192",
-      "referenceUrl": "https://data.cityofchicago.org/resource/syp8-uezg.json?$where=bldg_id%20IN%20('309974'%2C'354427'%2C'865999'%2C'55971'%2C'868741'%2C'814257'%2C'814732'%2C'351497'%2C'346210'%2C'76965'%2C'283761'%2C'208963'%2C'847027'%2C'417225'%2C'491095'%2C'814342'%2C'351639'%2C'322602'%2C'815189'%2C'252068'%2C'350045'%2C'495164'%2C'884585'%2C'498307'%2C'884584'%2C'883256')&$limit=50",
+      "evidenceHash": "bc2a6eb58636d1ad8c29e893ffd8317430ffa4a52e9ef4cc0b4047c1c3ab6df0",
+      "referenceUrl": "https://www.apollochicago.com/",
       "sourceAddresses": [
-        "main stage is located at 2550 N. Lincoln Ave., Chicago, IL 60614, Chicago, 60610."
+        "main stage is located at 2550 N. Lincoln Ave., Chicago, IL 60614"
       ],
       "sourceExample": {
         "recordKey": "10279679",
@@ -5215,7 +5325,10 @@
       "evidenceHash": "26d49126303e6f069ab868961e8b0ebd93909540ab640d7f8eb77045b03ea525",
       "referenceUrl": "https://www.paulreverehouse.org/hours-prices/",
       "sourceAddresses": [
-        "19 N Square, Boston, MA, 02113"
+        "19 N Square"
+      ],
+      "sourceStreets": [
+        "19 N Square"
       ]
     }
   ],
@@ -5763,7 +5876,7 @@
       "label": "30 Dimock Street",
       "affected": 20,
       "decision": "ambiguous",
-      "basis": "Boston.gov reuses 30 Dimock Street (Office of Returning Citizens) for both in-person BPL Career Services and online Zoom 'Build Your Credit' sessions; held as ambiguous until per-occurrence attendance is separated.",
+      "basis": "Boston.gov reuses 30 Dimock Street (Office of Returning Citizens) for both in-person BPL Career Services and hybrid/Zoom 'Build Your Credit' sessions; held as ambiguous until per-occurrence attendance is separated.",
       "evidenceHash": "0f106df09731c87d5992ebf40c3f04a905d8a3204e6b48e843cc7496c82c899b",
       "referenceUrl": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0/query?where=SAM_ADDRESS_ID+IN+%28171207%2C342031%2C355758%2C354453%2C103513%2C156199%2C341852%2C345943%2C156397%2C355973%2C32856%2C457918%2C134497%2C155768%2C340820%2C156393%2C341524%2C156259%2C420832%2C155959%2C378423%2C342511%2C341993%2C343067%2C396999%29&outFields=SAM_ADDRESS_ID%2CFULL_ADDRESS%2CMAILING_NEIGHBORHOOD%2CZIP_CODE&outSR=4326&f=json"
     }

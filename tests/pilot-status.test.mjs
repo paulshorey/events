@@ -66,7 +66,9 @@ test("pilot status surfaces alerts for held sources, stale ticks, worker errors,
   const directory = join(root, "local-ingestion"),
     dir = join(directory, "journal");
   const nowMs = Date.parse("2026-12-11T18:00:00.000Z");
-  const journal = new Journal(join(dir, "journal.sqlite"), () => nowMs);
+  const heldAtMs = Date.parse("2026-12-08T02:17:00.000Z");
+  let clockMs = heldAtMs;
+  const journal = new Journal(join(dir, "journal.sqlite"), () => clockMs);
   const config = {
     id: "url-054",
     sourceKey: "boston.gov",
@@ -76,9 +78,10 @@ test("pilot status surfaces alerts for held sources, stale ticks, worker errors,
   };
   journal.register([config]);
   journal.configure(config.id, true);
-  const id = journal.enqueue(config.id, { asOf: "2026-12-08" }).runId;
-  const run = journal.claim("worker", 60000, id);
-  journal.finish(id, run.token, "repair_needed", {
+  // Schedule so nextDueAt is in the future relative to heldAtMs (must never be used as since).
+  const [job] = journal.schedule({ asOf: "2026-12-08" });
+  const run = journal.claim("worker", 60000, job.runId);
+  journal.finish(job.runId, run.token, "repair_needed", {
     stopReason: "source_quality_failed",
     error: { code: "source_quality_failed", message: "textLocation below 0.9" },
   });
@@ -111,4 +114,6 @@ test("pilot status surfaces alerts for held sources, stale ticks, worker errors,
   const held = status.alerts.find((a) => a.kind === "source_held");
   assert.equal(held.source, "url-054");
   assert.equal(held.code, "repair_needed");
+  assert.equal(held.since, new Date(heldAtMs).toISOString());
+  assert.notEqual(held.since, status.sources[0].nextDueAt);
 });

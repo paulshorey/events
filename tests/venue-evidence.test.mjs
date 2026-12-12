@@ -5,9 +5,14 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { gunzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { connect, migrate } from "../src/storage/postgres.mjs";
-import { applyVenueReviews } from "../src/storage/venue-reviews.mjs";
+import {
+  applyVenueReviews,
+  replayVenueRun,
+} from "../src/storage/venue-reviews.mjs";
+import { tribePlaceClaims } from "../src/place-claims.mjs";
+import { eventRecord } from "../src/records.mjs";
 import { disposableDatabase } from "./helpers/postgres.mjs";
 
 const reviewUrl = new URL("../sources/venue-reviews.json", import.meta.url);
@@ -277,7 +282,7 @@ test("the Javits building pin falls inside the city's named footprint", () => {
   );
 });
 
-test("City of Chicago footprint pins fall inside their archived official building polygons", () => {
+test("City of Chicago footprint pins fall inside their archived official building polygons and match building address range and parity", () => {
   const chicagoFootprintVenues = seed.venues.filter((v) => v.chicagoBldgId);
   assert.ok(chicagoFootprintVenues.length >= 25);
   for (const v of chicagoFootprintVenues) {
@@ -290,6 +295,18 @@ test("City of Chicago footprint pins fall inside their archived official buildin
       `missing Chicago building ${v.chicagoBldgId} for ${v.id}`,
     );
     assert.equal(v.precision, "building", v.id);
+    const num = Number((v.streetAddress.match(/^\d+/) ?? [])[0]);
+    const low = Number(building.f_add1),
+      high = Number(building.t_add1);
+    assert.ok(
+      Number.isFinite(num) && num >= low && num <= high,
+      `${v.id} (${v.streetAddress}) outside ${low}-${high} for bldg ${v.chicagoBldgId}`,
+    );
+    assert.equal(
+      num % 2,
+      low % 2,
+      `${v.id} (${v.streetAddress}) street parity mismatch vs ${low}-${high} (${building.bldg_name1})`,
+    );
     const polys =
       building.the_geom.type === "MultiPolygon"
         ? building.the_geom.coordinates
@@ -303,9 +320,22 @@ test("City of Chicago footprint pins fall inside their archived official buildin
       `point outside polygon for ${v.id} (bldg ${v.chicagoBldgId})`,
     );
   }
+  const nederlander = seed.venues.find(
+    (v) => v.id === "chicago-nederlander-theatre",
+  );
+  const orientalBuilding = seed.venues.find(
+    (v) => v.id === nederlander.parentId,
+  );
+  assert.equal(orientalBuilding.chicagoBldgId, "814395");
+  const nedEvidence = bodies.get(nederlander.evidenceHash).toString("utf8");
+  assert.match(nedEvidence, /Oriental Theatre/i);
+  assert.match(nedEvidence, /24\s*W/i);
+  const apollo = seed.venues.find((v) => v.id === "chicago-apollo-theater");
+  assert.equal(apollo.latitude, undefined);
+  assert.equal(apollo.chicagoBldgId, undefined);
 });
 
-test("Boston SAM venue pins match their archived official City of Boston SAM coordinates", () => {
+test("Boston SAM venue pins match their specific archived official City of Boston SAM address ID and coordinates", () => {
   const bostonDirect = seed.venues.filter(
     (v) => v.cityId === "boston-ma-us" && v.latitude != null,
   );
@@ -315,15 +345,337 @@ test("Boston SAM venue pins match their archived official City of Boston SAM coo
   );
   assert.ok(samRef);
   const sam = JSON.parse(bodies.get(samRef.hash));
-  const points = sam.features.map((f) => ({
-    lat: Number(f.geometry.y.toFixed(7)),
-    lng: Number(f.geometry.x.toFixed(7)),
-  }));
+  const bySamId = new Map(
+    sam.features.map((f) => [
+      f.attributes.sam_address_id,
+      {
+        fullAddress: String(f.attributes.full_address),
+        lat: Number(f.geometry.y.toFixed(7)),
+        lng: Number(f.geometry.x.toFixed(7)),
+      },
+    ]),
+  );
   for (const v of bostonDirect) {
     assert.equal(v.pointEvidenceHash, samRef.hash, v.id);
+    assert.ok(v.bostonSamId != null, `missing bostonSamId for ${v.id}`);
+    const samPoint = bySamId.get(v.bostonSamId);
     assert.ok(
-      points.some((p) => p.lat === v.latitude && p.lng === v.longitude),
-      `missing SAM coordinate match for ${v.id}`,
+      samPoint,
+      `missing SAM feature ${v.bostonSamId} for ${v.id}`,
+    );
+    assert.equal(v.latitude, samPoint.lat, `lat mismatch for ${v.id}`);
+    assert.equal(v.longitude, samPoint.lng, `lng mismatch for ${v.id}`);
+    const num = (v.streetAddress.match(/^\d+/) ?? [])[0];
+    assert.ok(
+      num && samPoint.fullAddress.startsWith(num + " "),
+      `${v.id} (${v.streetAddress}) does not match SAM ${v.bostonSamId} (${samPoint.fullAddress})`,
     );
   }
+});
+
+test("frozen TEC replay recovers base-format listing claims, preserves detail projections, rejects duplicates, and enforces street guards", async (t) => {
+  const url = await disposableDatabase(t);
+  if (!url) return t.skip("Disposable PostgreSQL unavailable");
+  const db = await connect(url);
+  t.after(() => db.end());
+  await migrate(db);
+  const prhConfig = {
+    id: "url-099",
+    sourceKey: "paulreverehouse.org",
+    url: "https://www.paulreverehouse.org/events/",
+    apiEndpoint:
+      "https://www.paulreverehouse.org/wp-json/tribe/events/v1/events",
+    adapter: "tribe",
+    group: "Boston",
+    cityMarket: "Boston",
+    timeZone: "America/New_York",
+    categoryHints: ["museum"],
+  };
+  const apiUrl =
+    "https://www.paulreverehouse.org/wp-json/tribe/events/v1/events?per_page=50&page=1";
+  const tecVenue = {
+    id: 821,
+    venue: "The Paul Revere House",
+    address: "19 N Square",
+    city: "Boston",
+    stateprovince: "MA",
+    zip: "02113",
+    url: "https://www.paulreverehouse.org/venue/the-paul-revere-house/",
+  };
+  const tecBody = JSON.stringify({
+    total: 2,
+    total_pages: 1,
+    events: [
+      {
+        id: 18091,
+        title: "Craft Demo",
+        url: "https://www.paulreverehouse.org/event/craft-demo/",
+        start_date: "2026-12-05 11:00:00",
+        end_date: "2026-12-05 15:00:00",
+        venue: tecVenue,
+      },
+      {
+        id: 18092,
+        title: "Detail-Enriched Talk",
+        url: "https://www.paulreverehouse.org/event/detail-talk/",
+        start_date: "2026-12-06 11:00:00",
+        end_date: "2026-12-06 15:00:00",
+        venue: tecVenue,
+      },
+    ],
+  });
+  const tecHash = createHash("sha256").update(tecBody).digest("hex");
+  const detailHash = createHash("sha256").update("detail-html").digest("hex");
+
+  // Base-format record emitted by eventRecord() without tribePlaceClaims has
+  // generic unscoped placeClaims (namespace: null, nativeId: null).
+  const baseRecord = (id, title) =>
+    eventRecord(
+      prhConfig,
+      {
+        id: String(id),
+        title,
+        url: `https://www.paulreverehouse.org/event/${id}/`,
+        startDate: "2026-12-05",
+        endDate: "2026-12-05",
+        location: {
+          venue: "The Paul Revere House",
+          address: "19 N Square",
+          locality: "Boston",
+          region: "MA",
+          postalCode: "02113",
+          basis: "source venue",
+        },
+      },
+      { url: apiUrl, jsonPath: `$.events[id=${id}]`, contentHash: tecHash },
+    );
+  const listing1 = baseRecord(18091, "Craft Demo");
+  const listing2 = baseRecord(18092, "Detail-Enriched Talk");
+  assert.equal(listing1.placeClaims[0].namespace, null);
+  assert.equal(listing1.placeClaims[0].nativeId, null);
+
+  const runId = "00000000-0000-0000-0000-000000000099";
+  await db.query("INSERT INTO sources(id) VALUES ('paulreverehouse.org')");
+  await db.query(
+    "INSERT INTO collections(id,source_id,url,latest_revision) VALUES ('url-099','paulreverehouse.org',$1,'rev1')",
+    [prhConfig.url],
+  );
+  await db.query(
+    "INSERT INTO collection_revisions(collection_id,revision,config) VALUES ('url-099','rev1',$1)",
+    [prhConfig],
+  );
+  await db.query("INSERT INTO venue_review_revisions VALUES ('r-tec','{}',now())");
+  await db.query(
+    `INSERT INTO venue_native_reviews
+       (collection_id,publisher,namespace,native_id,label,decision,venue_id,revision,details)
+       VALUES ('url-099','paulreverehouse.org','tec:paulreverehouse.org','821',
+               'The Paul Revere House','accepted','paul-revere-house','r-tec',$1)`,
+    [{ sourceAddresses: ["19 N Square"], sourceStreets: ["19 N Square"] }],
+  );
+  await db.query(
+    `INSERT INTO extraction_runs(id,collection_id,config_revision,source_key,status,options,requests,active_ms,created_at,journal_updated_at,origin)
+       VALUES ($1,'url-099','rev1','paulreverehouse.org','complete','{"asOf":"2026-12-01"}',2,10,now(),now(),'{}')`,
+    [runId],
+  );
+  await db.query("INSERT INTO evidence_objects(content_hash) VALUES ($1)", [
+    tecHash,
+  ]);
+  await db.query(
+    "INSERT INTO evidence_objects(content_hash,byte_size,content_gzip) VALUES ($1,11,$2)",
+    [detailHash, gzipSync("detail-html")],
+  );
+  await db.query(
+    `INSERT INTO run_pages(run_id,page_id,url,kind,depth,state,tries,meta,content_hash)
+       VALUES ($1,1,$2,'api',0,'done',1,'{}',$3),
+              ($1,2,'https://www.paulreverehouse.org/event/detail-talk/','detail',1,'done',1,'{}',$4)`,
+    [runId, apiUrl, tecHash, detailHash],
+  );
+  await db.query(
+    `INSERT INTO source_observations(run_id,record_key,page_id,payload,payload_hash,collection_id)
+     VALUES ($1,'18091',1,$2,'h1','url-099'),($1,'18092',1,$3,'h2','url-099')`,
+    [runId, listing1, listing2],
+  );
+  // Detail enrichment supplies its own online placeClaims which must not be overwritten.
+  const detailEnrichment = {
+    ...listing2,
+    placeClaims: [
+      {
+        namespace: null,
+        nativeId: null,
+        label: "Online",
+        attendance: "online",
+        role: "virtual",
+      },
+    ],
+  };
+  await db.query(
+    `INSERT INTO observation_enrichments(run_id,record_key,page_id,payload,payload_hash)
+     VALUES ($1,'18092',2,$2,'hd')`,
+    [runId, detailEnrichment],
+  );
+  await db.query(
+    `INSERT INTO import_receipts(run_id,digest,run_status,counts) VALUES ($1,'d1','complete','{}')`,
+    [runId],
+  );
+
+  // 1. Missing capture bytes must fail replay cleanly.
+  await assert.rejects(
+    replayVenueRun(db, runId),
+    /Missing frozen venue capture/,
+  );
+
+  // 2. Backfill capture bytes and replay: listing recovers native ID 821,
+  // detail enrichment retains its own online claim.
+  await db.query(
+    "UPDATE evidence_objects SET byte_size=$2,content_gzip=$3 WHERE content_hash=$1",
+    [tecHash, Buffer.byteLength(tecBody), gzipSync(tecBody)],
+  );
+  const firstReplay = await replayVenueRun(db, runId);
+  assert.equal(firstReplay.restored, 1);
+
+  const active = async () =>
+    (
+      await db.query(
+        `SELECT id,record_key,projection,outcome,venue_id,claim->>'namespace' AS ns,claim->>'nativeId' AS nid
+         FROM venue_assignments WHERE run_id=$1 AND retired_at IS NULL ORDER BY record_key`,
+        [runId],
+      )
+    ).rows;
+  const afterFirst = await active();
+  assert.deepEqual(
+    afterFirst.map(({ record_key, projection, outcome, venue_id, ns, nid }) => ({
+      record_key,
+      projection,
+      outcome,
+      venue_id,
+      ns,
+      nid,
+    })),
+    [
+      {
+        record_key: "18091",
+        projection: "listing",
+        outcome: "resolved",
+        venue_id: "paul-revere-house",
+        ns: "tec:paulreverehouse.org",
+        nid: "821",
+      },
+      {
+        record_key: "18092",
+        projection: "enriched",
+        outcome: "online",
+        venue_id: null,
+        ns: null,
+        nid: null,
+      },
+    ],
+  );
+
+  // 3. Repeating replay is idempotent (same active row IDs).
+  await replayVenueRun(db, runId);
+  assert.deepEqual(await active(), afterFirst);
+
+  // 4. Street-address guard: removing sourceStreets triggers conflict on "19 N Square"
+  // vs catalogue "19 North Square"; changed street also triggers conflict.
+  await db.query(
+    "UPDATE venue_native_reviews SET details=$1 WHERE native_id='821'",
+    [{ sourceAddresses: ["19 N Square"] }],
+  );
+  await db.query("SELECT resolve_venue_run($1)", [runId]);
+  assert.equal(
+    (await active()).find((r) => r.record_key === "18091").outcome,
+    "conflict",
+  );
+  // Restoring sourceStreets for "19 N Square" resolves again.
+  await db.query(
+    "UPDATE venue_native_reviews SET details=$1 WHERE native_id='821'",
+    [{ sourceAddresses: ["19 N Square"], sourceStreets: ["19 N Square"] }],
+  );
+  await db.query("SELECT resolve_venue_run($1)", [runId]);
+  assert.equal(
+    (await active()).find((r) => r.record_key === "18091").outcome,
+    "resolved",
+  );
+  // A live claim with a changed street address ("21 N Square") conflicts.
+  const movedClaim = tribePlaceClaims(
+    { ...tecVenue, address: "21 N Square" },
+    "tec:paulreverehouse.org",
+  );
+  const movedRun = "00000000-0000-0000-0000-000000000098";
+  await db.query(
+    `INSERT INTO extraction_runs(id,collection_id,config_revision,source_key,status,options,requests,active_ms,created_at,journal_updated_at,origin)
+     VALUES ($1,'url-099','rev1','paulreverehouse.org','complete','{"asOf":"2026-12-01"}',1,10,now(),now(),'{}')`,
+    [movedRun],
+  );
+  await db.query(
+    `INSERT INTO run_pages(run_id,page_id,url,kind,depth,state,tries,meta,content_hash)
+     VALUES ($1,1,$2,'api',0,'done',1,'{}',$3)`,
+    [movedRun, apiUrl, tecHash],
+  );
+  await db.query(
+    `INSERT INTO source_observations(run_id,record_key,page_id,payload,payload_hash,collection_id)
+     VALUES ($1,'18099',1,$2,'hm','url-099')`,
+    [
+      movedRun,
+      { ...listing1, sourceRecordId: "18099", placeClaims: movedClaim },
+    ],
+  );
+  await db.query(
+    `INSERT INTO import_receipts(run_id,digest,run_status,counts) VALUES ($1,'dm','complete','{}')`,
+    [movedRun],
+  );
+  assert.equal(
+    (
+      await db.query(
+        "SELECT outcome FROM venue_assignments WHERE run_id=$1 AND retired_at IS NULL",
+        [movedRun],
+      )
+    ).rows[0].outcome,
+    "conflict",
+  );
+
+  // 5. Duplicate event IDs in a frozen TEC capture are rejected as ambiguous.
+  const dupBody = JSON.stringify({
+    total: 2,
+    total_pages: 1,
+    events: [
+      { id: 18091, title: "A", venue: tecVenue },
+      { id: 18091, title: "B", venue: { ...tecVenue, id: 999, venue: "Other" } },
+    ],
+  });
+  const dupHash = createHash("sha256").update(dupBody).digest("hex");
+  const dupRun = "00000000-0000-0000-0000-000000000097";
+  await db.query(
+    "INSERT INTO evidence_objects(content_hash,byte_size,content_gzip) VALUES ($1,$2,$3)",
+    [dupHash, Buffer.byteLength(dupBody), gzipSync(dupBody)],
+  );
+  await db.query(
+    `INSERT INTO extraction_runs(id,collection_id,config_revision,source_key,status,options,requests,active_ms,created_at,journal_updated_at,origin)
+       VALUES ($1,'url-099','rev1','paulreverehouse.org','complete','{"asOf":"2026-12-01"}',1,10,now(),now(),'{}')`,
+    [dupRun],
+  );
+  await db.query(
+    `INSERT INTO run_pages(run_id,page_id,url,kind,depth,state,tries,meta,content_hash)
+       VALUES ($1,1,$2,'api',0,'done',1,'{}',$3)`,
+    [dupRun, apiUrl, dupHash],
+  );
+  await db.query(
+    `INSERT INTO source_observations(run_id,record_key,page_id,payload,payload_hash,collection_id)
+       VALUES ($1,'18091',1,$2,'hd1','url-099')`,
+    [
+      dupRun,
+      {
+        ...listing1,
+        evidence: { ...listing1.evidence, contentHash: dupHash },
+      },
+    ],
+  );
+  await db.query(
+    "INSERT INTO import_receipts(run_id,digest,run_status,counts) VALUES ($1,'dd','complete','{}')",
+    [dupRun],
+  );
+  await assert.rejects(
+    replayVenueRun(db, dupRun),
+    /Ambiguous duplicate TEC event ID/,
+  );
 });

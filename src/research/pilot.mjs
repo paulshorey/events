@@ -112,7 +112,7 @@ export async function pilotStatus(root, db, now = Date.now) {
         severity: "error",
         source: source.id,
         code: source.hold?.code ?? "held",
-        since: source.nextDueAt ?? null,
+        since: source.hold?.since ?? null,
         message: `${source.id} is held (${source.hold?.code ?? "held"})`,
       });
     }

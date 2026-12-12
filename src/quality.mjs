@@ -8,9 +8,17 @@ export const coverageFields = [
   "startBoundary",
   "endBoundary",
   "textLocation",
+  "physicalLocation",
   "city",
   "coordinates",
 ];
+
+const isOnlineOnly = (record) =>
+  Array.isArray(record.placeClaims) &&
+  record.placeClaims.length > 0 &&
+  record.placeClaims.every(
+    (c) => c.attendance === "online" || c.role === "virtual",
+  );
 export function validateQualityPolicy(policy) {
   if (!policy) return;
   if (!policy.scope || typeof policy.scope !== "string")
@@ -46,6 +54,7 @@ export function assessQuality(
   emptyWindow = null,
 ) {
   validateQualityPolicy(policy);
+  const physicalNeeded = records.filter((r) => !isOnlineOnly(r));
   const fields = {
       ...fieldSummary(records),
       startBoundary: records.filter(
@@ -54,11 +63,20 @@ export function assessQuality(
       endBoundary: records.filter(
         (r) => r.endLocal || (r.allDay === true && r.endDate),
       ).length,
+      physicalLocation: physicalNeeded.filter((r) => r.location).length,
     },
     rates = Object.fromEntries(
       coverageFields.map((key) => [
         key,
-        records.length ? fields[key] / records.length : 0,
+        key === "physicalLocation"
+          ? physicalNeeded.length
+            ? fields.physicalLocation / physicalNeeded.length
+            : records.length
+              ? 1
+              : 0
+          : records.length
+            ? fields[key] / records.length
+            : 0,
       ]),
     ),
     // Detail enrichment describes the same listing observations again.

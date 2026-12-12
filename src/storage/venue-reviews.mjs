@@ -23,6 +23,13 @@ export async function applyVenueReviews(db, file) {
     refs.set(hash, { ...ref, gzip, raw });
   }
   for (const m of doc.mappings) {
+    if (
+      Object.hasOwn(m, "sourceStreets") &&
+      (!Array.isArray(m.sourceStreets) ||
+        !m.sourceStreets.length ||
+        m.sourceStreets.some((s) => typeof s !== "string" || !s.trim()))
+    )
+      throw new Error("Invalid sourceStreets venue review: " + m.nativeId);
     if (!Object.hasOwn(m, "matchContext")) continue;
     if (
       !m.matchContext ||
@@ -217,7 +224,8 @@ export async function replayVenueRun(db, id) {
   const tec =
     r.config.adapter === "tribe" &&
     !!r.config.apiEndpoint &&
-    !r.config.apiFormat;
+    !r.config.apiFormat &&
+    !!r.publisher;
   if (chicago || denver || tec) {
     const obs = (
       await db.query(
@@ -225,8 +233,20 @@ export async function replayVenueRun(db, id) {
   coalesce(p.result#>>'{acquisition,url}',p.url) AS url FROM source_observations o
   JOIN run_pages p ON (p.run_id,p.page_id)=(o.run_id,o.page_id)
   JOIN run_records r ON (r.run_id,r.listing_key,r.record_key)=(o.run_id,o.record_key,o.record_key)
-  WHERE o.run_id=$1 AND r.projection='listing' AND NOT (o.payload ? 'placeClaims')`,
-        [id],
+  WHERE o.run_id=$1 AND r.projection='listing'
+    AND (NOT $2::boolean OR p.kind='api')
+    AND (
+      NOT (o.payload ? 'placeClaims')
+      OR (
+        $2::boolean
+        AND NOT EXISTS (
+          SELECT 1
+          FROM jsonb_array_elements(coalesce(NULLIF(o.payload->'placeClaims','null'::jsonb),'[]'::jsonb)) c
+          WHERE c->>'namespace' IS NOT NULL
+        )
+      )
+    )`,
+        [id, tec],
       )
     ).rows;
     const hashes = [...new Set(obs.map((o) => o.content_hash))];
@@ -252,21 +272,32 @@ export async function replayVenueRun(db, id) {
         const body = captures.get(o.content_hash);
         if (body === undefined)
           throw new Error("Missing frozen venue capture " + o.content_hash);
-        const records = denver
-          ? parseLiveWhaleWindow(body, o.url, {
-              ...r.config,
-              asOf: r.as_of,
-            }).records.map((e) => [
-              e.evidence.jsonPath,
-              { key: e.sourceRecordId, claims: e.placeClaims },
-            ])
-          : tec
-            ? (JSON.parse(body).events ?? []).map((event) => [
-                `$.events[id=${event.id}]`,
-                {
-                  key: String(event.id),
-                  claims: tribePlaceClaims(event.venue, `tec:${r.publisher}`),
-                },
+        if (tec) {
+          const parsed = JSON.parse(body);
+          if (!parsed || !Array.isArray(parsed.events))
+            throw new Error("Invalid frozen TEC capture " + o.content_hash);
+          const map = new Map();
+          for (const event of parsed.events) {
+            const path = `$.events[id=${event.id}]`;
+            if (map.has(path))
+              throw new Error(
+                "Ambiguous duplicate TEC event ID in frozen capture: " +
+                  event.id,
+              );
+            map.set(path, {
+              key: String(event.id),
+              claims: tribePlaceClaims(event.venue, `tec:${r.publisher}`),
+            });
+          }
+          pages.set(page, map);
+        } else {
+          const records = denver
+            ? parseLiveWhaleWindow(body, o.url, {
+                ...r.config,
+                asOf: r.as_of,
+              }).records.map((e) => [
+                e.evidence.jsonPath,
+                { key: e.sourceRecordId, claims: e.placeClaims },
               ])
             : JSON.parse(body).data.map((row, index) => [
                 "data[" + index + "]",
@@ -275,7 +306,8 @@ export async function replayVenueRun(db, id) {
                   claims: chicagoPlaceClaims(row),
                 },
               ]);
-        pages.set(page, new Map(records));
+          pages.set(page, new Map(records));
+        }
       }
       const rows = obs.map((o) => {
         const page = JSON.stringify([o.content_hash, o.url]);

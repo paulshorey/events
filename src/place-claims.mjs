@@ -182,6 +182,10 @@ export function chicagoPlaceClaims(row) {
 
 const virtualMeetingHosts =
   /(?:^|\.)(?:meet\.google\.com|zoom\.us|zoomgov\.com|teams\.microsoft\.com|webex\.com)$/i;
+const bostonVirtualDescription =
+  /\b(?:virtual\s+(?:[a-z]+\s+){0,2}(?:workshop|meeting|event|session|class|webinar|office\s+hours|forum|hearing|briefing|orientation)|(?:held|offered|hosted|conducted)\s+(?:virtually|online)|online[- ]only|virtual[- ]only)\b/i;
+const bostonOnlineOnlyDescription =
+  /\b(?:online[- ]only|virtual[- ]only|(?:held|offered|hosted|conducted)\s+(?:virtually|online)\s+only|exclusively\s+(?:online|virtually))\b/i;
 
 const countryAliases = {
   "united states": "US",
@@ -204,13 +208,13 @@ export function tribePlaceClaims(venue, namespace) {
   const region = cleanPlaceText(v?.stateprovince ?? v?.state);
   const country = normalizeCountry(v?.country);
   const postalCode = cleanPlaceText(v?.zip);
-  const formatted =
+  const fallbackLabel =
     [street, locality, region, postalCode].filter(Boolean).join(", ") || null;
-  const label = name ?? formatted;
+  const label = name ?? fallbackLabel;
   const id = stableId(v?.id);
   const virtual = virtualLabel.test(label ?? "");
   const withheld = withheldLabel.test(
-    [name, street, formatted].filter(Boolean).join(" "),
+    [name, street, fallbackLabel].filter(Boolean).join(" "),
   );
   let claim;
   if (virtual) {
@@ -218,9 +222,11 @@ export function tribePlaceClaims(venue, namespace) {
   } else if (withheld) {
     claim = emptyClaim("withheld", "site", label);
   } else if (label) {
+    // Preserve streetAddress and formattedAddress as the raw street text so
+    // exact alias signatures match legacy TEC records and street guards apply.
     const { location, geoCoordinates } = locationFields({
       venue: name,
-      formattedAddress: formatted,
+      address: street,
       locality,
       region,
       country,
@@ -240,19 +246,37 @@ export function tribePlaceClaims(venue, namespace) {
   return [claim];
 }
 
-export function bostonPlaceClaims(location, eventUrl) {
-  const hasPhysical =
-    location &&
-    ["venue", "address", "streetAddress", "formattedAddress", "locality"].some(
-      (key) => typeof location[key] === "string" && location[key].trim(),
-    );
-  if (hasPhysical) return undefined;
+export function bostonPlaceClaims(location, eventUrl, description = null) {
   const parsed = typeof eventUrl === "string" ? URL.parse(eventUrl) : null;
-  if (
-    parsed &&
+  const isVideoHost =
+    !!parsed &&
     ["https:", "http:"].includes(parsed.protocol) &&
-    virtualMeetingHosts.test(parsed.hostname)
-  ) {
+    virtualMeetingHosts.test(parsed.hostname);
+  const desc = cleanPlaceText(description) ?? "";
+  const { location: normalized } = locationFields(location);
+  const label =
+    normalized?.venue ??
+    normalized?.formattedAddress ??
+    normalized?.streetAddress ??
+    normalized?.locality ??
+    null;
+  const hasPhysical = !!normalized && !virtualLabel.test(label ?? "");
+  if (hasPhysical) {
+    if (isVideoHost && bostonOnlineOnlyDescription.test(desc)) {
+      return [emptyClaim("online", "virtual", null)];
+    }
+    if (isVideoHost) {
+      return [
+        physicalClaim(normalized, null, "hybrid", "site", label),
+        emptyClaim("hybrid", "virtual", null),
+      ];
+    }
+    return undefined;
+  }
+  if (virtualLabel.test(label ?? "")) {
+    return [emptyClaim("online", "virtual", label)];
+  }
+  if (isVideoHost || bostonVirtualDescription.test(desc)) {
     return [emptyClaim("online", "virtual", null)];
   }
   return undefined;

@@ -73,7 +73,7 @@ export function parseBostonCalendar(html,base='https://www.boston.gov/events') {
         country:clean(card.find('[itemprop="address"] .country').first().text())||null,
         postalCode:clean(card.find('[itemprop="postalCode"]').first().text())||null,basis:'source address'},
       marketCity:'Boston',sourceGroups:['Boston'],categoryTags:[{label:'municipal-events',basis:'source-level hint'}],
-      raw:{date:rawDate,time:rawTime,nodeId:card.attr('id'),price:clean(card.find('.dl-i').text())||null},
+      raw:{date:rawDate,time:rawTime,nodeId:card.attr('id'),price:clean(card.find('.dl-i').text())||null,description:clean(card.find('.description').text())||null},
       evidence:{selector:'article.calendar-listing-wrapper + preceding h2.listing-group-title'},warnings};
   }).get();
   const next=$('a[rel="next"]').attr('href')??$('.pager__item--next a').attr('href');

@@ -287,7 +287,7 @@ export class Journal {
     const repairs = Map.groupBy(
       this.db
         .prepare(
-          "SELECT id,collection_id,code,status FROM repair_jobs WHERE status<>'closed'",
+          "SELECT id,collection_id,code,status,created FROM repair_jobs WHERE status<>'closed'",
         )
         .all(),
       (r) => r.collection_id,

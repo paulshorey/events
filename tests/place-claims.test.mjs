@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   bostonPlaceClaims,
   chicagoPlaceClaims,
@@ -10,6 +13,8 @@ import { assessQuality } from "../src/quality.mjs";
 import { registry } from "../src/registry.mjs";
 import { eventRecord, recordFromJsonLd } from "../src/records.mjs";
 import { matchDetailBindings } from "../src/event-fields.mjs";
+import { Journal } from "../src/storage/journal.mjs";
+import { work, optionsFor } from "../src/worker.mjs";
 
 const config = {
   id: "url-096",
@@ -183,7 +188,7 @@ test("detail projection replaces moved places and preserves the listing's places
   );
 });
 
-test("Boston virtual meeting links emit online placeClaims without fabricating textLocation, and url-054 quality tolerates ~10% virtual listings", async () => {
+test("Boston card evidence classifies virtual and hybrid listings while physicalLocation keeps a 90% floor against address regressions", async () => {
   const boston = (await registry()).find((c) => c.id === "url-054");
   const html = `
     <h2 class="listing-group-title">December 8, 2026</h2>
@@ -198,19 +203,34 @@ test("Boston virtual meeting links emit online placeClaims without fabricating t
         <a class="button" href="https://www.zoomgov.com/meeting/register/abc">Event website</a></div>
     </article></div>
     <div class="node-type-listing-page views-row"><article id="node-3" class="calendar-listing-wrapper">
-      <div class="teaser"><span class="time-range">4:30pm-6:00pm</span><div class="title">ADU Virtual Budget Workshop</div></div>
+      <div class="teaser"><span class="time-range">4:30pm-6:00pm</span><div class="title">ADU Budget Workshop</div></div>
       <div class="event-details"><ul class="sb"><li class="sb-i"></li></ul>
+        <div class="description"><p>Sign up for a virtual budget workshop!</p></div>
         <a class="button" href="https://docs.google.com/forms/d/e/test/viewform">Event website</a></div>
+    </article></div>
+    <div class="node-type-listing-page views-row"><article id="node-3b" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">2:30pm-4:30pm</span><div class="title">Economic Mobility Workshop</div></div>
+      <div class="event-details"><ul class="sb"><li class="sb-i"></li></ul>
+        <div class="description"><p>More and more of life happens online: job applications, benefits, taxes.</p></div>
+        <a class="button" href="https://docs.google.com/forms/d/e/other/viewform">Event website</a></div>
     </article></div>
     <div class="node-type-listing-page views-row"><article id="node-4" class="calendar-listing-wrapper">
       <div class="teaser"><span class="time-range">1:00pm-2:00pm</span><div class="title">City Hall Meeting</div></div>
       <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
         <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
         <a class="button" href="/node/4">Event details</a></div>
+    </article></div>
+    <div class="node-type-listing-page views-row"><article id="node-5" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">12:30pm-2:30pm</span><div class="title">Build Your Credit</div></div>
+      <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">30 Dimock Street</span>
+        <span itemprop="addressLocality">Roxbury</span><span itemprop="addressRegion">MA</span></div>
+        <div class="description"><p>Join us every 2nd Thursday for this recurring workshop! Offered virtually 3rd Wednesday.</p></div>
+        <a class="button" href="https://us02web.zoom.us/meeting/register/test">Event website</a></div>
     </article></div>`;
   const parsed = parseDocument({ html, url: boston.url, config: boston });
-  assert.equal(parsed.records.length, 4);
-  const [meet, zoom, form, physical] = parsed.records;
+  assert.equal(parsed.records.length, 6);
+  const [meet, zoom, virtualForm, unknownForm, physical, dimockZoom] =
+    parsed.records;
   assert.equal(meet.location, null);
   assert.deepEqual(meet.placeClaims, [
     {
@@ -223,15 +243,40 @@ test("Boston virtual meeting links emit online placeClaims without fabricating t
   ]);
   assert.equal(zoom.location, null);
   assert.equal(zoom.placeClaims[0].attendance, "online");
-  assert.equal(form.location, null);
-  assert.equal(form.placeClaims[0].attendance, "unknown");
+  assert.equal(virtualForm.location, null);
+  assert.equal(virtualForm.placeClaims[0].attendance, "online");
+  assert.equal(unknownForm.location, null);
+  assert.equal(unknownForm.placeClaims[0].attendance, "unknown");
   assert.equal(physical.location.streetAddress, "1 City Hall Square");
   assert.equal(physical.placeClaims[0].attendance, "physical");
-  assert.equal(
-    bostonPlaceClaims(physical.location, "https://meet.google.com/x"),
-    undefined,
+  // Address + video link preserves physical claim as hybrid alongside virtual claim;
+  // explicit online-only wording with a video link classifies as online-only.
+  assert.equal(dimockZoom.location.streetAddress, "30 Dimock Street");
+  assert.deepEqual(
+    dimockZoom.placeClaims.map((c) => [c.attendance, c.role]),
+    [
+      ["hybrid", "site"],
+      ["hybrid", "virtual"],
+    ],
+  );
+  assert.deepEqual(
+    bostonPlaceClaims(
+      dimockZoom.location,
+      "https://us02web.zoom.us/meeting/register/test",
+      "This session is online-only.",
+    ),
+    [
+      {
+        namespace: null,
+        nativeId: null,
+        label: null,
+        attendance: "online",
+        role: "virtual",
+      },
+    ],
   );
 
+  // Raw textLocation stays 295/329 (89.67%), while physicalLocation passes at 100%.
   const synthetic = [
     ...Array.from({ length: 295 }, () => physical),
     ...Array.from({ length: 34 }, () => meet),
@@ -242,18 +287,147 @@ test("Boston virtual meeting links emit online placeClaims without fabricating t
     boston.quality,
   );
   assert.equal(passed.status, "passed");
+  assert.equal(passed.metrics.fields.textLocation, 295);
+  assert.ok(passed.metrics.rates.textLocation < 0.9);
+  assert.equal(passed.metrics.rates.physicalLocation, 1);
 
-  const brokenDom = Array.from({ length: 20 }, () => form);
-  const failed = assessQuality(
-    brokenDom,
-    [{ observedCount: 20, rejected: 0 }],
+  // Losing addresses on 31 physical records (80.2% raw textLocation) MUST fail.
+  const regressed = [
+    ...Array.from({ length: 264 }, () => physical),
+    ...Array.from({ length: 31 }, () => unknownForm),
+    ...Array.from({ length: 34 }, () => meet),
+  ];
+  const regressedCheck = assessQuality(
+    regressed,
+    [{ observedCount: 329, rejected: 0 }],
     boston.quality,
   );
-  assert.equal(failed.status, "failed");
-  assert.equal(failed.failures[0].field, "textLocation");
+  assert.equal(regressedCheck.status, "failed");
+  assert.equal(regressedCheck.failures[0].field, "physicalLocation");
 });
 
-test("TEC tribePlaceClaims preserves native venue ID, normalized US country, formatted address, and virtual/withheld/missing states", () => {
+test("Boston url-054 repair holds through probation, reopens on regression, and resolves only after two qualifying runs", async (t) => {
+  const boston = (await registry()).find((c) => c.id === "url-054");
+  const root = await mkdtemp(join(tmpdir(), "events-boston-probation-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  let now = Date.parse("2026-12-11T12:00:00.000Z");
+  const j = new Journal(":memory:", () => now);
+  t.after(() => j.close());
+
+  const makeCards = (physCount, onlineCount, missingCount) => {
+    const cards = [];
+    for (let i = 0; i < physCount; i++) {
+      cards.push(`<div class="node-type-listing-page views-row"><article id="node-p${i}" class="calendar-listing-wrapper">
+        <div class="teaser"><span class="time-range">1:00pm-2:00pm</span><div class="title">City Hall ${i}</div></div>
+        <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
+          <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
+          <a class="button" href="/node/p${i}">Event details</a></div></article></div>`);
+    }
+    for (let i = 0; i < onlineCount; i++) {
+      cards.push(`<div class="node-type-listing-page views-row"><article id="node-v${i}" class="calendar-listing-wrapper">
+        <div class="teaser"><span class="time-range">10:00am-11:00am</span><div class="title">Virtual Hours ${i}</div></div>
+        <div class="event-details"><ul class="sb"><li class="sb-i"></li></ul>
+          <a class="button" href="https://meet.google.com/abc-${i}">Event website</a></div></article></div>`);
+    }
+    for (let i = 0; i < missingCount; i++) {
+      cards.push(`<div class="node-type-listing-page views-row"><article id="node-u${i}" class="calendar-listing-wrapper">
+        <div class="teaser"><span class="time-range">2:00pm-3:00pm</span><div class="title">Missing Addr ${i}</div></div>
+        <div class="event-details"><ul class="sb"><li class="sb-i"></li></ul>
+          <a class="button" href="https://docs.google.com/forms/d/e/u${i}/viewform">Event website</a></div></article></div>`);
+    }
+    return `<h2 class="listing-group-title">December 11, 2026</h2>${cards.join("")}`;
+  };
+
+  const validHtml = makeCards(25, 4, 1);
+  const regressedHtml = makeCards(20, 4, 6);
+  const serve = (body) => () => ({
+    fetch: async () => ({
+      body,
+      url: boston.url,
+      capture: { path: "/saved/boston.html", hash: "fixture-boston" },
+    }),
+    close: async () => {},
+  });
+
+  // Start with the pre-fix textLocation 0.90 config failing on 25/30 (83.3%).
+  const oldBoston = {
+    ...boston,
+    quality: {
+      ...boston.quality,
+      minCoverage: {
+        startDate: 1,
+        endDate: 0.9,
+        textLocation: 0.9,
+        startTime: 0.95,
+        endTime: 0.9,
+      },
+    },
+  };
+  j.register([oldBoston]);
+  j.configure(boston.id, true);
+  const opts = (build) =>
+    optionsFor(boston, { asOf: "2026-12-11" }, build);
+  const failJob = j.enqueue(boston.id, opts("build-old"));
+  const [failed] = await work(j, {
+    root,
+    runId: failJob.runId,
+    build: "build-old",
+    transportFactory: serve(validHtml),
+  });
+  assert.equal(failed.status, "repair_needed");
+  assert.equal(j.due().find((s) => s.id === boston.id).action, "held");
+
+  // Registering the repaired candidate leaves the repair held.
+  j.register([boston]);
+  assert.equal(j.due().find((s) => s.id === boston.id).action, "held");
+
+  // Probation + one complete qualifying run is insufficient.
+  const repair = j.repairs()[0];
+  j.probation(repair.id, j.claimRepair(repair.id, "eng").token, "build-new");
+  now += 1000;
+  const pass1 = j.enqueue(boston.id, opts("build-new"));
+  const [r1] = await work(j, {
+    root,
+    runId: pass1.runId,
+    build: "build-new",
+    transportFactory: serve(validHtml),
+  });
+  assert.equal(r1.status, "complete");
+  assert.deepEqual(j.resolveRepairs("build-new"), []);
+  assert.equal(j.due().find((s) => s.id === boston.id).action, "held");
+
+  // Same-code failure (DOM address regression) reopens the ticket.
+  now += 1000;
+  const regJob = j.enqueue(boston.id, opts("build-new"));
+  const [regRes] = await work(j, {
+    root,
+    runId: regJob.runId,
+    build: "build-new",
+    transportFactory: serve(regressedHtml),
+  });
+  assert.equal(regRes.status, "repair_needed");
+  assert.equal(j.repairs()[0].status, "open");
+  assert.deepEqual(j.resolveRepairs("build-new"), []);
+
+  // Fresh probation + two complete qualifying runs resolves the hold.
+  now += 1000;
+  j.probation(repair.id, j.claimRepair(repair.id, "eng").token, "build-new");
+  for (let i = 0; i < 2; i++) {
+    now += 1000;
+    const job = j.enqueue(boston.id, opts("build-new"));
+    const [res] = await work(j, {
+      root,
+      runId: job.runId,
+      build: "build-new",
+      transportFactory: serve(validHtml),
+    });
+    assert.equal(res.status, "complete");
+  }
+  assert.deepEqual(j.resolveRepairs("build-new"), [repair.id]);
+  assert.notEqual(j.due().find((s) => s.id === boston.id).action, "held");
+});
+
+test("TEC tribePlaceClaims preserves native venue ID, streetAddress, exact alias signature, normalized US country, and virtual/withheld/missing states", () => {
   const [physical] = tribePlaceClaims(
     {
       id: 91714,
@@ -271,15 +445,39 @@ test("TEC tribePlaceClaims preserves native venue ID, normalized US country, for
   assert.equal(physical.nativeId, "91714");
   assert.equal(physical.label, "iO Theater");
   assert.equal(physical.attendance, "physical");
-  assert.equal(
-    physical.location.formattedAddress,
-    "1501 N. Kingsbury St., Chicago, IL, 60642",
-  );
-  assert.equal(physical.address.streetAddress, undefined);
+  assert.equal(physical.location.streetAddress, "1501 N. Kingsbury St.");
+  assert.equal(physical.location.formattedAddress, "1501 N. Kingsbury St.");
+  assert.equal(physical.address.streetAddress, "1501 N. Kingsbury St.");
   assert.equal(physical.address.locality, "Chicago");
   assert.equal(physical.address.region, "IL");
   assert.equal(physical.address.country, "US");
   assert.equal(physical.url, "https://www.choosechicago.com/venue/io-theater/");
+
+  // Exact signature compatibility with pre-existing paulreverehouse.org alias.
+  const [revere] = tribePlaceClaims(
+    {
+      id: 821,
+      venue: "The Paul Revere House",
+      address: "19 N Square",
+      city: "Boston",
+      stateprovince: "MA",
+      zip: "02113",
+    },
+    "tec:paulreverehouse.org",
+  );
+  const sig = Object.fromEntries(
+    Object.entries(revere.location).filter(
+      ([k, v]) => v != null && k !== "basis" && k !== "address",
+    ),
+  );
+  assert.deepEqual(sig, {
+    venue: "The Paul Revere House",
+    streetAddress: "19 N Square",
+    formattedAddress: "19 N Square",
+    locality: "Boston",
+    region: "MA",
+    postalCode: "02113",
+  });
 
   const [online] = tribePlaceClaims(
     { id: 55, venue: "Online" },
