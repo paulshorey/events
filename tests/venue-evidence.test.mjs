@@ -283,20 +283,33 @@ test("the Javits building pin falls inside the city's named footprint", () => {
   );
 });
 
+const archivedStreetEquivalents = new Map([
+  ["city hall sq", "city hall plz"],
+  ["s dusable lake shore dr", "s lake shore dr"],
+]);
+
 function normalizeStreetTokens(street) {
-  return street
+  const normalized = street
     .toLowerCase()
-    .replace(/\bdusable\s+/g, "")
+    .replace(/^\s*\d+\s+/, "")
     .replace(/\bla\s+salle\b/g, "lasalle")
     .replace(/[^a-z0-9\s]/g, " ")
-    .replace(/\b(north|south|east|west|n|s|e|w)\b/g, " ")
-    .replace(
-      /\b(street|st|avenue|ave|drive|dr|road|rd|square|sq|plaza|plz|highway|hwy|boulevard|blvd|parkway|pkwy)\b/g,
-      " ",
-    )
-    .replace(/^\s*\d+\s+/, "")
+    .replace(/\bnorth\b/g, "n")
+    .replace(/\bsouth\b/g, "s")
+    .replace(/\beast\b/g, "e")
+    .replace(/\bwest\b/g, "w")
+    .replace(/\bstreet\b/g, "st")
+    .replace(/\bavenue\b/g, "ave")
+    .replace(/\bdrive\b/g, "dr")
+    .replace(/\broad\b/g, "rd")
+    .replace(/\bsquare\b/g, "sq")
+    .replace(/\bplaza\b/g, "plz")
+    .replace(/\bhighway\b/g, "hwy")
+    .replace(/\bboulevard\b/g, "blvd")
+    .replace(/\bparkway\b/g, "pkwy")
     .replace(/\s+/g, " ")
     .trim();
+  return archivedStreetEquivalents.get(normalized) ?? normalized;
 }
 
 test("City of Chicago footprint pins fall inside their archived official building polygons and match building address range, parity, and street name", () => {
@@ -383,6 +396,16 @@ test("Boston SAM venue pins match their specific archived official City of Bosto
         lng: Number(f.geometry.x.toFixed(7)),
       },
     ]),
+  );
+  assert.equal(normalizeStreetTokens("19 North Square"), "n sq");
+  assert.equal(normalizeStreetTokens("19 North Sq"), "n sq");
+  assert.notEqual(
+    normalizeStreetTokens("19 North Square"),
+    normalizeStreetTokens("19 South Square"),
+  );
+  assert.notEqual(
+    normalizeStreetTokens("230 North Michigan Avenue"),
+    normalizeStreetTokens("230 South Michigan Avenue"),
   );
   for (const v of bostonDirect) {
     assert.equal(v.pointEvidenceHash, samRef.hash, v.id);
@@ -734,11 +757,15 @@ test("latest batch replay isolates a missing-capture TEC failure, skips non-API 
     "broken-tec.example",
     "https://broken-tec.example/wp-json/tribe/events/v1/events",
   );
-  const goodCfg = mkConfig(
-    "url-099",
-    "paulreverehouse.org",
-    "https://www.paulreverehouse.org/wp-json/tribe/events/v1/events",
-  );
+  const goodCfg = {
+    ...mkConfig(
+      "url-099",
+      "paulreverehouse.org",
+      "https://www.paulreverehouse.org/wp-json/tribe/events/v1/events",
+    ),
+    // Empty apiFormat takes the default TEC parser path and must match in --latest.
+    apiFormat: "",
+  };
   const badRunId = "00000000-0000-0000-0000-000000000001";
   const goodRunId = "00000000-0000-0000-0000-000000000002";
   const goodApiUrl =

@@ -240,9 +240,16 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
       <div class="event-details"><div itemprop="address">
         <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span><span itemprop="postalCode">02108</span></div>
         <a class="button" href="/node/7">Event details</a></div>
+    </article></div>
+    <div class="node-type-listing-page views-row"><article id="node-8" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">12:30pm-2:30pm</span><div class="title">Build Your Credit</div></div>
+      <div class="event-details"><ul class="sb"><li class="sb-i"></li></ul>
+        <div class="description"><p>Join us every <strong>2nd</strong> Thursday of the month from <strong>12:30 p.m. - 2:30 p.m</strong>. for this recurring workshop!</p>
+        <p>Join us every <strong>3rd </strong>Wednesday of the month from <strong>7:00 p.m. - 8:00 p.m</strong>. for this workshop offered virtually!</p></div>
+        <a class="button" href="https://us02web.zoom.us/meeting/register/528lo8LoQcu7HfD8RsJMVg#/registration">Event website</a></div>
     </article></div>`;
   const parsed = parseDocument({ html, url: boston.url, config: boston });
-  assert.equal(parsed.records.length, 8);
+  assert.equal(parsed.records.length, 9);
   const [
     meet,
     zoom,
@@ -252,6 +259,7 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
     dimockThursday,
     sameSessionHybrid,
     streetMissingOnly,
+    dimockAddressLost,
   ] = parsed.records;
   assert.equal(meet.location, null);
   assert.deepEqual(meet.placeClaims, [
@@ -278,6 +286,20 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
     dimockThursday.placeClaims.map((c) => [c.attendance, c.role]),
     [["physical", "site"]],
   );
+  // If the entire address block is lost on that mixed-session card, the
+  // alternate-day Zoom link must NOT hide the loss by turning it online-only.
+  assert.equal(dimockAddressLost.location, null);
+  assert.equal(dimockAddressLost.placeClaims[0].attendance, "unknown");
+  const mixedLossCheck = assessQuality(
+    [
+      ...Array.from({ length: 85 }, () => physical),
+      ...Array.from({ length: 15 }, () => dimockAddressLost),
+    ],
+    [{ observedCount: 100, rejected: 0 }],
+    boston.quality,
+  );
+  assert.equal(mixedLossCheck.status, "failed");
+  assert.equal(mixedLossCheck.failures[0].field, "physicalLocation");
   // A card offering both attendance modes for the same session emits hybrid.
   assert.deepEqual(
     sameSessionHybrid.placeClaims.map((c) => [c.attendance, c.role]),

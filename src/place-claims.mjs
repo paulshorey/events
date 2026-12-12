@@ -188,6 +188,11 @@ const bostonOnlineOnlyDescription =
   /\b(?:online[- ]only|virtual[- ]only|(?:held|offered|hosted|conducted)\s+(?:virtually|online)\s+only|exclusively\s+(?:online|virtually))\b/i;
 const bostonHybridDescription =
   /\b(?:hybrid|in[- ]person\s+(?:and|or)\s+(?:virtual(?:ly)?|online)|(?:virtual(?:ly)?|online)\s+(?:and|or)\s+in[- ]person)\b/i;
+const weekdayPattern =
+  /\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/gi;
+const hasMultipleWeekdays = (text) =>
+  new Set((text.match(weekdayPattern) ?? []).map((w) => w.toLowerCase())).size >
+  1;
 
 const countryAliases = {
   "united states": "US",
@@ -278,6 +283,10 @@ export function bostonPlaceClaims(location, eventUrl, description = null) {
   if (virtualLabel.test(label ?? "")) {
     return [emptyClaim("online", "virtual", label)];
   }
+  // When a card's description spans multiple weekdays/schedules (e.g. an
+  // in-person day and a separate virtual day), losing the address block must
+  // stay unknown rather than masquerading as online-only.
+  if (hasMultipleWeekdays(desc)) return undefined;
   if (isVideoHost || bostonVirtualDescription.test(desc)) {
     return [emptyClaim("online", "virtual", null)];
   }

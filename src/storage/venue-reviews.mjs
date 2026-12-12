@@ -8,22 +8,17 @@ const digest = (body) => createHash("sha256").update(body).digest("hex");
 const chicagoDirectory =
   "https://api.mapme.com/api/stories/aggregated/uchicago-directory";
 
-const isTecReplayConfig = (config, publisher) =>
-  config?.adapter === "tribe" &&
-  !!config.apiEndpoint &&
-  !config.apiFormat &&
-  !!publisher;
-
 const UNSCOPED_PLACE_CLAIMS_SQL = `NOT EXISTS (
   SELECT 1
   FROM jsonb_array_elements(coalesce(NULLIF(o.payload->'placeClaims','null'::jsonb),'[]'::jsonb)) cl
   WHERE cl->>'namespace' IS NOT NULL
 )`;
 
+// Single eligibility predicate shared by replayVenueRun and replayableLatestRuns.
 const TEC_REPLAY_CONFIG_SQL = `c.config->>'adapter'='tribe'
-  AND c.config->>'apiEndpoint' IS NOT NULL
-  AND c.config->>'apiFormat' IS NULL
-  AND c.config->>'sourceKey' IS NOT NULL`;
+  AND nullif(c.config->>'apiEndpoint','') IS NOT NULL
+  AND nullif(c.config->>'apiFormat','') IS NULL
+  AND nullif(c.config->>'sourceKey','') IS NOT NULL`;
 
 // The caller owns the transaction. Verify all bytes before applying reviews.
 export async function applyVenueReviews(db, file) {
@@ -225,7 +220,8 @@ export async function replayVenueRun(db, id) {
   const {
     rows: [r],
   } = await db.query(
-    `SELECT r.collection_id,c.config,c.config->>'sourceKey' AS publisher,r.options->>'asOf' AS as_of FROM extraction_runs r
+    `SELECT r.collection_id,c.config,c.config->>'sourceKey' AS publisher,r.options->>'asOf' AS as_of,
+  (${TEC_REPLAY_CONFIG_SQL}) AS is_tec FROM extraction_runs r
  JOIN collection_revisions c ON (c.collection_id,c.revision)=(r.collection_id,r.config_revision)
  WHERE r.id=$1 AND EXISTS(SELECT FROM import_receipts i WHERE i.run_id=r.id)`,
     [id],
@@ -238,7 +234,7 @@ export async function replayVenueRun(db, id) {
     r.collection_id === "url-101" &&
     r.publisher === "calendar.du.edu" &&
     r.config.apiEndpoint;
-  const tec = isTecReplayConfig(r.config, r.publisher);
+  const tec = !!r.is_tec;
   if (chicago || denver || tec) {
     const obs = (
       await db.query(
