@@ -9,6 +9,7 @@ export const coverageFields = [
   "endBoundary",
   "textLocation",
   "physicalLocation",
+  "physicalCity",
   "city",
   "coordinates",
 ];
@@ -82,13 +83,15 @@ export function assessQuality(
         (r) => r.endLocal || (r.allDay === true && r.endDate),
       ).length,
       physicalLocation: physicalNeeded.filter(hasPhysicalSite).length,
+      physicalCity: physicalNeeded.filter((r) => Boolean(r.location?.locality))
+        .length,
     },
     rates = Object.fromEntries(
       coverageFields.map((key) => [
         key,
-        key === "physicalLocation"
+        key === "physicalLocation" || key === "physicalCity"
           ? physicalNeeded.length
-            ? fields.physicalLocation / physicalNeeded.length
+            ? fields[key] / physicalNeeded.length
             : 0
           : records.length
             ? fields[key] / records.length
@@ -139,11 +142,12 @@ export function assessQuality(
       policy.maxCoverageDrop != null
     )
       for (const field of coverageFields) {
-        // Apply physicalLocation baseline drop checks only to sources that
-        // opted into minCoverage.physicalLocation, and skip raw textLocation/
-        // city drops on those sources so legitimate online growth does not trip.
+        // Apply physicalLocation/physicalCity baseline drop checks only to
+        // sources opting into minCoverage.physicalLocation, and skip raw
+        // textLocation/city drops on those sources so online-share growth does
+        // not trip while physical locality regressions are still caught.
         if (
-          field === "physicalLocation" &&
+          (field === "physicalLocation" || field === "physicalCity") &&
           policy.minCoverage?.physicalLocation == null
         )
           continue;
@@ -154,14 +158,14 @@ export function assessQuality(
             (field === "city" && policy.minCoverage?.city == null))
         )
           continue;
-        if (
-          baseline.metrics.rates[field] - rates[field] >
-          policy.maxCoverageDrop
-        )
+        const baselineRate =
+          baseline.metrics.rates[field] ??
+          (field === "physicalCity" ? baseline.metrics.rates.city : undefined);
+        if (baselineRate - rates[field] > policy.maxCoverageDrop)
           fail(
             "maxCoverageDrop",
             rates[field],
-            baseline.metrics.rates[field] - policy.maxCoverageDrop,
+            baselineRate - policy.maxCoverageDrop,
             field,
           );
       }

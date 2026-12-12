@@ -14,11 +14,17 @@ const UNSCOPED_PLACE_CLAIMS_SQL = `NOT EXISTS (
   WHERE cl->>'namespace' IS NOT NULL
 )`;
 
-// Single eligibility predicate shared by replayVenueRun and replayableLatestRuns.
+// Single eligibility predicates shared by replayVenueRun and replayableLatestRuns.
 const TEC_REPLAY_CONFIG_SQL = `c.config->>'adapter'='tribe'
   AND nullif(c.config->>'apiEndpoint','') IS NOT NULL
   AND nullif(c.config->>'apiFormat','') IS NULL
   AND nullif(c.config->>'sourceKey','') IS NOT NULL`;
+
+const TEC_REPLAY_OBSERVATION_SQL = `(
+  p.kind='api'
+  AND (vpi.projection='listing' OR vpi.capture_hash=p.content_hash)
+  AND (NOT (o.payload ? 'placeClaims') OR ${UNSCOPED_PLACE_CLAIMS_SQL})
+)`;
 
 // The caller owns the transaction. Verify all bytes before applying reviews.
 export async function applyVenueReviews(db, file) {
@@ -243,9 +249,8 @@ export async function replayVenueRun(db, id) {
   JOIN run_pages p ON (p.run_id,p.page_id)=(o.run_id,o.page_id)
   JOIN venue_projection_inputs vpi ON (vpi.run_id,vpi.listing_key)=(o.run_id,o.record_key)
   WHERE o.run_id=$1
-    AND (vpi.projection='listing' OR ($2::boolean AND vpi.capture_hash=p.content_hash))
-    AND (NOT $2::boolean OR p.kind='api')
-    AND (NOT (o.payload ? 'placeClaims') OR ($2::boolean AND ${UNSCOPED_PLACE_CLAIMS_SQL}))`,
+    AND CASE WHEN $2::boolean THEN ${TEC_REPLAY_OBSERVATION_SQL}
+      ELSE vpi.projection='listing' AND NOT (o.payload ? 'placeClaims') END`,
         [id, tec],
       )
     ).rows;
@@ -363,9 +368,7 @@ export async function replayableLatestRuns(db) {
         JOIN venue_projection_inputs vpi ON (vpi.run_id,vpi.listing_key)=(o.run_id,o.record_key)
         WHERE r.id=latest.id
           AND ${TEC_REPLAY_CONFIG_SQL}
-          AND p.kind='api'
-          AND (vpi.projection='listing' OR vpi.capture_hash=p.content_hash)
-          AND (NOT (o.payload ? 'placeClaims') OR ${UNSCOPED_PLACE_CLAIMS_SQL})
+          AND ${TEC_REPLAY_OBSERVATION_SQL}
           AND NOT EXISTS (
             SELECT 1 FROM venue_replay_claims b
             WHERE (b.run_id,b.listing_key,b.capture_hash)=(r.id,o.record_key,p.content_hash)

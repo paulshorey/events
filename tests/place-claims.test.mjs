@@ -287,12 +287,46 @@ const bostonCardTemplates = {
         <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
         <a class="button" href="/${id}">Event details</a></div>
     </article></div>`,
+  virtualCheckIn: (id = "node-20") =>
+    `<div class="node-type-listing-page views-row"><article id="${id}" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">2:00pm-3:00pm</span><div class="title">City Hall Orientation</div></div>
+      <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
+        <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
+        <div class="description"><p>Virtual workshop check-in is required before arrival at City Hall.</p></div>
+        <a class="button" href="https://www.zoomgov.com/meeting/register/check-in">Event website</a></div>
+    </article></div>`,
+  onlineOnlyForRegistration: (id = "node-21") =>
+    `<div class="node-type-listing-page views-row"><article id="${id}" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">2:00pm-3:00pm</span><div class="title">Civic Workshop</div></div>
+      <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
+        <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
+        <div class="description"><p>This workshop is online only for registration. Meet at City Hall.</p></div>
+        <a class="button" href="https://www.zoomgov.com/meeting/register/online-reg">Event website</a></div>
+    </article></div>`,
+  hybridDualLinks: (id = "node-22") =>
+    `<div class="node-type-listing-page views-row"><article id="${id}" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">6:00pm-7:30pm</span><div class="title">Community Planning Forum</div></div>
+      <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
+        <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
+        <div class="description"><p>Attend in person or virtually via Zoom.</p></div>
+        <a class="button" href="/node/22">Event details</a>
+        <a class="button" href="https://www.zoomgov.com/meeting/register/dual-link">Join Zoom</a></div>
+    </article></div>`,
+  hybridTopicTitle: (id = "node-23") =>
+    `<div class="node-type-listing-page views-row"><article id="${id}" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">6:00pm-7:30pm</span><div class="title">Planning for Hybrid Work</div></div>
+      <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">1 City Hall Square</span>
+        <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
+        <a class="button" href="https://www.zoomgov.com/meeting/register/hybrid-work">Event website</a></div>
+    </article></div>`,
 };
 const stripBostonAddress = (card) =>
   card.replace(
     /<div itemprop="address">[\s\S]*?<\/div>/,
     '<ul class="sb"><li class="sb-i"></li></ul>',
   );
+const stripBostonLocality = (card) =>
+  card.replace(/<span itemprop="addressLocality">[\s\S]*?<\/span>/, "");
 
 test("Boston card evidence classifies virtual and hybrid listings while physicalLocation keeps a 90% floor against address regressions", async () => {
   const boston = (await registry()).find((c) => c.id === "url-054");
@@ -340,9 +374,15 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
     ${stripBostonAddress(bostonCardTemplates.registrationOnlineOnly("node-16"))}
     ${bostonCardTemplates.bplWestEndVirtual("node-17")}
     ${stripBostonAddress(bostonCardTemplates.onlineOnlyEventRegistration("node-18"))}
-    ${stripBostonAddress(bostonCardTemplates.registrationOfferedOnlineOnly("node-19"))}`;
+    ${stripBostonAddress(bostonCardTemplates.registrationOfferedOnlineOnly("node-19"))}
+    ${stripBostonAddress(bostonCardTemplates.virtualCheckIn("node-20"))}
+    ${bostonCardTemplates.onlineOnlyForRegistration("node-21")}
+    ${stripBostonAddress(bostonCardTemplates.onlineOnlyForRegistration("node-21b"))}
+    ${bostonCardTemplates.hybridDualLinks("node-22")}
+    ${bostonCardTemplates.hybridTopicTitle("node-23")}
+    ${stripBostonLocality(bostonCardTemplates.physical("node-24"))}`;
   const parsed = parseDocument({ html, url: boston.url, config: boston });
-  assert.equal(parsed.records.length, 20);
+  assert.equal(parsed.records.length, 26);
   const [
     meetNoText,
     zoomNoText,
@@ -364,6 +404,12 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
     bplWestEndVirtualCard,
     onlineOnlyEventRegCard,
     regOfferedOnlineOnlyCard,
+    virtualCheckInLost,
+    onlineOnlyRegSurviving,
+    onlineOnlyRegLost,
+    hybridDualLinksCard,
+    hybridTopicCard,
+    localityLostCard,
   ] = parsed.records;
   // A video-meeting URL alone (with no positive online-only event wording)
   // remains unknown so a lost address on a neutral card cannot masquerade as online.
@@ -392,7 +438,8 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
     dimockThursday.placeClaims.map((c) => [c.attendance, c.role]),
     [["physical", "site"]],
   );
-  // A card offering both attendance modes for the same session emits hybrid.
+  // A card offering both attendance modes for the same session emits hybrid,
+  // even when a canonical /node/ details link is preferred for record.url.
   assert.deepEqual(
     sameSessionHybrid.placeClaims.map((c) => [c.attendance, c.role]),
     [
@@ -400,8 +447,28 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
       ["hybrid", "virtual"],
     ],
   );
+  assert.equal(hybridDualLinksCard.url, "https://www.boston.gov/node/22");
+  assert.deepEqual(
+    hybridDualLinksCard.placeClaims.map((c) => [c.attendance, c.role]),
+    [
+      ["hybrid", "site"],
+      ["hybrid", "virtual"],
+    ],
+  );
+  // A topic title mentioning "Hybrid Work" is not same-session hybrid attendance.
+  assert.deepEqual(
+    hybridTopicCard.placeClaims.map((c) => [c.attendance, c.role]),
+    [["physical", "site"]],
+  );
+  // A surviving physical street address is never discarded for "online only for
+  // registration" text even when the card links to Zoom.
+  assert.equal(onlineOnlyRegSurviving.location.streetAddress, "1 City Hall Square");
+  assert.deepEqual(
+    onlineOnlyRegSurviving.placeClaims.map((c) => [c.attendance, c.role]),
+    [["physical", "site"]],
+  );
   // Losing the address block on mixed-session, hybrid, plural-weekday,
-  // hybrid-titled, neutral-Zoom, or "registration is online-only" cards stays
+  // hybrid-titled, neutral-Zoom, check-in, or registration-only cards stays
   // unknown in the physicalLocation denominator and fails the 90% floor.
   for (const lost of [
     dimockAddressLost,
@@ -412,6 +479,8 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
     registrationOnlineOnlyCard,
     onlineOnlyEventRegCard,
     regOfferedOnlineOnlyCard,
+    virtualCheckInLost,
+    onlineOnlyRegLost,
   ]) {
     assert.equal(lost.location, null);
     assert.equal(lost.placeClaims[0].attendance, "unknown");
@@ -439,21 +508,14 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
   );
   assert.equal(soleVirtualLabelCheck.metrics.rates.physicalLocation, 0);
   assert.equal(soleVirtualLabelCheck.status, "failed");
-  assert.deepEqual(
+  // An explicit physical address is never discarded by description text alone.
+  assert.equal(
     bostonPlaceClaims(
       dimockThursday.location,
       "https://us02web.zoom.us/meeting/register/test",
-      "This session is online-only.",
+      "This workshop is online only for registration. Meet at City Hall.",
     ),
-    [
-      {
-        namespace: null,
-        nativeId: null,
-        label: null,
-        attendance: "online",
-        role: "virtual",
-      },
-    ],
+    undefined,
   );
   // Locality/region/postal-only fallback still has truthy location (textLocation),
   // but fails physicalLocation when street selector breaks.
@@ -586,7 +648,46 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
   assert.equal(higherOnlineShare.baselineCompared, true);
   assert.equal(higherOnlineShare.metrics.rates.textLocation, 0.75);
   assert.equal(higherOnlineShare.metrics.rates.physicalLocation, 1);
+  assert.equal(higherOnlineShare.metrics.rates.physicalCity, 1);
   assert.equal(higherOnlineShare.status, "passed");
+
+  // Losing addressLocality while streetAddress survives MUST fail baseline
+  // drop on physicalCity (both against a current baseline and a legacy baseline
+  // that only recorded raw city).
+  const localityRegressed = assessQuality(
+    Array.from({ length: 100 }, () => localityLostCard),
+    [{ observedCount: 100, rejected: 0 }],
+    boston.quality,
+    allAddressedBaseline,
+  );
+  assert.equal(localityRegressed.metrics.rates.physicalLocation, 1);
+  assert.equal(localityRegressed.metrics.rates.physicalCity, 0);
+  assert.equal(localityRegressed.status, "failed");
+  assert.equal(localityRegressed.failures[0].rule, "maxCoverageDrop");
+  assert.equal(localityRegressed.failures[0].field, "physicalCity");
+
+  const legacyBaseline = structuredClone(allAddressedBaseline);
+  delete legacyBaseline.metrics.rates.physicalCity;
+  assert.equal(
+    assessQuality(
+      [
+        ...Array.from({ length: 75 }, () => physical),
+        ...Array.from({ length: 25 }, () => virtualForm),
+      ],
+      [{ observedCount: 100, rejected: 0 }],
+      boston.quality,
+      legacyBaseline,
+    ).status,
+    "passed",
+  );
+  const legacyLocalityDrop = assessQuality(
+    Array.from({ length: 100 }, () => localityLostCard),
+    [{ observedCount: 100, rejected: 0 }],
+    boston.quality,
+    legacyBaseline,
+  );
+  assert.equal(legacyLocalityDrop.status, "failed");
+  assert.equal(legacyLocalityDrop.failures[0].field, "physicalCity");
 
   // Losing addresses on 31 physical records (80.2% raw textLocation) MUST fail.
   const regressed = [
@@ -745,12 +846,14 @@ test("Boston url-054 repair holds through probation, reopens on regression, and 
         stripBostonAddress(bostonCardTemplates.neutralZoom(`node-nz${i}`)),
       ),
     ].join("")}`,
-    // Registration wording variants whose address disappears must stay in the
-    // physicalLocation denominator and fail (reopening probation).
+    // Registration and check-in wording variants whose address disappears must
+    // stay in the physicalLocation denominator and fail (reopening probation).
     ...[
       bostonCardTemplates.registrationOnlineOnly,
       bostonCardTemplates.onlineOnlyEventRegistration,
       bostonCardTemplates.registrationOfferedOnlineOnly,
+      bostonCardTemplates.virtualCheckIn,
+      bostonCardTemplates.onlineOnlyForRegistration,
     ].map(
       (tpl, variant) =>
         `<h2 class="listing-group-title">December 11, 2026</h2>${[
@@ -763,6 +866,12 @@ test("Boston url-054 repair holds through probation, reopens on regression, and 
         ].join("")}`,
     ),
   ];
+  // Include a repeated check-in/registration failure after probation restarts
+  // to verify two retries of the same broken page cannot close the repair.
+  addressLossFixtures.push(
+    addressLossFixtures.at(-2),
+    addressLossFixtures.at(-1),
+  );
   for (const [idx, badHtml] of addressLossFixtures.entries()) {
     if (idx > 0) {
       now += 1000;
@@ -903,6 +1012,16 @@ test("TEC tribePlaceClaims preserves native venue ID, streetAddress, exact alias
   assert.equal(online.attendance, "online");
   assert.equal(online.role, "virtual");
   assert.equal(online.nativeId, "55");
+
+  // Address-only virtual venue with locality must stay online, not physical.
+  const [onlineWithCity] = tribePlaceClaims(
+    { id: 901, venue: "", address: "Online", city: "Chicago", state: "IL" },
+    "tec:choosechicago.com",
+  );
+  assert.equal(onlineWithCity.attendance, "online");
+  assert.equal(onlineWithCity.role, "virtual");
+  assert.equal(onlineWithCity.label, "Online");
+  assert.equal(onlineWithCity.nativeId, "901");
 
   const [withheld] = tribePlaceClaims(
     { id: 56, venue: "TBA" },

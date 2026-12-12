@@ -184,18 +184,24 @@ const virtualMeetingHosts =
   /(?:^|\.)(?:meet\.google\.com|zoom\.us|zoomgov\.com|teams\.microsoft\.com|webex\.com)$/i;
 const bostonEventNoun =
   "(?:workshop|meeting|event|session|class|webinar|clinic|forum|hearing|briefing|orientation|program|office\\s+hours)";
-const bostonNonAttendanceSuffix =
-  "(?!\\s+(?:registration|rsvp|sign[- ]?up|tickets?|ticketing|application|voting|portal|form)\\b)";
+const bostonAttendanceVerb =
+  "(?:join(?:\\s+us\\s+for)?|attend|sign\\s+up\\s+for|register\\s+for|holds?|hosts?|offers?)";
+const bostonEventClauseBoundary =
+  "(?=$|[.,;!?]|\\s+(?:via|on|for|about|with|to|just|every)\\b)";
+const bostonOnlineOnlyBoundary =
+  "(?=$|[.,;!?]|\\s+(?:via|on)\\s+(?:zoom|google\\s+meet|microsoft\\s+teams|teams|webex|phone)\\b)";
 const bostonVirtualEvent = new RegExp(
-  `\\bvirtual\\s+(?:[a-z]+\\s+){0,2}${bostonEventNoun}${bostonNonAttendanceSuffix}\\b`,
+  `\\b${bostonAttendanceVerb}\\s+(?:(?:a|an|this|the|our|weekly|monthly)\\s+)?virtual\\s+(?:[a-z]+\\s+){0,2}${bostonEventNoun}${bostonEventClauseBoundary}`,
   "i",
 );
 const bostonOnlineOnlyEvent = new RegExp(
-  `\\b(?:(?:this\\s+)?${bostonEventNoun}\\s+(?:is|will\\s+be)\\s+(?:(?:held|offered|hosted|conducted)\\s+)?(?:online[- ]only|virtual[- ]only|(?:virtually|online)\\s+only|exclusively\\s+(?:online|virtually))|(?:online[- ]only|virtual[- ]only)\\s+${bostonEventNoun}${bostonNonAttendanceSuffix})\\b`,
+  `(?:\\b(?:this|the)\\s+${bostonEventNoun}\\s+(?:is|will\\s+be)\\s+(?:(?:held|offered|hosted|conducted)\\s+)?(?:online[- ]only|virtual[- ]only|(?:virtually|online)\\s+only|exclusively\\s+(?:online|virtually))${bostonOnlineOnlyBoundary}|\\b${bostonAttendanceVerb}\\s+(?:(?:a|an|this|the|our)\\s+)?(?:online[- ]only|virtual[- ]only)\\s+(?:[a-z]+\\s+){0,2}${bostonEventNoun}${bostonEventClauseBoundary}|(?:^|[.!?]\\s+)(?:(?:a|an)\\s+)?(?:online[- ]only|virtual[- ]only)\\s+${bostonEventNoun}(?=$|[.,;!?]|\\s+(?:via|on)\\b))`,
   "i",
 );
-const bostonHybridDescription =
-  /\b(?:hybrid|in[- ]person\s+(?:and|or)\s+(?:virtual(?:ly)?|online)|(?:virtual(?:ly)?|online)\s+(?:and|or)\s+in[- ]person)\b/i;
+const bostonHybridAttendance = new RegExp(
+  `\\b(?:in[- ]person\\s+(?:and|or)\\s+(?:virtual(?:ly)?|online)|(?:virtual(?:ly)?|online)\\s+(?:and|or)\\s+in[- ]person|(?:this|the)\\s+${bostonEventNoun}\\s+(?:is|will\\s+be)\\s+(?:(?:held|offered|hosted|conducted)\\s+)?(?:in\\s+a\\s+)?hybrid(?:\\s+format)?(?=$|[.,;!?]|\\s+(?:via|on|at|in|with)\\b)|(?:held|offered|hosted|conducted|available)\\s+(?:in\\s+a\\s+)?hybrid\\s+format|hybrid\\s+(?:format|attendance))\\b`,
+  "i",
+);
 const bostonInPersonOrHybrid = /\b(?:in[- ]person|hybrid)\b/i;
 const weekdayPattern =
   /\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b/gi;
@@ -231,13 +237,17 @@ export function tribePlaceClaims(venue, namespace) {
     [street, locality, region, postalCode].filter(Boolean).join(", ") || null;
   const label = name ?? fallbackLabel;
   const id = stableId(v?.id);
-  const virtual = virtualLabel.test(label ?? "");
+  const virtual =
+    virtualLabel.test(name ?? "") ||
+    (!name && virtualLabel.test(street ?? "")) ||
+    virtualLabel.test(label ?? "");
   const withheld = withheldLabel.test(
     [name, street, fallbackLabel].filter(Boolean).join(" "),
   );
   let claim;
   if (virtual) {
-    claim = emptyClaim("online", "virtual", label);
+    const virtualText = name ?? (virtualLabel.test(street ?? "") ? street : label);
+    claim = emptyClaim("online", "virtual", virtualText);
   } else if (withheld) {
     claim = emptyClaim("withheld", "site", label);
   } else if (label) {
@@ -267,29 +277,37 @@ export function tribePlaceClaims(venue, namespace) {
 
 export function bostonPlaceClaims(
   location,
-  eventUrl,
+  eventUrls,
   description = null,
   title = null,
 ) {
-  const parsed = typeof eventUrl === "string" ? URL.parse(eventUrl) : null;
-  const isVideoHost =
-    !!parsed &&
-    ["https:", "http:"].includes(parsed.protocol) &&
-    virtualMeetingHosts.test(parsed.hostname);
-  const cardText = [cleanPlaceText(title), cleanPlaceText(description)]
-    .filter(Boolean)
-    .join(" ");
+  const urls = Array.isArray(eventUrls)
+    ? eventUrls
+    : typeof eventUrls === "string"
+      ? [eventUrls]
+      : [];
+  const isVideoHost = urls.some((u) => {
+    const parsed = typeof u === "string" ? URL.parse(u) : null;
+    return (
+      !!parsed &&
+      ["https:", "http:"].includes(parsed.protocol) &&
+      virtualMeetingHosts.test(parsed.hostname)
+    );
+  });
+  const textParts = [cleanPlaceText(title), cleanPlaceText(description)].filter(
+    Boolean,
+  );
+  const cardText = textParts.join(" ");
   const baseClaims = claimsFromLocations(location);
   const physicalBase = baseClaims.find((c) => c.attendance === "physical");
   if (physicalBase) {
+    // Never discard an explicit physical site claim based on description text;
+    // only mark hybrid when both a card video link and explicit same-session
+    // hybrid attendance wording are present.
     if (
       isVideoHost &&
-      bostonOnlineOnlyEvent.test(cardText) &&
-      !bostonInPersonOrHybrid.test(cardText)
+      textParts.some((part) => bostonHybridAttendance.test(part))
     ) {
-      return [emptyClaim("online", "virtual", null)];
-    }
-    if (isVideoHost && bostonHybridDescription.test(cardText)) {
       return [
         { ...physicalBase, attendance: "hybrid" },
         emptyClaim("hybrid", "virtual", null),
@@ -304,18 +322,18 @@ export function bostonPlaceClaims(
   ) {
     return undefined;
   }
-  // Require positive evidence that the occurrence itself is online-only
-  // (never infer online-only from a video-meeting URL alone, so losing an
-  // address block on a neutral physical card cannot hide behind a Zoom link).
+  // Require affirmative attendance wording about the occurrence itself
+  // (never infer online-only from a video-meeting URL alone or non-attendance
+  // wording like registration/check-in, so lost addresses cannot hide).
   if (
-    bostonOnlineOnlyEvent.test(cardText) &&
+    textParts.some((part) => bostonOnlineOnlyEvent.test(part)) &&
     !bostonInPersonOrHybrid.test(cardText)
   ) {
     return [emptyClaim("online", "virtual", null)];
   }
   if (hasMultipleWeekdays(cardText) || bostonInPersonOrHybrid.test(cardText))
     return undefined;
-  if (bostonVirtualEvent.test(cardText)) {
+  if (textParts.some((part) => bostonVirtualEvent.test(part))) {
     return [emptyClaim("online", "virtual", null)];
   }
   return undefined;

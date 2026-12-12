@@ -117,26 +117,31 @@ export async function pilotStatus(root, db, now = Date.now) {
       });
     }
   }
-  if (
+  const workerFailed =
     pilot.tick &&
     ((pilot.tick.workerExit != null && pilot.tick.workerExit !== 0) ||
-      (pilot.tick.workerExit === null && pilot.tick.finished) ||
-      pilot.tick.error)
-  ) {
+      (pilot.tick.workerExit === null && Boolean(pilot.tick.finished)));
+  if (workerFailed) {
     pilot.alerts.push({
       kind: "worker_failed",
       severity: "error",
       code:
-        pilot.tick.error ??
-        (pilot.tick.workerExit === null
+        pilot.tick.workerExit === null
           ? "signaled"
-          : `exit_${pilot.tick.workerExit}`),
+          : `exit_${pilot.tick.workerExit}`,
       since: pilot.tick.finished ?? pilot.tick.started ?? null,
-      message: pilot.tick.error
-        ? `Pilot worker failed (${pilot.tick.error})`
-        : pilot.tick.workerExit === null
+      message:
+        pilot.tick.workerExit === null
           ? "Pilot worker terminated by signal"
           : `Pilot worker exited with code ${pilot.tick.workerExit}`,
+    });
+  } else if (pilot.tick?.error) {
+    pilot.alerts.push({
+      kind: "tick_failed",
+      severity: "error",
+      code: pilot.tick.error,
+      since: pilot.tick.finished ?? pilot.tick.started ?? null,
+      message: `Pilot tick failed (${pilot.tick.error})`,
     });
   }
   if (pilot.lastDeliveryFailure) {

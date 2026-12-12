@@ -143,4 +143,43 @@ test("pilot status surfaces alerts for held sources, stale ticks, worker errors,
   assert.ok(sigAlert, `expected worker_failed in ${JSON.stringify(signaled.alerts)}`);
   assert.equal(sigAlert.code, "signaled");
   assert.ok(!signaled.alerts.some((a) => a.kind === "tick_stale"));
+
+  // A successful worker (workerExit: 0) followed by a delivery outage error must
+  // raise tick_failed (not worker_failed) alongside delivery_failed, and clear
+  // once a subsequent retry succeeds.
+  await writeFile(
+    join(directory, "latest.json"),
+    JSON.stringify({
+      started: freshIso,
+      finished: freshIso,
+      workerExit: 0,
+      error: "ECONNREFUSED",
+      enqueued: 1,
+    }),
+  );
+  const deliveryOutage = await pilotStatus(root, mockDb, () => nowMs);
+  assert.ok(
+    !deliveryOutage.alerts.some((a) => a.kind === "worker_failed"),
+    `workerExit: 0 must not raise worker_failed: ${JSON.stringify(deliveryOutage.alerts)}`,
+  );
+  const tickErr = deliveryOutage.alerts.find((a) => a.kind === "tick_failed");
+  assert.ok(tickErr, `expected tick_failed in ${JSON.stringify(deliveryOutage.alerts)}`);
+  assert.equal(tickErr.code, "ECONNREFUSED");
+  assert.ok(deliveryOutage.alerts.some((a) => a.kind === "delivery_failed"));
+
+  // Clearing the delivery failure and recording a clean retry clears both alerts.
+  outbox.preflight(DEV_TARGET, null);
+  await writeFile(
+    join(directory, "latest.json"),
+    JSON.stringify({
+      started: freshIso,
+      finished: freshIso,
+      workerExit: 0,
+      enqueued: 0,
+    }),
+  );
+  const recovered = await pilotStatus(root, mockDb, () => nowMs);
+  assert.ok(!recovered.alerts.some((a) => a.kind === "tick_failed"));
+  assert.ok(!recovered.alerts.some((a) => a.kind === "worker_failed"));
+  assert.ok(!recovered.alerts.some((a) => a.kind === "delivery_failed"));
 });

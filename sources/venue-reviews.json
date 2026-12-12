@@ -5580,25 +5580,6 @@
       "signature": {
         "country": "United States",
         "region": "MA",
-        "locality": "Boston",
-        "streetAddress": "Boston City Hall Civic Pavilion",
-        "formattedAddress": "Boston City Hall Civic Pavilion",
-        "postalCode": "02201-2006"
-      },
-      "label": "Boston City Hall Civic Pavilion",
-      "affected": 1,
-      "decision": "accepted",
-      "basis": "City of Boston Civic Pavilion is located on Boston City Hall Plaza (SAM ID 32856).",
-      "evidenceHash": "6b56685a4526104563d4a990cfffa34f07c173967c7432b5007d9f4fe8cfd07a",
-      "referenceUrl": "https://www.boston.gov/departments/property-management",
-      "venueId": "boston-city-hall"
-    },
-    {
-      "collectionId": "url-054",
-      "publisher": "boston.gov",
-      "signature": {
-        "country": "United States",
-        "region": "MA",
         "locality": "Allston",
         "streetAddress": "Artisans Asylum 96 Holton St",
         "formattedAddress": "Artisans Asylum 96 Holton St",
