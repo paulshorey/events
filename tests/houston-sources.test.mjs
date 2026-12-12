@@ -7,7 +7,7 @@ import { registry } from "../src/registry.mjs";
 import { parseDocument } from "../src/adapters/document.mjs";
 import { parseDetail } from "../src/adapters/detail.mjs";
 import { Journal } from "../src/storage/journal.mjs";
-import { work, optionsFor } from "../src/worker.mjs";
+import { work, optionsFor, parseApi } from "../src/worker.mjs";
 
 const EXPECTED_HOUSTON_URLS = {
   "url-103": "https://www.discoverygreen.com/upcoming-events/",
@@ -273,10 +273,39 @@ test("imported Houston path-matched detail discovery strips fragments, guards se
   );
 });
 
-test("unconfigured Houston iCalendar feeds stay partial across ordinary runs and probation until qualified, while url-045 remains complete", async (t) => {
+const EMPTY_ICS = [
+  "BEGIN:VCALENDAR",
+  "VERSION:2.0",
+  "PRODID:-//Houston Public Library//Fixture//EN",
+  "END:VCALENDAR",
+  "",
+].join("\r\n");
+
+test("unconfigured Houston iCalendar feeds stay non-complete across ordinary runs, empty feeds, and probation until qualified, while url-045 remains complete", async (t) => {
   const configs = await registry();
+  const hplIcs = configs.find((c) => c.id === "url-107");
   const levy = configs.find((c) => c.id === "url-115");
   const houstonCity = configs.find((c) => c.id === "url-045");
+
+  // Direct parseIcs assertions: unconfigured feed is non-terminal/unverified;
+  // explicit api-query coverage opt-in (even without quality) is terminal/api-query.
+  const unconfiguredParsed = parseApi(
+    SAMPLE_LEVY_ICS,
+    levy.entrypoints[0].url,
+    levy,
+    {},
+  );
+  assert.equal(unconfiguredParsed.terminal, false);
+  assert.equal(unconfiguredParsed.coverage, "unverified");
+  const apiQueryOptIn = parseApi(
+    SAMPLE_LEVY_ICS,
+    levy.entrypoints[0].url,
+    { ...levy, coverage: "api-query" },
+    {},
+  );
+  assert.equal(apiQueryOptIn.terminal, true);
+  assert.equal(apiQueryOptIn.coverage, "api-query");
+
   const dir = await mkdtemp(join(tmpdir(), "events-houston-ics-"));
   let now = 1_800_000_000_000;
   const j = new Journal(":memory:", () => now);
@@ -285,13 +314,13 @@ test("unconfigured Houston iCalendar feeds stay partial across ordinary runs and
     return rm(dir, { recursive: true, force: true });
   });
 
-  j.register([levy, houstonCity]);
+  j.register([hplIcs, levy, houstonCity]);
   const capture = { path: "/saved/feed.ics", hash: "fixture-ics" };
-  const serving = (url) => () => ({
-    fetch: async () => ({ body: SAMPLE_LEVY_ICS, url, capture }),
+  const serving = (url, body = SAMPLE_LEVY_ICS) => () => ({
+    fetch: async () => ({ body, url, capture }),
     close: async () => {},
   });
-  const runOnce = async (config, build = "test-build") => {
+  const runOnce = async (config, { body = SAMPLE_LEVY_ICS, build = "test-build" } = {}) => {
     now += 1000;
     const job = j.enqueue(
       config.id,
@@ -300,10 +329,16 @@ test("unconfigured Houston iCalendar feeds stay partial across ordinary runs and
     const [result] = await work(j, {
       root: dir,
       build,
-      transportFactory: serving(config.entrypoints[0].url),
+      transportFactory: serving(config.entrypoints[0].url, body),
     });
     return { runId: job.runId, result, run: j.run(job.runId) };
   };
+
+  // Valid empty VCALENDAR on an unconfigured feed ends in repair_needed (never complete).
+  const emptyFeed = await runOnce(hplIcs, { body: EMPTY_ICS });
+  assert.equal(emptyFeed.result.status, "repair_needed");
+  assert.equal(emptyFeed.run.error.code, "no_event_contract_found");
+  assert.equal(j.collection(hplIcs.id).last_complete, null);
 
   // Configured City of Houston feed still completes normally.
   const cityRun = await runOnce(houstonCity);

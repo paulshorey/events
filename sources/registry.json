@@ -4650,7 +4650,7 @@
     "detailPattern": "^$",
     "cardSelectors": [],
     "readySelector": null,
-    "notes": "Imported from events-houston research (2026-12-11): LibCal iCalendar subscription paired with url-108. Stays partial until qualified: add an explicit quality policy, verify feed contents/RRULE/VEVENT URL handling, and pass validate:collectors (two quality-passed runs on the frozen revision) plus matching db:deliver receipts before enabling.",
+    "notes": "Imported from events-houston research (2026-12-11): LibCal iCalendar subscription paired with url-108. Stays non-complete (partial when populated, repair_needed when empty) until qualified: add an explicit quality policy, verify feed contents/RRULE/VEVENT URL handling, and pass validate:collectors (two quality-passed runs on the frozen revision) plus matching db:deliver receipts before enabling.",
     "role": "public library iCalendar feed",
     "allowedHosts": [
       "calendar.houstonlibrary.org"
@@ -4896,7 +4896,7 @@
     "detailPattern": "^$",
     "cardSelectors": [],
     "readySelector": null,
-    "notes": "Imported from events-houston research (2026-12-11): 30 upcoming events observed via TEC iCalendar feed (?ical=1). Single venue at 3801 Eastside Street. Stays partial until qualified: check TEC REST API or add bounded RRULE/VEVENT URL support, add an explicit quality policy, and pass validate:collectors (two quality-passed runs on the frozen revision) plus matching db:deliver receipts before enabling.",
+    "notes": "Imported from events-houston research (2026-12-11): 30 upcoming events observed via TEC iCalendar feed (?ical=1). Single venue at 3801 Eastside Street. Stays non-complete (partial when populated, repair_needed when empty) until qualified: check TEC REST API or add bounded RRULE/VEVENT URL support, add an explicit quality policy, and pass validate:collectors (two quality-passed runs on the frozen revision) plus matching db:deliver receipts before enabling.",
     "role": "park venue iCalendar feed",
     "allowedHosts": [
       "levyparkhouston.org"
@@ -4963,7 +4963,7 @@
     "detailPattern": "^$",
     "cardSelectors": [],
     "readySelector": null,
-    "notes": "Imported from events-houston research (2026-12-11): 29 upcoming events observed via TEC iCalendar feed (?ical=1). Single venue at 800 Bagby Street. Stays partial until qualified: check TEC REST API or add bounded RRULE/VEVENT URL support, add an explicit quality policy, and pass validate:collectors (two quality-passed runs on the frozen revision) plus matching db:deliver receipts before enabling.",
+    "notes": "Imported from events-houston research (2026-12-11): 29 upcoming events observed via TEC iCalendar feed (?ical=1). Single venue at 800 Bagby Street. Stays non-complete (partial when populated, repair_needed when empty) until qualified: check TEC REST API or add bounded RRULE/VEVENT URL support, add an explicit quality policy, and pass validate:collectors (two quality-passed runs on the frozen revision) plus matching db:deliver receipts before enabling.",
     "role": "performing arts venue iCalendar feed",
     "allowedHosts": [
       "www.thehobbycenter.org"
