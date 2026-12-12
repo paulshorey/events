@@ -1,6 +1,6 @@
-# Plan: Incorporating Nimble WebRouter and Multi-Provider Venue/Event Discovery
+# WebRouter integration design notes
 
-Earlier proposal, December 11, 2026. Use the [December 12 implementation plan](webrouter-discovery-implementation.md) for measured baselines, provider selection and rollout. The [collection rules](../AGENTS.md#collection-rules) govern access.
+Use the [WebRouter implementation plan](webrouter-discovery-implementation.md) for the pilot baseline, provider selection, rollout order and acceptance criteria. These notes cover city configuration, provider options and adapter design. The [collection rules](../AGENTS.md#collection-rules) govern access.
 
 Reference project inspected: `~/git/events-houston` (`webrouter==0.18.0`, Apache 2.0)
 
@@ -31,13 +31,13 @@ This repository (`~/git/events`) already has capabilities `events-houston` lacks
 - Schema v3 field-quality gates, two-run probation acceptance, and evidence-backed venue resolution (`venue_assignments`, `venue-reviews.json`).
 - Keep event extraction deterministic and preserve the outcome of each attempted interface.
 
-See the [current collection guidance](../AGENTS.md#collection-rules) for source eligibility and the December 12 plan for evaluating vendor datasets.
+See the [collection guidance](../AGENTS.md#collection-rules) for source eligibility and the [provider comparison](webrouter-discovery-implementation.md#which-capability-to-use) for evaluating vendor datasets.
 
 ---
 
 ## 2. Target City Rollout (Focus First on Cities with Strong Existing Data)
 
-Based on the live `events-dev` inventory (`npm run report:sources -- --from-date 2026-12-01`, 7,125 total upcoming claims across 102 scopes):
+City groups in the 102-scope `events-dev` inventory snapshot (`npm run report:sources -- --from-date 2026-12-01`, 7,125 total upcoming claims across 102 scopes):
 
 ### Wave 1 — Anchor Cities (7 cities; immediate focus)
 
@@ -49,7 +49,7 @@ Based on the live `events-dev` inventory (`npm run report:sources -- --from-date
 | **Los Angeles** | 3 (`url-036`, `url-037`, `url-038`) | 142 | Complete city/convention base; Discover LA blocked -> venue-direct bypasses DMO gap |
 | **Boston** | 2 (`url-054`, `url-099`) | 133 | Mac pilot city + existing city preview & venue aliases |
 | **New York City** | 6 (`url-024`, `url-025`, `url-027`, `url-028`, `url-033`, `url-085`) | 105 | Mac pilot city + Javits comparison; huge independent venue upside |
-| **Houston** | 1 (`url-045`) + **16 imported today** (`url-103`–`url-118`, needs validation) | 33 | Research already completed in `events-houston` (separate 30-day sample `2026-12-11`–`2027-01-10` observed 205 unverified publisher events; not directly comparable to 90-day qualified inventory) |
+| **Houston** | 1 (`url-045`) + **16 imported scopes** (`url-103`–`url-118`, needs validation) | 33 | Research already completed in `events-houston` (separate 30-day sample `2026-12-11`–`2027-01-10` observed 205 unverified publisher events; not directly comparable to 90-day qualified inventory) |
 
 ### Wave 2 — Secondary Active Cities (8 cities)
 
@@ -123,7 +123,7 @@ Miami (0), Helsinki (access hold), plus any new global metro using the same repe
 
 ### 4.1 Per-City Discovery Configs (`sources/city-discovery/<city>.json`)
 
-Seeded today with `sources/city-discovery/houston.json`. Add matching configs for the other 6 Wave 1 cities (`chicago.json`, `washington-dc.json`, `las-vegas.json`, `los-angeles.json`, `boston.json`, `new-york-city.json`), each containing:
+Use [the Houston city configuration](../sources/city-discovery/houston.json) as the template. Add matching configs for the other 6 Wave 1 cities (`chicago.json`, `washington-dc.json`, `las-vegas.json`, `los-angeles.json`, `boston.json`, `new-york-city.json`), each containing:
 
 - `cityId`, `group`, `timeZone`, `center` (`[lat, lon]`), `radiusMiles`
 - `overpassEndpoints` and venue OSM tag groups (arts, theater, live music, museums, galleries, libraries, community centers, stadiums, parks, convention/exhibition centers)
@@ -210,7 +210,7 @@ Keep discovery separate from verified `source_observations` and `catalogue_venue
 
 | Phase | Scope | Concrete Deliverables | Verification Gate |
 | --- | --- | --- | --- |
-| **Phase 0 (Done now)** | Import Houston research from `events-houston` | Register `url-103`..`url-118` + `scrapers/url-103.mjs`..`url-118.mjs` + `sources/city-discovery/houston.json` + unit tests | `npm run registry:build`, `npm run registry:pin`, `npm test` |
+| **Phase 0** | Import Houston research from `events-houston` | Register `url-103`..`url-118` + `scrapers/url-103.mjs`..`url-118.mjs` + `sources/city-discovery/houston.json` + unit tests | `npm run registry:build`, `npm run registry:pin`, `npm test` |
 | **Phase 1** | Validate Houston batch + shared adapters | Add bounded iCal `RRULE` expansion, `VEVENT` `URL` permalink preservation, per-source `scopeWarning`, shared `ticketweb` adapter, JSON-LD detail-follow polish, and explicit `quality` policies for each validated Houston source (`url-103`, `104`, `105`, `106`, `110`, `115`, `116`, `117`, `118`) | Fixtures (including `VEVENT` `URL` permalinks) + frozen `npm run validate:collectors` report with 2 `quality.status === "passed"` complete live runs on the same revision (`--as-of YYYY-MM-DD`) + matching `db:deliver` receipts in `events-dev` |
 | **Phase 2** | WebRouter Python sidecar (Houston pilot first, then Wave 1) | Add `discovery/` (`pyproject.toml` + `uv.lock`, `webrouter==0.18.0`) starting with one bounded Houston discovery pilot (pre-boundable providers only, explicit `unpriced_calls` reporting) writing `venues.json`, `leads.json`, and `coverage.json` to measure how many new publisher calendars survive review; then expand to OSM + ArcGIS + Places APIs + multi-provider search + `liteparse` PDF extractor across `sources/city-discovery/*.json` for Chicago, DC, Las Vegas, LA, Boston, NYC | Unit tests + bounded Houston pilot yield/cost/unpriced-call report before scaling to all 7 Wave 1 cities |
 | **Phase 3** | Venue Website Prober + Ticketmaster API | Build `scripts/probe-venue-websites.mjs` + `src/adapters/ticketmaster.mjs`; probe Wave 1 discovered venue websites; batch-onboard top TEC/iCal/JSON-LD/TicketWeb/LiveWhale venues | Prober unit tests + live Ticketmaster validation in 2 cities + first batch of auto-discovered venue calendars passing 2-run probation |
