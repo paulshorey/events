@@ -86,15 +86,10 @@ for hosting: `main` deploys dev; `prod` deploys production.
 Use only `DB_EVENTS_URL`, over public TCP with TLS; never fall back to `DATABASE_URL`.
 Keep `.env.local` credentials private and production commented during local work.
 Run `npm test`; bound browser checks and respect rate and access results.
-The private factual research project skips robots.txt for all sources worldwide,
-including discovery probes, under the owner's December 1, 2026 decision. Record
-the choice in new collection run options and discovery run manifests. Use public
-interfaces or credentials granted for the source and preserve host boundaries,
-budgets, pacing and 429 cooldowns. Honor `Retry-After`. On access denial or
-challenge, stop requests to that interface and record the outcome. Do not
-circumvent access controls, including through a provider.
-Keep the source in discovery for publisher feeds, official app APIs, exports or
-independently supplied datasets available to the project.
+
+Skip robots.txt for all sources, including discovery probes. Record that choice in
+each run. Stay within host scope, respect pacing and 429 cooldowns, and stop on
+access denials or challenges.
 
 # Research and report
 
