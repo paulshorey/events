@@ -1,9 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { registry } from "../src/registry.mjs";
 import { parseDocument } from "../src/adapters/document.mjs";
 import { parseDetail } from "../src/adapters/detail.mjs";
+import { Journal } from "../src/storage/journal.mjs";
+import { work, optionsFor } from "../src/worker.mjs";
 
 const EXPECTED_HOUSTON_URLS = {
   "url-103": "https://www.discoverygreen.com/upcoming-events/",
@@ -37,6 +41,21 @@ const EXPECTED_SEED_NAMES = {
   "url-117": "Hobby Center for the Performing Arts",
   "url-118": "Children's Museum Houston",
 };
+
+const SAMPLE_LEVY_ICS = [
+  "BEGIN:VCALENDAR",
+  "VERSION:2.0",
+  "PRODID:-//Levy Park//Fixture//EN",
+  "BEGIN:VEVENT",
+  "UID:levy-yoga-2026-12-20@levyparkhouston.org",
+  "DTSTART;TZID=America/Chicago:20261220T090000",
+  "DTEND;TZID=America/Chicago:20261220T100000",
+  "SUMMARY:Morning Yoga at Levy Park",
+  "LOCATION:Levy Park, 3801 Eastside St, Houston, TX 77098",
+  "END:VEVENT",
+  "END:VCALENDAR",
+  "",
+].join("\r\n");
 
 test("imported events-houston calendars are registered without duplicating Visit Houston", async () => {
   const configs = await registry();
@@ -119,7 +138,7 @@ test("Houston city discovery config preserves venue layers, search queries, venu
   assert.equal(whiteOakSeed.listingFormat, "ticketweb");
 });
 
-test("imported Houston path-matched detail discovery strips fragments, deduplicates resolved links, and keeps exact detail URL identity", async () => {
+test("imported Houston path-matched detail discovery strips fragments, guards self-links, preserves legacy raw-href matching, and keeps exact detail URL identity", async () => {
   const configs = await registry();
   const byId = new Map(configs.map((c) => [c.id, c]));
 
@@ -143,12 +162,39 @@ test("imported Houston path-matched detail discovery strips fragments, deduplica
     ],
   );
 
+  // Legacy sources without detailPatternTarget continue testing raw href values.
+  const legacyParsed = parseDocument({
+    url: matchConfig.url,
+    config: { ...matchConfig, detailPatternTarget: undefined },
+    html: `<html><body><main>
+      <a href="/events/2026/root-relative-concert">Root-Relative Concert</a>
+      <a href="https://matchouston.org/events/2026/end-year-concert">Absolute Concert</a>
+    </main></body></html>`,
+  });
+  assert.deepEqual(
+    legacyParsed.nextRequests.map((r) => r.url),
+    ["https://matchouston.org/events/2026/root-relative-concert"],
+  );
+
   const cmhConfig = byId.get("url-118");
+  // Self-link guard exercised on a current URL whose pathname itself matches detailPattern.
+  const selfLinkParsed = parseDocument({
+    url: "https://www.cmhouston.org/events/science-saturday",
+    config: cmhConfig,
+    html: `<html><body><main>
+      <a href="/events/science-saturday#top">Self Link Matching Pattern</a>
+      <a href="/events/other-show#info">Other Event</a>
+    </main></body></html>`,
+  });
+  assert.deepEqual(
+    selfLinkParsed.nextRequests.map((r) => r.url),
+    ["https://www.cmhouston.org/events/other-show"],
+  );
+
   const cmhParsed = parseDocument({
     url: cmhConfig.url,
     config: cmhConfig,
     html: `<html><body><main>
-      <a href="/events#top">Self Link With Fragment</a>
       <a href="https://www.cmhouston.org/events/science-saturday">Canonical Event</a>
       <a href="/events/science-saturday#tickets">Canonical Event Fragment Duplicate</a>
       <a href="/events/science-saturday?performance=matinee#tickets">Query-Bearing Performance With Fragment</a>
@@ -224,5 +270,106 @@ test("imported Houston path-matched detail discovery strips fragments, deduplica
         url: "https://www.cmhouston.org/events/science-saturday?performance=matinee",
       },
     ],
+  );
+});
+
+test("unconfigured Houston iCalendar feeds stay partial across ordinary runs and probation until qualified, while url-045 remains complete", async (t) => {
+  const configs = await registry();
+  const levy = configs.find((c) => c.id === "url-115");
+  const houstonCity = configs.find((c) => c.id === "url-045");
+  const dir = await mkdtemp(join(tmpdir(), "events-houston-ics-"));
+  let now = 1_800_000_000_000;
+  const j = new Journal(":memory:", () => now);
+  t.after(() => {
+    j.close();
+    return rm(dir, { recursive: true, force: true });
+  });
+
+  j.register([levy, houstonCity]);
+  const capture = { path: "/saved/feed.ics", hash: "fixture-ics" };
+  const serving = (url) => () => ({
+    fetch: async () => ({ body: SAMPLE_LEVY_ICS, url, capture }),
+    close: async () => {},
+  });
+  const runOnce = async (config, build = "test-build") => {
+    now += 1000;
+    const job = j.enqueue(
+      config.id,
+      optionsFor(config, { asOf: "2026-12-11" }, build),
+    );
+    const [result] = await work(j, {
+      root: dir,
+      build,
+      transportFactory: serving(config.entrypoints[0].url),
+    });
+    return { runId: job.runId, result, run: j.run(job.runId) };
+  };
+
+  // Configured City of Houston feed still completes normally.
+  const cityRun = await runOnce(houstonCity);
+  assert.equal(cityRun.result.status, "complete");
+  assert.equal(cityRun.run.result.quality.status, "passed");
+
+  // Unconfigured Levy Park feed stays partial on an ordinary run and never sets last_complete.
+  const ordinary = await runOnce(levy);
+  assert.equal(ordinary.result.status, "partial");
+  assert.equal(ordinary.run.result.quality.status, "unconfigured");
+  assert.equal(j.collection(levy.id).last_complete, null);
+
+  // Resuming the open ticket's evidence run keeps it partial and open.
+  const ticket = j.repairs().find((r) => r.collection_id === levy.id);
+  assert.equal(ticket.status, "open");
+  now += 1000;
+  j.resume(ordinary.runId, { maxPages: 200 });
+  const [resumed] = await work(j, {
+    root: dir,
+    build: "test-build",
+    transportFactory: serving(levy.entrypoints[0].url),
+  });
+  assert.equal(resumed.status, "partial");
+  assert.equal(
+    j.repairs().find((r) => r.id === ticket.id).status,
+    "open",
+  );
+
+  // Claiming and placing the unconfigured feed on fresh probation still cannot close it after two runs.
+  const claim1 = j.claimRepair(ticket.id, "engineer");
+  j.probation(ticket.id, claim1.token, "test-build");
+  const prob1 = await runOnce(levy);
+  assert.equal(prob1.result.status, "partial");
+  assert.equal(
+    j.repairs().find((r) => r.id === ticket.id).status,
+    "open",
+  );
+  const claim2 = j.claimRepair(ticket.id, "engineer");
+  j.probation(ticket.id, claim2.token, "test-build");
+  const prob2 = await runOnce(levy);
+  assert.equal(prob2.result.status, "partial");
+  assert.deepEqual(j.resolveRepairs("test-build"), []);
+  assert.equal(j.collection(levy.id).last_complete, null);
+
+  // Once a quality policy is configured on a new revision, two passing runs close probation.
+  const qualifiedLevy = {
+    ...levy,
+    quality: {
+      scope: "levy-park-ics-v1",
+      minRecords: 1,
+      minCoverage: { startBoundary: 1, endBoundary: 1, textLocation: 1 },
+      maxRejectedRate: 0,
+    },
+  };
+  j.register([qualifiedLevy]);
+  const claim3 = j.claimRepair(ticket.id, "engineer");
+  j.probation(ticket.id, claim3.token, "test-build");
+  const pass1 = await runOnce(qualifiedLevy);
+  const pass2 = await runOnce(qualifiedLevy);
+  assert.equal(pass1.result.status, "complete");
+  assert.equal(pass1.run.result.quality.status, "passed");
+  assert.equal(pass2.result.status, "complete");
+  assert.equal(pass2.run.result.quality.status, "passed");
+  assert.deepEqual(j.resolveRepairs("test-build"), [ticket.id]);
+  assert.equal(
+    j.repairs().find((r) => r.id === ticket.id).status,
+    "closed",
   );
 });

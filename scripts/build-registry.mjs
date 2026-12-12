@@ -913,7 +913,7 @@ for (const entry of [
     detailPattern: "^$",
     maxDepth: 0,
     notes:
-      "Imported from events-houston research (2026-12-11): LibCal iCalendar subscription paired with url-108. Use --probe while inspecting; promotion requires an explicit quality policy, verified RRULE/VEVENT URL handling, and a frozen validate:collectors report (two quality-passed runs on the same revision) plus matching db:deliver receipts before enabling.",
+      "Imported from events-houston research (2026-12-11): LibCal iCalendar subscription paired with url-108. Stays partial until qualified: add an explicit quality policy, verify feed contents/RRULE/VEVENT URL handling, and pass validate:collectors (two quality-passed runs on the frozen revision) plus matching db:deliver receipts before enabling.",
   },
   {
     id: "url-108",
@@ -1023,7 +1023,7 @@ for (const entry of [
     detailPattern: "^$",
     maxDepth: 0,
     notes:
-      "Imported from events-houston research (2026-12-11): 30 upcoming events observed via TEC iCalendar feed (?ical=1). Single venue at 3801 Eastside Street. Use --probe while inspecting; promotion requires checking TEC REST API or adding bounded RRULE/VEVENT URL support, an explicit quality policy, and a frozen validate:collectors report (two quality-passed runs on the same revision) plus matching db:deliver receipts before enabling.",
+      "Imported from events-houston research (2026-12-11): 30 upcoming events observed via TEC iCalendar feed (?ical=1). Single venue at 3801 Eastside Street. Stays partial until qualified: check TEC REST API or add bounded RRULE/VEVENT URL support, add an explicit quality policy, and pass validate:collectors (two quality-passed runs on the frozen revision) plus matching db:deliver receipts before enabling.",
   },
   {
     id: "url-116",
@@ -1056,7 +1056,7 @@ for (const entry of [
     detailPattern: "^$",
     maxDepth: 0,
     notes:
-      "Imported from events-houston research (2026-12-11): 29 upcoming events observed via TEC iCalendar feed (?ical=1). Single venue at 800 Bagby Street. Use --probe while inspecting; promotion requires checking TEC REST API or adding bounded RRULE/VEVENT URL support, an explicit quality policy, and a frozen validate:collectors report (two quality-passed runs on the same revision) plus matching db:deliver receipts before enabling.",
+      "Imported from events-houston research (2026-12-11): 29 upcoming events observed via TEC iCalendar feed (?ical=1). Single venue at 800 Bagby Street. Stays partial until qualified: check TEC REST API or add bounded RRULE/VEVENT URL support, add an explicit quality policy, and pass validate:collectors (two quality-passed runs on the frozen revision) plus matching db:deliver receipts before enabling.",
   },
   {
     id: "url-118",

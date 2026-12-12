@@ -654,7 +654,6 @@ export function parseDocument({
     );
   const pattern = new RegExp(config.detailPattern),
     discovered = [],
-    seenDiscovered = new Set(),
     listingNoHash = url.replace(/#.*$/, "");
   $(
     "main a[href],article a[href],.view-content a[href],.event-card a[href],a[href]",
@@ -673,8 +672,6 @@ export function parseDocument({
         !pattern.test(parsed.pathname)
       )
         return;
-      if (seenDiscovered.has(u)) return;
-      seenDiscovered.add(u);
     } else if (!pattern.test(href) || !inScope(u, config) || u === url) {
       return;
     }
