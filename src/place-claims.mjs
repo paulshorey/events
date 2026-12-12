@@ -271,28 +271,38 @@ export function bostonPlaceClaims(
   const cardText = [cleanPlaceText(title), cleanPlaceText(description)]
     .filter(Boolean)
     .join(" ");
-  const { location: normalized } = locationFields(location);
-  const label =
-    normalized?.venue ??
-    normalized?.formattedAddress ??
-    normalized?.streetAddress ??
-    normalized?.locality ??
-    null;
-  const hasPhysical = !!normalized && !virtualLabel.test(label ?? "");
-  if (hasPhysical) {
-    if (isVideoHost && bostonOnlineOnlyDescription.test(cardText)) {
+  const baseClaims = claimsFromLocations(location);
+  const physicalBase = baseClaims.find((c) => c.attendance === "physical");
+  if (physicalBase) {
+    if (
+      isVideoHost &&
+      bostonOnlineOnlyDescription.test(cardText) &&
+      !bostonInPersonOrHybrid.test(cardText)
+    ) {
       return [emptyClaim("online", "virtual", null)];
     }
     if (isVideoHost && bostonHybridDescription.test(cardText)) {
       return [
-        physicalClaim(normalized, null, "hybrid", "site", label),
+        { ...physicalBase, attendance: "hybrid" },
         emptyClaim("hybrid", "virtual", null),
       ];
     }
     return undefined;
   }
-  if (virtualLabel.test(label ?? "")) {
-    return [emptyClaim("online", "virtual", label)];
+  if (
+    baseClaims.some(
+      (c) => c.attendance === "online" || c.attendance === "withheld",
+    )
+  ) {
+    return undefined;
+  }
+  // Explicit online-only wording (without conflicting in-person/hybrid text)
+  // takes precedence over multi-weekday schedules.
+  if (
+    bostonOnlineOnlyDescription.test(cardText) &&
+    !bostonInPersonOrHybrid.test(cardText)
+  ) {
+    return [emptyClaim("online", "virtual", null)];
   }
   // When an addressless card describes multiple weekdays/schedules or states
   // in-person/hybrid attendance (in title or description), keep it unknown in

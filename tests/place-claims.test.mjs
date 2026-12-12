@@ -235,6 +235,20 @@ const bostonCardTemplates = {
         <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
         <a class="button" href="/${id}">Event details</a></div>
     </article></div>`,
+  hybridWithheld: (id = "node-13") =>
+    `<div class="node-type-listing-page views-row"><article id="${id}" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">5:00pm-6:00pm</span><div class="title">Hybrid Planning Forum</div></div>
+      <div class="event-details"><div itemprop="address"><span itemprop="streetAddress">TBD</span>
+        <span itemprop="addressLocality">Boston</span><span itemprop="addressRegion">MA</span></div>
+        <a class="button" href="https://www.zoomgov.com/meeting/register/tbd-hybrid">Event website</a></div>
+    </article></div>`,
+  onlineOnlyMultiDay: (id = "node-14") =>
+    `<div class="node-type-listing-page views-row"><article id="${id}" class="calendar-listing-wrapper">
+      <div class="teaser"><span class="time-range">10:00am-11:00am</span><div class="title">Remote Clinic</div></div>
+      <div class="event-details"><ul class="sb"><li class="sb-i"></li></ul>
+        <div class="description"><p>Online-only on Mondays and Wednesdays.</p></div>
+        <a class="button" href="https://www.zoomgov.com/meeting/register/online-only">Event website</a></div>
+    </article></div>`,
 };
 const stripBostonAddress = (card) =>
   card.replace(
@@ -281,9 +295,11 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
     ${stripBostonAddress(bostonCardTemplates.hybrid("node-9"))}
     ${stripBostonAddress(bostonCardTemplates.pluralWeekday("node-10"))}
     ${stripBostonAddress(bostonCardTemplates.hybridTitleOnly("node-11"))}
-    ${bostonCardTemplates.withheld("node-12")}`;
+    ${bostonCardTemplates.withheld("node-12")}
+    ${bostonCardTemplates.hybridWithheld("node-13")}
+    ${bostonCardTemplates.onlineOnlyMultiDay("node-14")}`;
   const parsed = parseDocument({ html, url: boston.url, config: boston });
-  assert.equal(parsed.records.length, 13);
+  assert.equal(parsed.records.length, 15);
   const [
     meet,
     zoom,
@@ -298,6 +314,8 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
     pluralWeekdayLost,
     hybridTitleLost,
     withheldCard,
+    hybridWithheldCard,
+    onlineOnlyMultiDayCard,
   ] = parsed.records;
   assert.equal(meet.location, null);
   assert.deepEqual(meet.placeClaims, [
@@ -384,20 +402,62 @@ test("Boston card evidence classifies virtual and hybrid listings while physical
   assert.equal(streetRegression.status, "failed");
   assert.equal(streetRegression.failures[0].field, "physicalLocation");
 
-  // Withheld address ("TBD") must NOT count as usable physicalLocation.
-  assert.equal(withheldCard.placeClaims[0].attendance, "withheld");
-  const withheldCheck = assessQuality(
-    [
-      ...Array.from({ length: 25 }, () => physical),
-      ...Array.from({ length: 5 }, () => withheldCard),
+  // Withheld address ("TBD") — standalone or with hybrid title + Zoom link —
+  // must stay withheld and NOT count as usable physicalLocation.
+  for (const withheldItem of [withheldCard, hybridWithheldCard]) {
+    assert.equal(withheldItem.placeClaims[0].attendance, "withheld");
+    const withheldCheck = assessQuality(
+      [
+        ...Array.from({ length: 25 }, () => physical),
+        ...Array.from({ length: 5 }, () => withheldItem),
+      ],
+      [{ observedCount: 30, rejected: 0 }],
+      boston.quality,
+    );
+    assert.equal(withheldCheck.metrics.rates.textLocation, 1);
+    assert.ok(withheldCheck.metrics.rates.physicalLocation < 0.9);
+    assert.equal(withheldCheck.status, "failed");
+    assert.equal(withheldCheck.failures[0].field, "physicalLocation");
+  }
+
+  // Explicit online-only wording takes precedence over multi-weekday schedules
+  // when there is no conflicting in-person or hybrid wording.
+  assert.equal(onlineOnlyMultiDayCard.location, null);
+  assert.equal(onlineOnlyMultiDayCard.placeClaims[0].attendance, "online");
+
+  // Sources that did NOT opt into minCoverage.physicalLocation (e.g. UChicago)
+  // are unaffected by physicalLocation baseline drops when legacy rates hold.
+  const uchicago = (await registry()).find((c) => c.id === "url-096");
+  const unknownClaimWithLegacyLoc = {
+    ...physical,
+    placeClaims: [
+      {
+        namespace: "livewhale:events.uchicago.edu",
+        nativeId: null,
+        label: "Online?",
+        attendance: "unknown",
+        role: "site",
+      },
     ],
-    [{ observedCount: 30, rejected: 0 }],
-    boston.quality,
+  };
+  const chiBaseline = assessQuality(
+    Array.from({ length: 100 }, () => physical),
+    [{ observedCount: 100, rejected: 0 }],
+    uchicago.quality,
   );
-  assert.equal(withheldCheck.metrics.rates.textLocation, 1);
-  assert.ok(withheldCheck.metrics.rates.physicalLocation < 0.9);
-  assert.equal(withheldCheck.status, "failed");
-  assert.equal(withheldCheck.failures[0].field, "physicalLocation");
+  const chiUnclassifiedOnline = assessQuality(
+    [
+      ...Array.from({ length: 70 }, () => physical),
+      ...Array.from({ length: 30 }, () => unknownClaimWithLegacyLoc),
+    ],
+    [{ observedCount: 100, rejected: 0 }],
+    uchicago.quality,
+    chiBaseline,
+  );
+  assert.equal(chiUnclassifiedOnline.baselineCompared, true);
+  assert.equal(chiUnclassifiedOnline.metrics.rates.textLocation, 1);
+  assert.equal(chiUnclassifiedOnline.metrics.rates.physicalLocation, 0.7);
+  assert.equal(chiUnclassifiedOnline.status, "passed");
 
   // Raw textLocation stays 295/329 (89.67%), while physicalLocation passes at 100%.
   const synthetic = [
@@ -573,6 +633,16 @@ test("Boston url-054 repair holds through probation, reopens on regression, and 
         stripBostonAddress(bostonCardTemplates.hybrid(`node-h${i}`)),
       ),
     ].join("")}`,
+    `<h2 class="listing-group-title">December 11, 2026</h2>${[
+      ...Array.from({ length: 25 }, (_, i) =>
+        bostonCardTemplates.physical(`node-p${i}`, `City Hall ${i}`),
+      ),
+      ...Array.from({ length: 5 }, (_, i) =>
+        bostonCardTemplates.hybridWithheld(`node-tbd${i}`),
+      ),
+    ].join("")}`,
+    // Two all-online retries (0 physical sites) must NOT close an address repair.
+    makeCards(0, 30, 0),
   ];
   for (const [idx, badHtml] of addressLossFixtures.entries()) {
     if (idx > 0) {

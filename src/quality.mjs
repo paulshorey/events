@@ -91,9 +91,7 @@ export function assessQuality(
         key === "physicalLocation"
           ? physicalNeeded.length
             ? fields.physicalLocation / physicalNeeded.length
-            : records.length
-              ? 1
-              : 0
+            : 0
           : records.length
             ? fields[key] / records.length
             : 0,
@@ -143,9 +141,14 @@ export function assessQuality(
       policy.maxCoverageDrop != null
     )
       for (const field of coverageFields) {
-        // Sources that gate on physicalLocation rather than raw textLocation
-        // compare physicalLocation against baseline so legitimate online-share
-        // growth does not trip raw textLocation/city drops.
+        // Apply physicalLocation baseline drop checks only to sources that
+        // opted into minCoverage.physicalLocation, and skip raw textLocation/
+        // city drops on those sources so legitimate online growth does not trip.
+        if (
+          field === "physicalLocation" &&
+          policy.minCoverage?.physicalLocation == null
+        )
+          continue;
         if (
           policy.minCoverage?.physicalLocation != null &&
           ((field === "textLocation" &&
