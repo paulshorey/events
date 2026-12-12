@@ -4,9 +4,11 @@ import { journalOverview } from "./local.mjs";
 import { Journal } from "../storage/journal.mjs";
 import { TERMINAL } from "../storage/postgres.mjs";
 
+const STALE_TICK_MS = 2 * 60 * 60 * 1000;
+
 // A tick is historical evidence. A finished or old tick alone cannot tell us
 // whether launchd is loaded today. The due list describes current eligibility.
-export async function pilotStatus(root, db) {
+export async function pilotStatus(root, db, now = Date.now) {
   const directory = join(root, "local-ingestion");
   const pilot = {
     tick: null,
@@ -15,6 +17,7 @@ export async function pilotStatus(root, db) {
     next: null,
     pendingDelivery: null,
     lastDeliveryFailure: null,
+    alerts: [],
     warnings: [],
   };
   try {
@@ -41,11 +44,9 @@ export async function pilotStatus(root, db) {
   let terminal;
   let journal;
   try {
-    journal = new Journal(
-      join(directory, "journal", "journal.sqlite"),
-      Date.now,
-      { readOnly: true },
-    );
+    journal = new Journal(join(directory, "journal", "journal.sqlite"), now, {
+      readOnly: true,
+    });
     const enabled = journal.due().filter((s) => s.enabled);
     pilot.enabled = enabled.length;
     pilot.due = enabled.filter((s) => s.action === "enqueue").map((s) => s.id);
@@ -103,6 +104,77 @@ export async function pilotStatus(root, db) {
         code: failure.error,
         run: failure.run_id ?? null,
       };
+  }
+  for (const source of pilot.sources ?? []) {
+    if (source.action === "held") {
+      pilot.alerts.push({
+        kind: "source_held",
+        severity: "error",
+        source: source.id,
+        code: source.hold?.code ?? "held",
+        since: source.hold?.since ?? null,
+        message: `${source.id} is held (${source.hold?.code ?? "held"})`,
+      });
+    }
+  }
+  const workerFailed =
+    pilot.tick &&
+    ((pilot.tick.workerExit != null && pilot.tick.workerExit !== 0) ||
+      (pilot.tick.workerExit === null && Boolean(pilot.tick.finished)));
+  if (workerFailed) {
+    pilot.alerts.push({
+      kind: "worker_failed",
+      severity: "error",
+      code:
+        pilot.tick.workerExit === null
+          ? "unknown_exit"
+          : `exit_${pilot.tick.workerExit}`,
+      since: pilot.tick.finished ?? pilot.tick.started ?? null,
+      message:
+        pilot.tick.workerExit === null
+          ? "Pilot worker ended without an exit code"
+          : `Pilot worker exited with code ${pilot.tick.workerExit}`,
+    });
+  }
+  if (pilot.tick?.error) {
+    pilot.alerts.push({
+      kind: "tick_failed",
+      severity: "error",
+      code: pilot.tick.error,
+      since: pilot.tick.finished ?? pilot.tick.started ?? null,
+      message: `Pilot tick failed (${pilot.tick.error})`,
+    });
+  }
+  if (pilot.lastDeliveryFailure) {
+    pilot.alerts.push({
+      kind: "delivery_failed",
+      severity: "error",
+      code: pilot.lastDeliveryFailure.code,
+      since: pilot.lastDeliveryFailure.at ?? null,
+      message: `Delivery failed at ${pilot.lastDeliveryFailure.stage} (${pilot.lastDeliveryFailure.code})`,
+    });
+  }
+  const finishedMs = pilot.tick?.finished
+    ? Date.parse(pilot.tick.finished)
+    : Number.NaN;
+  if (pilot.enabled > 0 && !Number.isFinite(finishedMs)) {
+    pilot.alerts.push({
+      kind: "tick_missing",
+      severity: "warning",
+      since: null,
+      message: "No completed pilot tick recorded",
+    });
+  } else if (
+    pilot.enabled > 0 &&
+    Number.isFinite(finishedMs) &&
+    now() - finishedMs > STALE_TICK_MS
+  ) {
+    pilot.alerts.push({
+      kind: "tick_stale",
+      severity: "warning",
+      since: pilot.tick.finished,
+      message: "Last pilot tick finished more than 2 hours ago",
+    });
   }
   return pilot;
 }

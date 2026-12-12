@@ -47,11 +47,15 @@ export function scheduleState(
   const intervalMs = collection.config.intervalHours * 3600000,
     enabled = !!collection.enabled,
     holding = repairs.filter(holdsSchedule);
+  const holdSinceMs = holding
+    .map((r) => r.created)
+    .filter((t) => Number.isFinite(t));
   const hold = holding.length
     ? {
         code: HOLDING_HEALTH.has(collection.health)
           ? collection.health
           : "open_repair",
+        ...(holdSinceMs.length ? { since: iso(Math.min(...holdSinceMs)) } : {}),
         repairs: holding.map((r) => ({
           id: r.id,
           code: r.code,

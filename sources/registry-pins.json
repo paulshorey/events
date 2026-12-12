@@ -1979,7 +1979,8 @@
       "minCoverage": {
         "startDate": 1,
         "endDate": 0.9,
-        "textLocation": 0.9,
+        "physicalLocation": 0.85,
+        "physicalCity": 0.85,
         "startTime": 0.95,
         "endTime": 0.9
       },

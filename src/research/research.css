@@ -201,6 +201,10 @@ p {
   background: #eeeacf;
   border-left: 3px solid #9a7830;
 }
+.notice.error {
+  background: #f5e2e0;
+  border-left-color: #a63228;
+}
 .paging {
   display: flex;
   gap: 1rem;
