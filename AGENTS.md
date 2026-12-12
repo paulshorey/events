@@ -1,8 +1,9 @@
 # Project: Events collection
 
-Worldwide event and venue discovery with deterministic collection from registered sources, with shared parsers,
-validation, journals, and evidence-based repairs. Read [README.md](README.md) and
-[the framework plan](_working/framework_implementation.md) before changing collection.
+Worldwide event and venue discovery and deterministic collection from registered
+sources, with shared parsers, validation, journals, and evidence-based repairs.
+Read [README.md](README.md) and [the framework plan](_working/framework_implementation.md)
+before changing collection.
 
 ## Workspace
 
@@ -53,9 +54,9 @@ reporting a finding.
   venue facts. Registry membership identifies an implemented collection scope. Keep
   newly discovered sources as leads, including sources without a working adapter.
   Site notices, copyright labels and terms-of-service text are not registry filters.
-- Record names, locations, dates, times and source-supported properties. Write factual
-  descriptions from those fields in our own words. Keep source identity, observation
-  time and evidence references so conflicting claims can be checked. For the treatment
+- Record names, locations, dates, times and source-supported properties in new
+  discovery records. Write factual descriptions from those fields in our own words.
+  Keep source identity, observation time and evidence references to check conflicting claims. For the treatment
   of existing raw captures and the proposed discovery format, see the
   [WebRouter implementation plan](_working/webrouter-discovery-implementation.md).
 
@@ -85,11 +86,15 @@ for hosting: `main` deploys dev; `prod` deploys production.
 Use only `DB_EVENTS_URL`, over public TCP with TLS; never fall back to `DATABASE_URL`.
 Keep `.env.local` credentials private and production commented during local work.
 Run `npm test`; bound browser checks and respect rate and access results.
-New collection runs skip robots.txt across sources and record the choice in the frozen
-run options. Use public interfaces or credentials granted for the source. Record a
-denial or challenge against the attempted interface, and honor the host's Retry-After.
+The private factual research project skips robots.txt for all sources worldwide,
+including discovery probes, under the owner's December 1, 2026 decision. Record
+the choice in new collection run options and discovery run manifests. Use public
+interfaces or credentials granted for the source and preserve host boundaries,
+budgets, pacing and 429 cooldowns. Honor `Retry-After`. On access denial or
+challenge, stop requests to that interface and record the outcome. Do not
+circumvent access controls, including through a provider.
 Keep the source in discovery for publisher feeds, official app APIs, exports or
-independently supplied datasets that can provide the facts.
+independently supplied datasets available to the project.
 
 # Research and report
 

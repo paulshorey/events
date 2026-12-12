@@ -184,7 +184,7 @@ Generate the read-only Atlanta, Boston and Houston preview from development with
 
 ## Event and venue source coverage
 
-Discovery covers websites, apps, ticketing platforms, maps, calendars, documents and datasets worldwide. A new source can enter research before it has a collector. New runs skip robots.txt and record `ignoreRobots: true`. An access denial, rate limit or partial result describes that attempt. Track another available interface or dataset under its own provenance. The catalogue presents factual properties and source links. The current private evidence archive also stores captured page bytes, as described under delivery.
+Discovery covers websites, apps, ticketing platforms, maps, calendars, documents and datasets worldwide. A new source can enter research before it has a collector. Private factual research skips robots.txt for discovery probes and new collection runs across all sources worldwide. Collection runs record `ignoreRobots: true`. The [collection rules](AGENTS.md#collection-rules) preserve host boundaries, per-host pacing and rate-limit cooldowns. Stop an interface that denies access or presents a challenge. Track independently available interfaces and datasets under their own provenance. The catalogue presents factual properties and source links. The current evidence archive keeps captured page bytes private, as described under delivery. The development city feed accepts either recorded robots policy for a complete, quality-passing run with supporting captures.
 
 The [WebRouter discovery and implementation plan](_working/webrouter-discovery-implementation.md) proposes how to compare hosted Nimble search with individual providers, qualify the resulting calendars and retain factual discovery records.
 

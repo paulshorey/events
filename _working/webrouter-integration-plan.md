@@ -1,6 +1,6 @@
 # Plan: Incorporating Nimble WebRouter and Multi-Provider Venue/Event Discovery
 
-Earlier proposal, December 11, 2026. Use the [December 12 implementation plan](webrouter-discovery-implementation.md) for current policy, measured baselines, provider selection and rollout.
+Earlier proposal, December 11, 2026. Use the [December 12 implementation plan](webrouter-discovery-implementation.md) for measured baselines, provider selection and rollout. The [collection rules](../AGENTS.md#collection-rules) govern access.
 
 Reference project inspected: `~/git/events-houston` (`webrouter==0.18.0`, Apache 2.0)
 
