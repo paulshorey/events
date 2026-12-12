@@ -653,14 +653,28 @@ export function parseDocument({
       { code: "contract_changed" },
     );
   const pattern = new RegExp(config.detailPattern),
-    discovered = [];
+    discovered = [],
+    listingNoHash = url.replace(/#.*$/, "");
   $(
     "main a[href],article a[href],.view-content a[href],.event-card a[href],a[href]",
   ).each((_, e) => {
     const href = $(e).attr("href");
-    if (!href || href.startsWith("#") || !pattern.test(href)) return;
-    const u = safeUrl(href, url);
-    if (!u || !inScope(u, config) || u === url) return;
+    if (!href || href.startsWith("#")) return;
+    let u = safeUrl(href, url);
+    if (!u) return;
+    if (config.detailPatternTarget === "pathname") {
+      const parsed = new URL(u);
+      parsed.hash = "";
+      u = parsed.href;
+      if (
+        !inScope(u, config) ||
+        u === listingNoHash ||
+        !pattern.test(parsed.pathname)
+      )
+        return;
+    } else if (!pattern.test(href) || !inScope(u, config) || u === url) {
+      return;
+    }
     if (/\/wp-admin\/|\/user\/|\/login|\/cart|\.pdf(?:\?|$)/i.test(u)) return;
     discovered.push({
       url: u,

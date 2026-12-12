@@ -836,6 +836,275 @@ configs.push({
   },
   script: "scrapers/url-102.mjs",
 });
+// Houston publisher calendars imported from ~/git/events-houston (2026-12-11).
+// Visit Houston (https://www.visithoustontexas.com/events/) is already url-043.
+// Detail-following entries set detailPatternTarget: "pathname" so link
+// discovery resolves relative/protocol-relative/absolute links first and tests
+// detailPattern against the resolved same-host pathname (matching events-houston).
+for (const entry of [
+  {
+    id: "url-103",
+    url: "https://www.discoverygreen.com/upcoming-events/",
+    sourceKey: "discoverygreen.com",
+    adapter: "jsonld",
+    role: "park venue calendar",
+    categoryHints: ["park"],
+    detailPattern: "^/event/",
+    detailPatternTarget: "pathname",
+    maxDepth: 1,
+    notes:
+      "Imported from events-houston research (2026-12-11): 18 upcoming events observed via JSON-LD on detail pages (/event/). Single-venue park at 1500 McKinney Street. Needs live validation and quality policy before enabling.",
+  },
+  {
+    id: "url-104",
+    url: "https://matchouston.org/calendar/list",
+    sourceKey: "matchouston.org",
+    adapter: "jsonld",
+    role: "performing arts venue calendar",
+    categoryHints: ["performing arts"],
+    detailPattern: "^/events/[0-9]{4}/",
+    detailPatternTarget: "pathname",
+    maxDepth: 1,
+    notes:
+      "Imported from events-houston research (2026-12-11): 55 upcoming events observed via JSON-LD on detail pages (/events/YYYY/). Single-venue complex at 3400 Main Street with onsite rooms (Gallery, Matchbox 1-4) and virtual label 'Virtual Event'. Needs live validation and quality policy before enabling.",
+  },
+  {
+    id: "url-105",
+    url: "https://houstonarboretum.org/events/list/",
+    sourceKey: "houstonarboretum.org",
+    adapter: "jsonld",
+    role: "nature center venue calendar",
+    categoryHints: ["nature center"],
+    detailPattern: "^/event/",
+    detailPatternTarget: "pathname",
+    maxDepth: 1,
+    notes:
+      "Imported from events-houston research (2026-12-11): 22 upcoming events observed via JSON-LD on detail pages (/event/). Single venue at 4501 Woodway Drive. Check whether a public TEC REST API is available during validation.",
+  },
+  {
+    id: "url-106",
+    url: "https://camh.org/event-calendar/",
+    sourceKey: "camh.org",
+    adapter: "jsonld",
+    role: "museum venue calendar",
+    categoryHints: ["museum"],
+    detailPattern: "^/event/",
+    detailPatternTarget: "pathname",
+    maxDepth: 1,
+    notes:
+      "Imported from events-houston research (2026-12-11): 18 upcoming events observed via JSON-LD on detail pages (/event/). Single venue at 5216 Montrose Boulevard. Needs live validation and quality policy before enabling.",
+  },
+  {
+    id: "url-107",
+    url: "https://calendar.houstonlibrary.org/ical_subscribe.php?src=p&cid=15272",
+    sourceKey: "calendar.houstonlibrary.org",
+    adapter: "icalendar",
+    apiFormat: "ics",
+    entrypoints: [
+      {
+        url: "https://calendar.houstonlibrary.org/ical_subscribe.php?src=p&cid=15272",
+        kind: "api",
+        depth: 0,
+      },
+    ],
+    discoverDetails: false,
+    role: "public library iCalendar feed",
+    categoryHints: ["library"],
+    detailPattern: "^$",
+    maxDepth: 0,
+    notes:
+      "Imported from events-houston research (2026-12-11): LibCal iCalendar subscription paired with url-108. Stays non-complete (partial when populated, repair_needed when empty) until qualified: add an explicit quality policy, verify feed contents/RRULE/VEVENT URL handling, and pass validate:collectors (two quality-passed runs on the frozen revision) plus matching db:deliver receipts before enabling.",
+  },
+  {
+    id: "url-108",
+    url: "https://calendar.houstonlibrary.org/calendar/events",
+    sourceKey: "calendar.houstonlibrary.org",
+    adapter: "discovery",
+    role: "public library calendar",
+    categoryHints: ["library"],
+    detailPattern: "^/event/[0-9]+",
+    detailPatternTarget: "pathname",
+    maxDepth: 1,
+    notes:
+      "Imported from events-houston research (2026-12-11): LibCal HTML calendar. Returned no_structured_events on Dec 11; inspect LibCal public AJAX/JSON or detail pages when building the adapter.",
+  },
+  {
+    id: "url-109",
+    url: "https://www.mcgonigels.com/Shows/",
+    sourceKey: "mcgonigels.com",
+    adapter: "discovery",
+    role: "live music venue calendar",
+    categoryHints: ["live music"],
+    detailPattern: "^/shows/",
+    detailPatternTarget: "pathname",
+    maxDepth: 1,
+    notes:
+      "Imported from events-houston research (2026-12-11): Single venue at 2425 Norfolk Street. Returned no_structured_events on Dec 11; needs inspected HTML/API adapter before enabling.",
+  },
+  {
+    id: "url-110",
+    url: "https://whiteoakmusichall.com/",
+    sourceKey: "whiteoakmusichall.com",
+    adapter: "discovery",
+    role: "live music venue calendar",
+    categoryHints: ["live music"],
+    detailPattern: "^$",
+    maxDepth: 0,
+    notes:
+      "Imported from events-houston research (2026-12-11): 12 upcoming events observed via TicketWeb (.tw-section) listing markup with ticketmaster.com date/event IDs. Single venue at 2915 North Main Street; add shared TicketWeb adapter before validation.",
+  },
+  {
+    id: "url-111",
+    url: "https://houstonsymphony.org/performance-calendar/",
+    sourceKey: "houstonsymphony.org",
+    adapter: "discovery",
+    role: "performing arts calendar",
+    categoryHints: ["performing arts"],
+    detailPattern: "^/(?:tickets/concerts|concerts|event)/",
+    detailPatternTarget: "pathname",
+    maxDepth: 1,
+    notes:
+      "Imported from events-houston research (2026-12-11): Returned no_structured_events on Dec 11; inspect dynamic calendar/API and concert detail pages before enabling.",
+  },
+  {
+    id: "url-112",
+    url: "https://performingartshouston.org/events/",
+    sourceKey: "performingartshouston.org",
+    adapter: "discovery",
+    role: "performing arts calendar",
+    categoryHints: ["performing arts"],
+    detailPattern: "^/event/",
+    detailPatternTarget: "pathname",
+    maxDepth: 1,
+    notes:
+      "Imported from events-houston research (2026-12-11): Returned no_structured_events on Dec 11; inspect rendered markup or feed before enabling.",
+  },
+  {
+    id: "url-113",
+    url: "https://downtownhouston.org/calendar",
+    sourceKey: "downtownhouston.org",
+    adapter: "discovery",
+    role: "district event calendar",
+    categoryHints: ["district"],
+    detailPattern: "^/(?:calendar|event)/[^/]+/?$",
+    detailPatternTarget: "pathname",
+    maxDepth: 1,
+    notes:
+      "Imported from events-houston research (2026-12-11): Returned no_structured_events on Dec 11; inspect rendered calendar/API before enabling.",
+  },
+  {
+    id: "url-114",
+    url: "https://www.archwaygallery.com/music--dance--literary.html",
+    sourceKey: "archwaygallery.com",
+    adapter: "discovery",
+    role: "gallery venue calendar",
+    categoryHints: ["gallery"],
+    detailPattern: "^$",
+    maxDepth: 0,
+    notes:
+      "Imported from events-houston research (2026-12-11): Single venue at 2305 Dunlavy Street. Returned no_structured_events on Dec 11; needs inspected text/HTML adapter before enabling.",
+  },
+  {
+    id: "url-115",
+    url: "https://levyparkhouston.org/events-calendar/list/?ical=1",
+    sourceKey: "levyparkhouston.org",
+    adapter: "icalendar",
+    apiFormat: "ics",
+    entrypoints: [
+      {
+        url: "https://levyparkhouston.org/events-calendar/list/?ical=1",
+        kind: "api",
+        depth: 0,
+      },
+    ],
+    discoverDetails: false,
+    role: "park venue iCalendar feed",
+    categoryHints: ["park"],
+    detailPattern: "^$",
+    maxDepth: 0,
+    notes:
+      "Imported from events-houston research (2026-12-11): 30 upcoming events observed via TEC iCalendar feed (?ical=1). Single venue at 3801 Eastside Street. Stays non-complete (partial when populated, repair_needed when empty) until qualified: check TEC REST API or add bounded RRULE/VEVENT URL support, add an explicit quality policy, and pass validate:collectors (two quality-passed runs on the frozen revision) plus matching db:deliver receipts before enabling.",
+  },
+  {
+    id: "url-116",
+    url: "https://memorialparkconservancy.org/visit/event-calendar/",
+    sourceKey: "memorialparkconservancy.org",
+    adapter: "jsonld",
+    role: "park venue calendar",
+    categoryHints: ["park"],
+    detailPattern: "^$",
+    maxDepth: 0,
+    notes:
+      "Imported from events-houston research (2026-12-11): 8 upcoming events observed via JSON-LD on listing page. Needs live validation and quality policy before enabling.",
+  },
+  {
+    id: "url-117",
+    url: "https://www.thehobbycenter.org/events/list/?ical=1",
+    sourceKey: "thehobbycenter.org",
+    adapter: "icalendar",
+    apiFormat: "ics",
+    entrypoints: [
+      {
+        url: "https://www.thehobbycenter.org/events/list/?ical=1",
+        kind: "api",
+        depth: 0,
+      },
+    ],
+    discoverDetails: false,
+    role: "performing arts venue iCalendar feed",
+    categoryHints: ["performing arts"],
+    detailPattern: "^$",
+    maxDepth: 0,
+    notes:
+      "Imported from events-houston research (2026-12-11): 29 upcoming events observed via TEC iCalendar feed (?ical=1). Single venue at 800 Bagby Street. Stays non-complete (partial when populated, repair_needed when empty) until qualified: check TEC REST API or add bounded RRULE/VEVENT URL support, add an explicit quality policy, and pass validate:collectors (two quality-passed runs on the frozen revision) plus matching db:deliver receipts before enabling.",
+  },
+  {
+    id: "url-118",
+    url: "https://www.cmhouston.org/events",
+    sourceKey: "cmhouston.org",
+    adapter: "jsonld",
+    role: "museum venue calendar",
+    categoryHints: ["museum"],
+    detailPattern:
+      "^/events/(?!(?:friends-and-families-luncheon|spring-golf-classic|toddler-takeover)/?$)[^/]+/?$",
+    detailPatternTarget: "pathname",
+    maxDepth: 1,
+    notes:
+      "Imported from events-houston research (2026-12-11): 33 upcoming events observed via JSON-LD on detail pages (excluding three non-calendar fundraiser/takeover slugs). Single venue at 1500 Binz Street. Needs live validation and quality policy before enabling.",
+  },
+]) {
+  configs.push({
+    id: entry.id,
+    url: entry.url,
+    sourceKey: entry.sourceKey,
+    rateKey: entry.sourceKey,
+    group: "Houston",
+    origin: "events-houston-import",
+    cityMarket: "Houston",
+    categoryHints: entry.categoryHints,
+    intervalHours: 24,
+    enabled: false,
+    adapterVersion: "framework-v1",
+    timeZone: "America/Chicago",
+    adapter: entry.adapter,
+    ...(entry.apiFormat ? { apiFormat: entry.apiFormat } : {}),
+    ...(entry.entrypoints ? { entrypoints: entry.entrypoints } : {}),
+    ...(entry.discoverDetails === false ? { discoverDetails: false } : {}),
+    coverage: "unverified",
+    detailPattern: entry.detailPattern,
+    ...(entry.detailPatternTarget
+      ? { detailPatternTarget: entry.detailPatternTarget }
+      : {}),
+    cardSelectors: [],
+    readySelector: null,
+    notes: entry.notes,
+    role: entry.role,
+    allowedHosts: entry.allowedHosts ?? [new URL(entry.url).hostname],
+    maxDepth: entry.maxDepth,
+    validationStatus: "needs-validation",
+    script: `scrapers/${entry.id}.mjs`,
+  });
+}
 // Entries maintained directly in sources/registry.json (ordinary parser repairs,
 // validation contracts) are pinned verbatim so regeneration cannot revert them.
 // Refresh with `npm run registry:pin` after editing sources/registry.json.

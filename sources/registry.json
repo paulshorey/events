@@ -4500,5 +4500,506 @@
       "maxRejectedRate": 0
     },
     "script": "scrapers/url-102.mjs"
+  },
+  {
+    "id": "url-103",
+    "url": "https://www.discoverygreen.com/upcoming-events/",
+    "sourceKey": "discoverygreen.com",
+    "rateKey": "discoverygreen.com",
+    "group": "Houston",
+    "origin": "events-houston-import",
+    "cityMarket": "Houston",
+    "categoryHints": [
+      "park"
+    ],
+    "intervalHours": 24,
+    "enabled": false,
+    "adapterVersion": "framework-v1",
+    "timeZone": "America/Chicago",
+    "adapter": "jsonld",
+    "coverage": "unverified",
+    "detailPattern": "^/event/",
+    "detailPatternTarget": "pathname",
+    "cardSelectors": [],
+    "readySelector": null,
+    "notes": "Imported from events-houston research (2026-12-11): 18 upcoming events observed via JSON-LD on detail pages (/event/). Single-venue park at 1500 McKinney Street. Needs live validation and quality policy before enabling.",
+    "role": "park venue calendar",
+    "allowedHosts": [
+      "www.discoverygreen.com"
+    ],
+    "maxDepth": 1,
+    "validationStatus": "needs-validation",
+    "script": "scrapers/url-103.mjs"
+  },
+  {
+    "id": "url-104",
+    "url": "https://matchouston.org/calendar/list",
+    "sourceKey": "matchouston.org",
+    "rateKey": "matchouston.org",
+    "group": "Houston",
+    "origin": "events-houston-import",
+    "cityMarket": "Houston",
+    "categoryHints": [
+      "performing arts"
+    ],
+    "intervalHours": 24,
+    "enabled": false,
+    "adapterVersion": "framework-v1",
+    "timeZone": "America/Chicago",
+    "adapter": "jsonld",
+    "coverage": "unverified",
+    "detailPattern": "^/events/[0-9]{4}/",
+    "detailPatternTarget": "pathname",
+    "cardSelectors": [],
+    "readySelector": null,
+    "notes": "Imported from events-houston research (2026-12-11): 55 upcoming events observed via JSON-LD on detail pages (/events/YYYY/). Single-venue complex at 3400 Main Street with onsite rooms (Gallery, Matchbox 1-4) and virtual label 'Virtual Event'. Needs live validation and quality policy before enabling.",
+    "role": "performing arts venue calendar",
+    "allowedHosts": [
+      "matchouston.org"
+    ],
+    "maxDepth": 1,
+    "validationStatus": "needs-validation",
+    "script": "scrapers/url-104.mjs"
+  },
+  {
+    "id": "url-105",
+    "url": "https://houstonarboretum.org/events/list/",
+    "sourceKey": "houstonarboretum.org",
+    "rateKey": "houstonarboretum.org",
+    "group": "Houston",
+    "origin": "events-houston-import",
+    "cityMarket": "Houston",
+    "categoryHints": [
+      "nature center"
+    ],
+    "intervalHours": 24,
+    "enabled": false,
+    "adapterVersion": "framework-v1",
+    "timeZone": "America/Chicago",
+    "adapter": "jsonld",
+    "coverage": "unverified",
+    "detailPattern": "^/event/",
+    "detailPatternTarget": "pathname",
+    "cardSelectors": [],
+    "readySelector": null,
+    "notes": "Imported from events-houston research (2026-12-11): 22 upcoming events observed via JSON-LD on detail pages (/event/). Single venue at 4501 Woodway Drive. Check whether a public TEC REST API is available during validation.",
+    "role": "nature center venue calendar",
+    "allowedHosts": [
+      "houstonarboretum.org"
+    ],
+    "maxDepth": 1,
+    "validationStatus": "needs-validation",
+    "script": "scrapers/url-105.mjs"
+  },
+  {
+    "id": "url-106",
+    "url": "https://camh.org/event-calendar/",
+    "sourceKey": "camh.org",
+    "rateKey": "camh.org",
+    "group": "Houston",
+    "origin": "events-houston-import",
+    "cityMarket": "Houston",
+    "categoryHints": [
+      "museum"
+    ],
+    "intervalHours": 24,
+    "enabled": false,
+    "adapterVersion": "framework-v1",
+    "timeZone": "America/Chicago",
+    "adapter": "jsonld",
+    "coverage": "unverified",
+    "detailPattern": "^/event/",
+    "detailPatternTarget": "pathname",
+    "cardSelectors": [],
+    "readySelector": null,
+    "notes": "Imported from events-houston research (2026-12-11): 18 upcoming events observed via JSON-LD on detail pages (/event/). Single venue at 5216 Montrose Boulevard. Needs live validation and quality policy before enabling.",
+    "role": "museum venue calendar",
+    "allowedHosts": [
+      "camh.org"
+    ],
+    "maxDepth": 1,
+    "validationStatus": "needs-validation",
+    "script": "scrapers/url-106.mjs"
+  },
+  {
+    "id": "url-107",
+    "url": "https://calendar.houstonlibrary.org/ical_subscribe.php?src=p&cid=15272",
+    "sourceKey": "calendar.houstonlibrary.org",
+    "rateKey": "calendar.houstonlibrary.org",
+    "group": "Houston",
+    "origin": "events-houston-import",
+    "cityMarket": "Houston",
+    "categoryHints": [
+      "library"
+    ],
+    "intervalHours": 24,
+    "enabled": false,
+    "adapterVersion": "framework-v1",
+    "timeZone": "America/Chicago",
+    "adapter": "icalendar",
+    "apiFormat": "ics",
+    "entrypoints": [
+      {
+        "url": "https://calendar.houstonlibrary.org/ical_subscribe.php?src=p&cid=15272",
+        "kind": "api",
+        "depth": 0
+      }
+    ],
+    "discoverDetails": false,
+    "coverage": "unverified",
+    "detailPattern": "^$",
+    "cardSelectors": [],
+    "readySelector": null,
+    "notes": "Imported from events-houston research (2026-12-11): LibCal iCalendar subscription paired with url-108. Stays non-complete (partial when populated, repair_needed when empty) until qualified: add an explicit quality policy, verify feed contents/RRULE/VEVENT URL handling, and pass validate:collectors (two quality-passed runs on the frozen revision) plus matching db:deliver receipts before enabling.",
+    "role": "public library iCalendar feed",
+    "allowedHosts": [
+      "calendar.houstonlibrary.org"
+    ],
+    "maxDepth": 0,
+    "validationStatus": "needs-validation",
+    "script": "scrapers/url-107.mjs"
+  },
+  {
+    "id": "url-108",
+    "url": "https://calendar.houstonlibrary.org/calendar/events",
+    "sourceKey": "calendar.houstonlibrary.org",
+    "rateKey": "calendar.houstonlibrary.org",
+    "group": "Houston",
+    "origin": "events-houston-import",
+    "cityMarket": "Houston",
+    "categoryHints": [
+      "library"
+    ],
+    "intervalHours": 24,
+    "enabled": false,
+    "adapterVersion": "framework-v1",
+    "timeZone": "America/Chicago",
+    "adapter": "discovery",
+    "coverage": "unverified",
+    "detailPattern": "^/event/[0-9]+",
+    "detailPatternTarget": "pathname",
+    "cardSelectors": [],
+    "readySelector": null,
+    "notes": "Imported from events-houston research (2026-12-11): LibCal HTML calendar. Returned no_structured_events on Dec 11; inspect LibCal public AJAX/JSON or detail pages when building the adapter.",
+    "role": "public library calendar",
+    "allowedHosts": [
+      "calendar.houstonlibrary.org"
+    ],
+    "maxDepth": 1,
+    "validationStatus": "needs-validation",
+    "script": "scrapers/url-108.mjs"
+  },
+  {
+    "id": "url-109",
+    "url": "https://www.mcgonigels.com/Shows/",
+    "sourceKey": "mcgonigels.com",
+    "rateKey": "mcgonigels.com",
+    "group": "Houston",
+    "origin": "events-houston-import",
+    "cityMarket": "Houston",
+    "categoryHints": [
+      "live music"
+    ],
+    "intervalHours": 24,
+    "enabled": false,
+    "adapterVersion": "framework-v1",
+    "timeZone": "America/Chicago",
+    "adapter": "discovery",
+    "coverage": "unverified",
+    "detailPattern": "^/shows/",
+    "detailPatternTarget": "pathname",
+    "cardSelectors": [],
+    "readySelector": null,
+    "notes": "Imported from events-houston research (2026-12-11): Single venue at 2425 Norfolk Street. Returned no_structured_events on Dec 11; needs inspected HTML/API adapter before enabling.",
+    "role": "live music venue calendar",
+    "allowedHosts": [
+      "www.mcgonigels.com"
+    ],
+    "maxDepth": 1,
+    "validationStatus": "needs-validation",
+    "script": "scrapers/url-109.mjs"
+  },
+  {
+    "id": "url-110",
+    "url": "https://whiteoakmusichall.com/",
+    "sourceKey": "whiteoakmusichall.com",
+    "rateKey": "whiteoakmusichall.com",
+    "group": "Houston",
+    "origin": "events-houston-import",
+    "cityMarket": "Houston",
+    "categoryHints": [
+      "live music"
+    ],
+    "intervalHours": 24,
+    "enabled": false,
+    "adapterVersion": "framework-v1",
+    "timeZone": "America/Chicago",
+    "adapter": "discovery",
+    "coverage": "unverified",
+    "detailPattern": "^$",
+    "cardSelectors": [],
+    "readySelector": null,
+    "notes": "Imported from events-houston research (2026-12-11): 12 upcoming events observed via TicketWeb (.tw-section) listing markup with ticketmaster.com date/event IDs. Single venue at 2915 North Main Street; add shared TicketWeb adapter before validation.",
+    "role": "live music venue calendar",
+    "allowedHosts": [
+      "whiteoakmusichall.com"
+    ],
+    "maxDepth": 0,
+    "validationStatus": "needs-validation",
+    "script": "scrapers/url-110.mjs"
+  },
+  {
+    "id": "url-111",
+    "url": "https://houstonsymphony.org/performance-calendar/",
+    "sourceKey": "houstonsymphony.org",
+    "rateKey": "houstonsymphony.org",
+    "group": "Houston",
+    "origin": "events-houston-import",
+    "cityMarket": "Houston",
+    "categoryHints": [
+      "performing arts"
+    ],
+    "intervalHours": 24,
+    "enabled": false,
+    "adapterVersion": "framework-v1",
+    "timeZone": "America/Chicago",
+    "adapter": "discovery",
+    "coverage": "unverified",
+    "detailPattern": "^/(?:tickets/concerts|concerts|event)/",
+    "detailPatternTarget": "pathname",
+    "cardSelectors": [],
+    "readySelector": null,
+    "notes": "Imported from events-houston research (2026-12-11): Returned no_structured_events on Dec 11; inspect dynamic calendar/API and concert detail pages before enabling.",
+    "role": "performing arts calendar",
+    "allowedHosts": [
+      "houstonsymphony.org"
+    ],
+    "maxDepth": 1,
+    "validationStatus": "needs-validation",
+    "script": "scrapers/url-111.mjs"
+  },
+  {
+    "id": "url-112",
+    "url": "https://performingartshouston.org/events/",
+    "sourceKey": "performingartshouston.org",
+    "rateKey": "performingartshouston.org",
+    "group": "Houston",
+    "origin": "events-houston-import",
+    "cityMarket": "Houston",
+    "categoryHints": [
+      "performing arts"
+    ],
+    "intervalHours": 24,
+    "enabled": false,
+    "adapterVersion": "framework-v1",
+    "timeZone": "America/Chicago",
+    "adapter": "discovery",
+    "coverage": "unverified",
+    "detailPattern": "^/event/",
+    "detailPatternTarget": "pathname",
+    "cardSelectors": [],
+    "readySelector": null,
+    "notes": "Imported from events-houston research (2026-12-11): Returned no_structured_events on Dec 11; inspect rendered markup or feed before enabling.",
+    "role": "performing arts calendar",
+    "allowedHosts": [
+      "performingartshouston.org"
+    ],
+    "maxDepth": 1,
+    "validationStatus": "needs-validation",
+    "script": "scrapers/url-112.mjs"
+  },
+  {
+    "id": "url-113",
+    "url": "https://downtownhouston.org/calendar",
+    "sourceKey": "downtownhouston.org",
+    "rateKey": "downtownhouston.org",
+    "group": "Houston",
+    "origin": "events-houston-import",
+    "cityMarket": "Houston",
+    "categoryHints": [
+      "district"
+    ],
+    "intervalHours": 24,
+    "enabled": false,
+    "adapterVersion": "framework-v1",
+    "timeZone": "America/Chicago",
+    "adapter": "discovery",
+    "coverage": "unverified",
+    "detailPattern": "^/(?:calendar|event)/[^/]+/?$",
+    "detailPatternTarget": "pathname",
+    "cardSelectors": [],
+    "readySelector": null,
+    "notes": "Imported from events-houston research (2026-12-11): Returned no_structured_events on Dec 11; inspect rendered calendar/API before enabling.",
+    "role": "district event calendar",
+    "allowedHosts": [
+      "downtownhouston.org"
+    ],
+    "maxDepth": 1,
+    "validationStatus": "needs-validation",
+    "script": "scrapers/url-113.mjs"
+  },
+  {
+    "id": "url-114",
+    "url": "https://www.archwaygallery.com/music--dance--literary.html",
+    "sourceKey": "archwaygallery.com",
+    "rateKey": "archwaygallery.com",
+    "group": "Houston",
+    "origin": "events-houston-import",
+    "cityMarket": "Houston",
+    "categoryHints": [
+      "gallery"
+    ],
+    "intervalHours": 24,
+    "enabled": false,
+    "adapterVersion": "framework-v1",
+    "timeZone": "America/Chicago",
+    "adapter": "discovery",
+    "coverage": "unverified",
+    "detailPattern": "^$",
+    "cardSelectors": [],
+    "readySelector": null,
+    "notes": "Imported from events-houston research (2026-12-11): Single venue at 2305 Dunlavy Street. Returned no_structured_events on Dec 11; needs inspected text/HTML adapter before enabling.",
+    "role": "gallery venue calendar",
+    "allowedHosts": [
+      "www.archwaygallery.com"
+    ],
+    "maxDepth": 0,
+    "validationStatus": "needs-validation",
+    "script": "scrapers/url-114.mjs"
+  },
+  {
+    "id": "url-115",
+    "url": "https://levyparkhouston.org/events-calendar/list/?ical=1",
+    "sourceKey": "levyparkhouston.org",
+    "rateKey": "levyparkhouston.org",
+    "group": "Houston",
+    "origin": "events-houston-import",
+    "cityMarket": "Houston",
+    "categoryHints": [
+      "park"
+    ],
+    "intervalHours": 24,
+    "enabled": false,
+    "adapterVersion": "framework-v1",
+    "timeZone": "America/Chicago",
+    "adapter": "icalendar",
+    "apiFormat": "ics",
+    "entrypoints": [
+      {
+        "url": "https://levyparkhouston.org/events-calendar/list/?ical=1",
+        "kind": "api",
+        "depth": 0
+      }
+    ],
+    "discoverDetails": false,
+    "coverage": "unverified",
+    "detailPattern": "^$",
+    "cardSelectors": [],
+    "readySelector": null,
+    "notes": "Imported from events-houston research (2026-12-11): 30 upcoming events observed via TEC iCalendar feed (?ical=1). Single venue at 3801 Eastside Street. Stays non-complete (partial when populated, repair_needed when empty) until qualified: check TEC REST API or add bounded RRULE/VEVENT URL support, add an explicit quality policy, and pass validate:collectors (two quality-passed runs on the frozen revision) plus matching db:deliver receipts before enabling.",
+    "role": "park venue iCalendar feed",
+    "allowedHosts": [
+      "levyparkhouston.org"
+    ],
+    "maxDepth": 0,
+    "validationStatus": "needs-validation",
+    "script": "scrapers/url-115.mjs"
+  },
+  {
+    "id": "url-116",
+    "url": "https://memorialparkconservancy.org/visit/event-calendar/",
+    "sourceKey": "memorialparkconservancy.org",
+    "rateKey": "memorialparkconservancy.org",
+    "group": "Houston",
+    "origin": "events-houston-import",
+    "cityMarket": "Houston",
+    "categoryHints": [
+      "park"
+    ],
+    "intervalHours": 24,
+    "enabled": false,
+    "adapterVersion": "framework-v1",
+    "timeZone": "America/Chicago",
+    "adapter": "jsonld",
+    "coverage": "unverified",
+    "detailPattern": "^$",
+    "cardSelectors": [],
+    "readySelector": null,
+    "notes": "Imported from events-houston research (2026-12-11): 8 upcoming events observed via JSON-LD on listing page. Needs live validation and quality policy before enabling.",
+    "role": "park venue calendar",
+    "allowedHosts": [
+      "memorialparkconservancy.org"
+    ],
+    "maxDepth": 0,
+    "validationStatus": "needs-validation",
+    "script": "scrapers/url-116.mjs"
+  },
+  {
+    "id": "url-117",
+    "url": "https://www.thehobbycenter.org/events/list/?ical=1",
+    "sourceKey": "thehobbycenter.org",
+    "rateKey": "thehobbycenter.org",
+    "group": "Houston",
+    "origin": "events-houston-import",
+    "cityMarket": "Houston",
+    "categoryHints": [
+      "performing arts"
+    ],
+    "intervalHours": 24,
+    "enabled": false,
+    "adapterVersion": "framework-v1",
+    "timeZone": "America/Chicago",
+    "adapter": "icalendar",
+    "apiFormat": "ics",
+    "entrypoints": [
+      {
+        "url": "https://www.thehobbycenter.org/events/list/?ical=1",
+        "kind": "api",
+        "depth": 0
+      }
+    ],
+    "discoverDetails": false,
+    "coverage": "unverified",
+    "detailPattern": "^$",
+    "cardSelectors": [],
+    "readySelector": null,
+    "notes": "Imported from events-houston research (2026-12-11): 29 upcoming events observed via TEC iCalendar feed (?ical=1). Single venue at 800 Bagby Street. Stays non-complete (partial when populated, repair_needed when empty) until qualified: check TEC REST API or add bounded RRULE/VEVENT URL support, add an explicit quality policy, and pass validate:collectors (two quality-passed runs on the frozen revision) plus matching db:deliver receipts before enabling.",
+    "role": "performing arts venue iCalendar feed",
+    "allowedHosts": [
+      "www.thehobbycenter.org"
+    ],
+    "maxDepth": 0,
+    "validationStatus": "needs-validation",
+    "script": "scrapers/url-117.mjs"
+  },
+  {
+    "id": "url-118",
+    "url": "https://www.cmhouston.org/events",
+    "sourceKey": "cmhouston.org",
+    "rateKey": "cmhouston.org",
+    "group": "Houston",
+    "origin": "events-houston-import",
+    "cityMarket": "Houston",
+    "categoryHints": [
+      "museum"
+    ],
+    "intervalHours": 24,
+    "enabled": false,
+    "adapterVersion": "framework-v1",
+    "timeZone": "America/Chicago",
+    "adapter": "jsonld",
+    "coverage": "unverified",
+    "detailPattern": "^/events/(?!(?:friends-and-families-luncheon|spring-golf-classic|toddler-takeover)/?$)[^/]+/?$",
+    "detailPatternTarget": "pathname",
+    "cardSelectors": [],
+    "readySelector": null,
+    "notes": "Imported from events-houston research (2026-12-11): 33 upcoming events observed via JSON-LD on detail pages (excluding three non-calendar fundraiser/takeover slugs). Single venue at 1500 Binz Street. Needs live validation and quality policy before enabling.",
+    "role": "museum venue calendar",
+    "allowedHosts": [
+      "www.cmhouston.org"
+    ],
+    "maxDepth": 1,
+    "validationStatus": "needs-validation",
+    "script": "scrapers/url-118.mjs"
   }
 ]

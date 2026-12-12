@@ -451,12 +451,14 @@ export function parseIcs(body, url, config) {
     });
   if (unmapped)
     issues.push({ code: "events_with_unmapped_time_zone", count: unmapped });
+  const qualified = Boolean(config?.quality) || config?.coverage === "api-query";
   return {
     records,
     nextRequests: [],
-    // One document, no pagination: terminal when it parses without issues.
-    terminal: true,
-    coverage: "api-query",
+    // One document, no pagination: terminal once the feed's coverage or quality
+    // contract is configured; unconfigured imports stay partial until qualified.
+    terminal: qualified,
+    coverage: qualified ? "api-query" : "unverified",
     method: "icalendar-feed",
     issues,
     rejected,

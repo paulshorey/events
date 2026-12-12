@@ -21,6 +21,13 @@ export async function registry() {
         throw new Error(`Invalid URL ${c.id}`);
     new Intl.DateTimeFormat("en", { timeZone: c.timeZone });
     new RegExp(c.detailPattern);
+    // Opt-in link-discovery target (src/adapters/document.mjs); card selectors
+    // continue testing raw href values unless updated separately.
+    if (
+      c.detailPatternTarget != null &&
+      c.detailPatternTarget !== "pathname"
+    )
+      throw new Error(`Unsupported detailPatternTarget for ${c.id}`);
     validateQualityPolicy(c.quality);
     if (c.baselineWindow != null && c.baselineWindow !== "same-as-of")
       throw new Error(`Unsupported baseline window for ${c.id}`);

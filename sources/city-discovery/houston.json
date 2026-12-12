@@ -1,0 +1,136 @@
+{
+  "cityId": "houston-tx-us",
+  "group": "Houston",
+  "timeZone": "America/Chicago",
+  "importedFrom": "events-houston/houston_events/houston.json",
+  "importedAt": "2026-12-11",
+  "center": [29.7604, -95.3698],
+  "radiusMiles": 30,
+  "overpassEndpoints": [
+    "https://ovp.dresel.systems/api-na/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass-api.de/api/interpreter"
+  ],
+  "municipalVenueLayers": [
+    {
+      "name": "City of Houston Community Centers",
+      "url": "https://mycity2.houstontx.gov/gisweb02/rest/services/HoustonMap/Neighborhood/MapServer/8",
+      "category": "community center",
+      "nameField": "NAME",
+      "addressField": "ADDRESS"
+    },
+    {
+      "name": "City of Houston Libraries",
+      "url": "https://mycity2.houstontx.gov/gisweb02/rest/services/HoustonMap/Neighborhood/MapServer/12",
+      "category": "library",
+      "nameField": "LIBRARY",
+      "addressField": "ADDRESS"
+    }
+  ],
+  "searchQueries": [
+    "Houston concerts comedy performances independent venue calendar Heights Montrose Midtown",
+    "Houston gallery openings art workshops cultural center calendar East End Third Ward",
+    "Houston free events library parks community center public calendar Southwest Houston",
+    "Houston food pop-ups markets festivals venue event calendar public schedule",
+    "Houston organizer calendar meetups public events Luma Eventbrite Meetup Houston"
+  ],
+  "existingRegistryMatches": [
+    {
+      "name": "Visit Houston",
+      "collectionId": "url-043",
+      "url": "https://www.visithoustontexas.com/events/",
+      "official": false
+    }
+  ],
+  "venueSeeds": [
+    {
+      "collectionId": "url-103",
+      "name": "Discovery Green",
+      "address": "1500 McKinney Street",
+      "city": "Houston",
+      "website": "https://www.discoverygreen.com/",
+      "category": "park"
+    },
+    {
+      "collectionId": "url-104",
+      "name": "MATCH",
+      "address": "3400 Main Street",
+      "city": "Houston",
+      "website": "https://matchouston.org/",
+      "category": "performing arts",
+      "virtualLocations": ["Virtual Event"],
+      "onsiteRooms": [
+        "Gallery",
+        "Matchbox 1",
+        "Matchbox 2",
+        "Matchbox 3",
+        "Matchbox 4"
+      ]
+    },
+    {
+      "collectionId": "url-105",
+      "name": "Houston Arboretum & Nature Center",
+      "address": "4501 Woodway Drive",
+      "city": "Houston",
+      "website": "https://houstonarboretum.org/",
+      "category": "nature center"
+    },
+    {
+      "collectionId": "url-106",
+      "name": "Contemporary Arts Museum Houston",
+      "address": "5216 Montrose Boulevard",
+      "city": "Houston",
+      "website": "https://camh.org/",
+      "category": "museum"
+    },
+    {
+      "collectionId": "url-109",
+      "name": "McGonigel’s Mucky Duck",
+      "address": "2425 Norfolk Street",
+      "city": "Houston",
+      "website": "https://www.mcgonigels.com/",
+      "category": "live music"
+    },
+    {
+      "collectionId": "url-110",
+      "name": "White Oak Music Hall",
+      "address": "2915 North Main Street",
+      "city": "Houston",
+      "website": "https://whiteoakmusichall.com/",
+      "category": "live music",
+      "listingFormat": "ticketweb"
+    },
+    {
+      "collectionId": "url-114",
+      "name": "Archway Gallery",
+      "address": "2305 Dunlavy Street",
+      "city": "Houston",
+      "website": "https://www.archwaygallery.com/",
+      "category": "gallery"
+    },
+    {
+      "collectionId": "url-115",
+      "name": "Levy Park",
+      "address": "3801 Eastside Street",
+      "city": "Houston",
+      "website": "https://levyparkhouston.org/",
+      "category": "park"
+    },
+    {
+      "collectionId": "url-117",
+      "name": "Hobby Center for the Performing Arts",
+      "address": "800 Bagby Street",
+      "city": "Houston",
+      "website": "https://www.thehobbycenter.org/",
+      "category": "performing arts"
+    },
+    {
+      "collectionId": "url-118",
+      "name": "Children's Museum Houston",
+      "address": "1500 Binz Street",
+      "city": "Houston",
+      "website": "https://www.cmhouston.org/",
+      "category": "museum"
+    }
+  ]
+}
